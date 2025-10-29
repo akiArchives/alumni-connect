@@ -71,3 +71,78 @@ export default defineConfig([
   },
 ])
 ```
+
+## Run Backend
+Run this in terminal to run backend
+```shell
+npm run api
+```
+Added server proxy 
+```ts
+//vite.config.ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(), tailwindcss(),],
+  server: {
+    proxy: {
+      '/api': 'http://localhost:5000',
+    },
+  },
+})
+```
+Added script in package.json to run backend easier in terminal
+```json
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "api": "cd ../backend && pipenv run flask run --no-debugger" //added this
+  },
+```
+
+## Signup Plugins Used
+Install these in frontend folder with 
+```shell
+cd frontend
+```
+These should be included when installing packages with
+```shell
+npm install
+```
+But in case it isn't
+
+### React-Router-Dom
+
+- Used to create routes
+
+Install with...
+```shell
+npm install react-router-dom
+```
+- Learn more about React Router [Here](https://reactrouter.com/home)
+
+### Motion
+
+- Used to make animations
+
+Install with...
+```shell
+npm install motion
+```
+- Learn more about Motion [Here](https://motion.dev/docs/react)
+
+### TailwindCSS
+
+- Used for styling rather than normal CSS
+
+Install with...
+```shell
+npm install tailwindcss @tailwindcss/vite
+```
+- Learn more about how to use in your app [Here](https://tailwindcss.com/docs/installation/using-vite)
+
