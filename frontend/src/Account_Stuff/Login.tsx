@@ -31,7 +31,7 @@ function LogIn() {
             </div>
             <div className='sm:col-span-3'>
                 <Link to={"/account/signup"}>
-                    <motion.button whileTap={{scale: .90}} whileHover={{translateY:-2 , scale: 1.1}}
+                    <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.03}}
                         className='rounded-lg p-2 text-2xl w-full flex items-center 
                             justify-center
                             hover:bg-red-800 hover:text-white cursor-pointer'>
