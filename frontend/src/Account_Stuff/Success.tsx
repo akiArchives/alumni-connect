@@ -17,7 +17,7 @@ function Success() {
             <div className='sm:col-span-full place-items-center'>
                 
                 <Link to={"/"}>
-                    <motion.button whileTap={{scale: .90}} whileHover={{translateY:-2 , scale: 1.03}}
+                    <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.03}}
                                 className='bg-red-900 rounded-lg p-2 text-2xl hover:bg-black/80 text-white w-full flex items-center justify-center cursor-pointer'><span><img src={homeIcon} alt="" className='mr-3'/></span>Home</motion.button>
 
                 </Link>

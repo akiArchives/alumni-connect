@@ -79,7 +79,7 @@ function SignUp() {
 
             <div className='sm:col-span-3'>
                 <Link to={"/account/login"}>
-                    <motion.button whileTap={{scale: .90}} whileHover={{translateY:-2 , scale: 1.03}}
+                    <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.03}}
                             className='rounded-lg p-2 text-2xl w-full flex 
                                 items-center justify-center hover:bg-red-800 
                                 hover:text-white cursor-pointer'>
@@ -93,7 +93,7 @@ function SignUp() {
                         
             <div className='sm:col-span-3'>
                 <Link to={"/account/success"}>
-                    <motion.button whileTap={{scale: .90}} whileHover={{translateY:-2 , scale: 1.03}}
+                    <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.03}}
                         className='bg-red-900 rounded-lg p-2 text-2xl 
                             text-white w-full hover:bg-black/80 cursor-pointer'>
                             Sign Up</motion.button>

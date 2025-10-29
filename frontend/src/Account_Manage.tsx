@@ -3,10 +3,12 @@ import sidePhoto from './assets/Side-Photo.png'
 import iitLogo from './assets/IIT_logo.svg'
 import SignUp from './Account_Stuff/Signup'
 import Fail from './Account_Stuff/404'
+import Login from './Account_Stuff/Login'
 import Success from './Account_Stuff/Success'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+
 
 interface SiteProps {
     site: "login" | "success" | "signup" | "fail"
@@ -15,7 +17,7 @@ interface SiteProps {
 type AccountView = "login" | "signup" | "success" | "fail";
 
 const siteMap = {
-  login: <Fail />,
+  login: <Login />,
   signup: <SignUp />,
   success: <Success />,
   fail: <Fail />
