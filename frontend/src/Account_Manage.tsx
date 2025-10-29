@@ -67,8 +67,7 @@ function Account() {
 
                             <AnimatePresence mode="wait">
                                 <motion.div 
-                                    className='loginform w-full h-[360px] min-h-[360px] grid grid-cols-1 
-                                            sm:gap-x-10 lg:gap-x-10 xl:gap-x-12 gap-y-10 sm:grid-cols-6'
+                                    className='loginform w-full min-h-[360px]'
                                     key={currentSite}
                                     initial={{ opacity: 0, x: 20 }}
                                     animate={{ opacity: 1, x: 0 }}

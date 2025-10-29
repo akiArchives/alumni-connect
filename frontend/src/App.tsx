@@ -1,20 +1,60 @@
+import { useNavigate } from 'react-router-dom'
 import './App.css'
-import { Fetch } from './Fetch'
 import Navbar from './Placeholder-Navbar'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
 
+function getCookie(name: string): string | null {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+  return match ? decodeURIComponent(match[2]) : null;
+}
+
 function App() {
 
-  const [message, setMessage] = useState<string>('No Message')
+  const [message, setMessage] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() =>{
-    Fetch<string>('/api/hello')
-    .then(data => {setMessage(data)})
-    .catch(err => {
-      console.error(err.message)
-    })
+    const fetchProject = async () => {
+      try {
+        let res = await fetch("/api/protected",{
+            method: "GET",
+            credentials: "include",
+        })
+
+        if (res.status === 401) {
+          const csrfRefresh = getCookie('csrf_refresh_token')
+
+          let refreshRes = await fetch("/api/refreshCredentials", {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                'X-CSRF-TOKEN': csrfRefresh || ''
+              }
+          })
+
+          if(refreshRes.ok) {
+            res = await fetch("/api/protected",{
+                method: "GET",
+                credentials: "include",
+            })
+          } else {
+            navigate("/account/login")
+          }
+          
+        }
+        const data = await res.json()
+        setMessage(data.logged_in_as)
+
+      } catch (err) {
+          console.error(err);
+          setMessage('Error fetching protected route');
+        }
+    } 
+
+    fetchProject()
   }, [])
+
 
   return (
     <>
