@@ -8,14 +8,7 @@ function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
   return match ? decodeURIComponent(match[2]) : null;
 }
-
-function App() {
-
-  const [message, setMessage] = useState('')
-  const navigate = useNavigate()
-
-  useEffect(() =>{
-    const fetchProject = async () => {
+    const getUserAuth = async () => {
       try {
         let res = await fetch("/api/protected",{
             method: "GET",
@@ -39,22 +32,36 @@ function App() {
                 credentials: "include",
             })
           } else {
-            navigate("/account/login")
+            return Promise.reject('refresh failed');
           }
           
         }
         const data = await res.json()
-        setMessage(data.logged_in_as)
+        return data
 
       } catch (err) {
           console.error(err);
-          setMessage('Error fetching protected route');
+          throw new Error("Error fetching protected route")
         }
     } 
 
-    fetchProject()
-  }, [])
+function App() {
 
+  const [message, setMessage] = useState('')
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const fetchUserAuth = async () => {
+      try {
+        const data = await getUserAuth()
+        setMessage(data.logged_in_as || 'Unknown') // Set the message with user info
+      } catch (err) {
+        console.error(err)
+        navigate('/account/login') // Navigate to login if there's an error
+      }
+    }
+    fetchUserAuth()
+  }, [navigate])
 
   return (
     <>

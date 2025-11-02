@@ -33,12 +33,9 @@ def signup():
     email = data.get("email")
     password = data.get("password")
     verified = False
-    
-    required_fields = ["first_name", "last_name", "id_num", "year_grad", "email", "password"]
 
-    missing = [field for field in required_fields if not data.get(field)]
-    if missing:
-        return jsonify({"error": f"Missing fields: {', '.join(missing)}"}), 400
+    if db.session.query(Users).filter_by(id_num=id_num).one_or_none():
+        return jsonify({"idError": "ID Number already used"}), 400
     
     try:
         validate_email(email)
@@ -73,6 +70,7 @@ def login():
     email = request.json.get("email", None)
     password = request.json.get("password", None)
     remember = request.json.get("remember", False)
+    print(remember)
     
     users = Users.query.all()
     for user in users:

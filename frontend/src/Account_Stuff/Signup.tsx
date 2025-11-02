@@ -2,119 +2,135 @@ import { Link } from 'react-router-dom'
 import backIcon from '../assets/Back_Icon.svg'
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { useSignupFormValidation } from './auth_lib/auth_api_fetching'
+import { InputField } from './auth_lib/auth_inputFields'
+
+interface FormData {
+    first_name: string;
+    last_name: string;
+    id_num: string;
+    year_grad: number;
+    email: string;
+    password: string;
+    password2: string;
+};
 
 function SignUp() {
 
-    const [first_name, setFirstName] = useState('')
-    const [last_name, setLastName] = useState('')
-    const [id_num, setIDNum] = useState('')
-    const [year_grad, setYearGrad] = useState(1990)
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [password2, setPassword2] = useState('')
+    const [form, setForm] = useState<FormData>({
+        first_name: "",
+        last_name: "",
+        id_num: "",
+        year_grad: 1968,
+        email: "",
+        password: "",
+        password2: "",
 
-    const userData = { first_name, last_name, id_num, year_grad, email, password };
+    })
+console.log(form);
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target
+        const newValue = name === "year_grad" ? (value ? parseInt(value) : 1990) : value
+        setForm({
+            ...form,
+            [name]: newValue
+        })
+        
+    }
+
+    const { errors, validate } = useSignupFormValidation(form);
 
     function handleSubmit(e: React.FormEvent){
         e.preventDefault()
-        if(password !== password2){
-            console.warn("Password not the same")
-            setPassword('')
-            setPassword2('')
-            return;
+        const validationErrors = validate();
+        if (Object.keys(validationErrors).length === 0) {
+        console.log("Form is valid, submitting...");
         } else {
-            fetch('/api/signup', {
+            return;
+        }
+
+        fetch('/api/signup', {
                 method: "POST",
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(userData)
+                body: JSON.stringify(form)
             })
             .then(async (res) => {
-                const data: {msg?: string, error?: string} = await res.json();
+                const data: {msg?: string, error: string | "", idError: string | ""} = await res.json();
                 if (res.ok) {
                     console.log(data.msg)
                 } else {
+                    console.error(data.idError)
                     console.error(data.error)
+
                 }
             })
             .catch((err) => console.error("Server error: " + err.message));
-        }  
     }
     
     return(
         <>
         <form onSubmit={handleSubmit}
-                className='grid grid-cols-1 sm:gap-x-10 lg:gap-x-10 xl:gap-x-12 gap-y-10 sm:grid-cols-6'
+            className='grid grid-cols-1 sm:gap-x-10 lg:gap-x-10 xl:gap-x-12 gap-y-6 sm:grid-cols-6'
         >
             
             <h1 className='sm:col-span-full text-center text-3xl text-gray-500'>SIGN UP</h1>
 
-            <div className='sm:col-span-3 '>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="text" placeholder='First Name' value={first_name} onChange={(e) => setFirstName(e.target.value)}
-                    className="block h-12 w-full rounded-lg bg-black/5 px-3 py-1.5
-                            text-base hover:bg-sky-200 hover:outline-sky-400
-                            text-black outline-2 -outline-offset-1 outline-black/10 
-                            placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 
-                            focus:outline-indigo-500 sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-3' 
+                    type='text' 
+                    placeholder='First Name' 
+                    name='first_name'
+                    value={form.first_name}
+                    error={errors.first_name}
+                    onChange={handleChange} />
 
-            <div className='sm:col-span-3'>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="text" placeholder='Last Name' value={last_name} onChange={(e) => setLastName(e.target.value)}
-                    className="block w-full h-12 rounded-lg bg-black/5 px-3 py-1.5 text-base 
-                        hover:bg-sky-200 hover:outline-sky-400 text-black outline-2 -outline-offset-1 
-                        outline-black/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 
-                        focus:outline-indigo-500 sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-3' 
+                    type='text' 
+                    placeholder='Last Name' 
+                    name='last_name'
+                    value={form.last_name}
+                    error={errors.last_name}
+                    onChange={handleChange} />
 
-            <div className='sm:col-span-3'>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="text" placeholder='ID Number' value={id_num} onChange={(e) => setIDNum(e.target.value)}
-                    className="block w-full h-12 rounded-lg bg-black/5 px-3 py-1.5 
-                        text-base hover:bg-sky-200 hover:outline-sky-400 text-black 
-                        outline-2 -outline-offset-1 outline-black/10 placeholder:text-gray-500 
-                        focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 
-                        sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-3' 
+                    type='text' 
+                    placeholder='YYYY-NNNN' 
+                    pattern="^\d{4}-\d{4}$"
+                    name='id_num'
+                    value={form.id_num}
+                    error={errors.id_num}
+                    onChange={handleChange} />
 
-            <div className='sm:col-span-3'>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="text" placeholder='Year Graduated' value={year_grad} onChange={(e) => setYearGrad(parseInt(e.target.value) || 1970)}
-                    className="block h-12 w-full rounded-lg bg-black/5 px-3 py-1.5 
-                        text-base hover:bg-sky-200 hover:outline-sky-400 text-black 
-                        outline-2 -outline-offset-1 outline-black/10 placeholder:text-gray-500 
-                        focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-3' 
+                    type='text' 
+                    placeholder='Year Graduated' 
+                    name='year_grad'
+                    error={errors.year_grad}
+                    onChange={handleChange} />
 
-            <div className='sm:col-span-full'>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="text" placeholder='Email' value={email} onChange={(e) => setEmail(e.target.value)}
-                    className="block w-full h-12 rounded-lg bg-black/5 px-3 py-1.5 
-                        text-base hover:bg-sky-200 hover:outline-sky-400 
-                        text-black outline-2 -outline-offset-1 outline-black/10 
-                        placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 
-                        focus:outline-indigo-500 sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-full' 
+                    type='email' 
+                    placeholder='Email Address' 
+                    name='email'
+                    value={form.email}
+                    error={errors.email}
+                    onChange={handleChange} />
 
-            <div className='sm:col-span-3'>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="password" placeholder='Password' value={password} onChange={(e) => setPassword(e.target.value)}
-                    className="block w-full h-12 rounded-lg bg-black/5 px-3 py-1.5
-                        text-base hover:bg-sky-200 hover:outline-sky-400 
-                        text-black outline-2 -outline-offset-1 outline-black/10 
-                        placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 
-                        focus:outline-indigo-500 sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-3' 
+                    type='password' 
+                    placeholder='Password' 
+                    minLength={8}
+                    name='password'
+                    value={form.password}
+                    error={errors.password}
+                    onChange={handleChange} />
 
-            <div className='sm:col-span-3'>
-                <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}}
-                    type="paswword" placeholder='Repeat Password' value={password2} onChange={(e) => setPassword2(e.target.value)}
-                    className="block w-full h-12 rounded-lg bg-black/5 px-3 
-                        py-1.5 text-base hover:bg-sky-200 hover:outline-sky-400 
-                        text-black outline-2 -outline-offset-1 outline-black/10 
-                        placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 
-                        focus:outline-indigo-500 sm:text-xl/6" />
-            </div>
+            <InputField grid_span='sm:col-span-3' 
+                    type='password' 
+                    placeholder='Repeat Password' 
+                    name='password2'
+                    value={form.password2}
+                    error={errors.password2}
+                    onChange={handleChange} />
 
             <div className='sm:col-span-3'>
                 <Link to={"/account/login"}>
