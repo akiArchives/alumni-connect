@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": false
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": false
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": false
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": false
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": false
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": true
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": true
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": true
+  },
+  {
+    "title": "Fundraiser",
+    "organizer": "John Doe",
+    "raised": 100,
+    "goal": 1000,
+    "image": "/images/Placeholder Alt..png",
+    "updateTitle": "Update title",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et libero eget quam scelerisque varius sit amet non purus. Morbi sed nulla turpis. In hac habitasse platea dictumst. Morbi quis.",
+    "completed": false
+  }
+]
