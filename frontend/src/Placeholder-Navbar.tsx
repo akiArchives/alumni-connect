@@ -1,10 +1,22 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import iitLogo from "./assets/iit-logo2.svg";
 import { motion } from "motion/react";
+import { useLogout } from "./Auth/auth_lib/auth_userCookie";
 
 function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  async function handleClick() {
+    try {
+      const data = await useLogout()
+      console.log(data.msg || "Logged out successfully");
+      navigate("/account/login")
+    } catch (err) {
+          console.error(err);
+    }
+  }
 
   return (
     <>
@@ -15,39 +27,36 @@ function Navbar() {
             </Link>
         </div>
 
-        <div className="flex lg:hidden">
-            <button
-                type="button"
-                className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-200"
-                onClick={() => setMobileMenuOpen(true)}
-            >
+        <div className="flex md:hidden">
+            <motion.button type="button" whileHover={{scale: 1.1}} whileTap={{scale: 1, color: "gray"}}
+                className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-200
+                          hover:bg-black/20 focus:bg-black/40"
+                onClick={() => setMobileMenuOpen(true)}>
                 <span className="sr-only">Open main menu</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" className="size-8">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" className="size-10">
                     <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-            </button>
+            </motion.button>
         </div>
 
-        <div className="navbar-nav hidden lg:flex">
+        <div className="navbar-nav hidden md:flex">
           <ul className="flex items-center gap-[3vw] text-[18px]">
             <li>Home</li>
             <li>Fundraisers</li>
             <li>About</li>
             <li>Contact</li>
             <li>
-              <Link to="/account/signup">
-                <motion.button whileTap={{scale: .90}} whileHover={{translateY:-2 , scale: 1.1}}
-                        className='bg-white rounded-lg p-2 text-2xl 
+                <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.02}}
+                        onClick={handleClick} className='bg-white rounded-lg p-2 text-xl 
                             text-gray-900 w-full hover:bg-red-900 hover:text-white cursor-pointer'>
-                            Sign Up</motion.button>
-              </Link>
+                            Logout</motion.button>
             </li>
           </ul>
         </div>
     </nav>
 
       <dialog
-        open={mobileMenuOpen}
+        open={mobileMenuOpen} 
         className=" backdrop:bg-transparent fixed inset-0 z-50 w-full overflow-y-auto bg-red-950 p-6 lg:hidden"
       >
         <div className="flex items-center justify-between">
@@ -71,12 +80,10 @@ function Navbar() {
           <li>About</li>
           <li>Contact</li>
           <li>
-            <Link to="/account/login">
-              <motion.button whileTap={{scale: .90}} whileHover={{translateY:-2 , scale: 1.03}}
-                        className='bg-white rounded-lg p-2 text-2xl 
-                            text-black w-full hover:bg-red-900 hover:text-white cursor-pointer'>
-                            Sign Up</motion.button>
-            </Link>
+            <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.02}}
+                        onClick={handleClick} className='bg-white rounded-lg p-2 text-xl 
+                            text-gray-900 w-full hover:bg-red-900 hover:text-white cursor-pointer'>
+                            Logout</motion.button>
           </li>
         </ul>
       </dialog>

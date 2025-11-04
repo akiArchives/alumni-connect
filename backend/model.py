@@ -1,5 +1,7 @@
+from flask_jwt_extended import get_current_user
 from database import db, bcrypt
-from sqlalchemy import Integer, String
+from datetime import datetime
+from sqlalchemy import DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 class Users(db.Model):
@@ -13,4 +15,19 @@ class Users(db.Model):
     verified: Mapped[bool] = mapped_column(default=False)
     
     def check_password(self, password_attempt):
-        return bcrypt.check_password_hash(self.password, password_attempt)    
+        return bcrypt.check_password_hash(self.password, password_attempt)   
+
+class TokenBlocklist(db.Model):
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    jti: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    type: Mapped[str] = mapped_column(String(16), nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id'),
+        default=lambda: get_current_user().id,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.now(),
+        nullable=False,
+    )

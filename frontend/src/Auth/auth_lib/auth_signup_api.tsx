@@ -1,65 +1,26 @@
 import { useState } from "react";
 
-export interface LoginResponse {
-  msg?: string;
+interface SignUpMessageProps {
+    msg?: string;
+    error?: string;
+    idError?: string;
 }
 
-interface fetchLoginProps {
-    email: string;
-    password: string;
-    remember: boolean;
-}
-
-export function useLoginFormValidation(form: fetchLoginProps) {
-    const [errors, setErrors] = useState<Partial<fetchLoginProps>>({});
-
-    const validate = () => {
-        const newErrors: Partial<fetchLoginProps> = {};
-
-        if (!form.email) newErrors.email = "Email is required";
-        if (!form.password) newErrors.password = "Password is required";
-
-        setErrors(newErrors);
-        return newErrors;
-    };
-
-    return { errors, validate };
-};
-
-export async function fetchLogin(form: fetchLoginProps): Promise<LoginResponse> {
-    try {
-        const res = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(form),
-    });
-        const data: LoginResponse = await res.json();
-
-        if(!res.ok) {
-            throw new Error(data.msg || "Login Failed!");
-        };
-        return data;
-    } catch(error: any){
-        throw new Error(error.message || "Connection Error!");
-    }
-};
-
-interface FormData {
+interface FormDataProps {
     first_name: string;
     last_name: string;
     id_num: string;
-    year_grad: number | string;
+    year_grad: string;
     email: string;
     password: string;
     password2: string;
 };
 
-export function useSignupFormValidation(form: FormData) {
-    const [errors, setErrors] = useState<Partial<FormData>>({});
+export function useSignupFormValidation(form: FormDataProps) {
+    const [errors, setErrors] = useState<Partial<FormDataProps>>({});
 
     const validate = () => {
-        const newErrors: Partial<FormData> = {};
+        const newErrors: Partial<FormDataProps> = {};
         if (!form.first_name) newErrors.first_name = "First name is required";
         if (!form.last_name) newErrors.last_name = "Last name is required";
 
@@ -78,7 +39,7 @@ export function useSignupFormValidation(form: FormData) {
         if (!form.year_grad) {
             newErrors.year_grad = "Did you graduate yet?";
         } else {
-            const year = typeof form.year_grad === 'string' ? parseInt(form.year_grad, 10) : form.year_grad;
+            const year = parseInt(form.year_grad, 10)
             if (year <= 1968) newErrors.year_grad = "WOW! How did you graduate before MSU-IIT was established?";
             const currentYear = new Date().getFullYear();
             if (year > currentYear) newErrors.year_grad = "Are you a time traveller?";
@@ -103,6 +64,20 @@ export function useSignupFormValidation(form: FormData) {
 };
 
 
-export async function fetchSigup(form: FormData) {
+export async function useSignup(form: FormDataProps) {
+try {
+    const res = await fetch('/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(form),
+    });
+        const data: SignUpMessageProps = await res.json();
 
+        if(!res.ok) {
+            throw new Error(data.error || data.idError || "Creating account failed.")
+        };
+        return data;
+    } catch(error: any){
+        throw new Error(error.message || "Connection Error!");
+    }
 };
