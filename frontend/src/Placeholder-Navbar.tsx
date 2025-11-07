@@ -1,18 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link} from "react-router-dom";
 import iitLogo from "./assets/iit-logo2.svg";
 import { motion } from "motion/react";
-import { useLogout } from "./Auth/auth_lib/auth_userCookie";
+import { useAuth } from "./Auth/auth_lib/context/auth_context";
 
-function Navbar() {
+export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
+  const { logout } = useAuth();
 
-  async function handleClick() {
+  function handleClick() {
     try {
-      const data = await useLogout()
-      console.log(data.msg || "Logged out successfully");
-      navigate("/account/login")
+      logout()
     } catch (err) {
           console.error(err);
     }

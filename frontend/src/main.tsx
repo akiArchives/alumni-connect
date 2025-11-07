@@ -2,16 +2,32 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import Account from './Account_Manage.tsx'
+import LogIn from './Auth/Login.tsx'
+import SignUp from './Auth/Signup.tsx'
+import Success from './Auth/Success.tsx'
 import { createBrowserRouter, RouterProvider } from "react-router"
+import ProtectedRoute from './Auth/ProtectedRoute.tsx'
+import { AuthProvider } from './Auth/auth_lib/context/auth_context.tsx'
+import Fail from './Auth/404.tsx'
 
 const router = createBrowserRouter([
-  { path: "/", element: <App /> },
-  { path: "/account/:mode", element: <Account /> },
+  { path: "/", element:  
+    <ProtectedRoute>
+      <App />
+    </ProtectedRoute> },
+  { path: "/login", element: <LogIn /> },
+  { path: "/signup", element: <SignUp /> },
+  { path: "/signup/success", element: 
+    <ProtectedRoute>
+      <Success />
+    </ProtectedRoute> },
+  { path: "/fail", element: <Fail /> },
 ]);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 )

@@ -1,6 +1,16 @@
 import { motion } from "motion/react"
 
-interface inputFieldProps {
+export interface buttonProps {
+    grid_span: string
+    isLoading: boolean
+    name: string
+    type?: "button" | "reset" | "submit"
+    color: string
+    Icon?: React.FC
+    onClick?: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
+}
+
+export interface inputFieldProps {
     grid_span: string
     isLoading: boolean
     type?: string
@@ -40,16 +50,7 @@ export function InputField({grid_span, isLoading, type, pattern, minLength, plac
     )
 }
 
-interface buttonProps {
-    grid_span: string
-    isLoading: boolean
-    name: string
-    type?: "button" | "reset" | "submit"
-    color: string
-    Icon?: React.FC
-}
-
-export function Button({ grid_span, isLoading, name, type, color, Icon }: buttonProps) {
+export function Button({ grid_span, isLoading, onClick, name, type, color, Icon }: buttonProps) {
     return( 
         <>
         <div className={`${grid_span}`}>
@@ -58,6 +59,7 @@ export function Button({ grid_span, isLoading, name, type, color, Icon }: button
                 whileHover={!isLoading ? { scale: 1.03 } : {}}
                     type={type}
                     disabled={isLoading}
+                    onClick={onClick}
                     className={`${color} hover:text-white rounded-lg p-2 text-xl  w-full 
                                 cursor-pointer transition-opacity
                                 disabled:opacity-70 disabled:cursor-not-allowed `}

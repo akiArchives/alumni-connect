@@ -1,0 +1,87 @@
+import React, { createContext, useState, useEffect, useContext, type ReactNode } from "react";
+import { fetchUser } from "../api/fetchUser";
+import { useLogin } from "../api/login";
+import { useLogout } from "../api/logout";
+import { useSignup } from "../api/signup";
+import type { LoginFormProps, SignupFormProps } from "../auth_Props";
+import { useRefreshToken } from "../api/refreshTokens";
+
+interface User {
+  name: string;
+}
+
+interface AuthContextType {
+  user: User | null;
+  login: (form: LoginFormProps) => Promise<any>;
+  signup: (form: SignupFormProps) => Promise<any>;
+  logout: () => Promise<void>;
+  refreshToken: () => Promise<void>;
+  loading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  async function refreshToken() {
+    await useRefreshToken()
+  }
+  useEffect(() => {
+    async function init (){
+      try{
+        const userData = await fetchUser(refreshToken);
+        setUser(userData)
+      } catch {
+        setUser(null)
+      } finally {
+        setLoading(false)
+      }
+    }
+   init() 
+  }, []);
+  console.log(user)
+
+  async function login(form: LoginFormProps) {
+    const res = await useLogin(form)
+    if(res?.error === undefined) {
+      const data = await fetchUser(refreshToken);
+      setUser(data)
+      return data
+    }
+    return res
+  }
+
+  async function signup(form: SignupFormProps) {
+    const result = await useSignup(form)
+    console.log(result)
+    if (!result?.error) {
+      const loginData = await login({ email: form.email, password: form.password, remember: false });
+      console.log(loginData)
+      return loginData;
+    }
+    return result
+  }
+
+  async function logout() {
+    await useLogout()
+    setUser(null)
+  }
+
+  return (
+    <AuthContext.Provider value={{ user, login, signup, logout, refreshToken, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = (): AuthContextType => {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within AuthProvider");
+  return context;
+};

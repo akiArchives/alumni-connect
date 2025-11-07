@@ -10,11 +10,11 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] ="8032785932b3529bd35de5720cdf29dc98a02d1157a8286606f87dd9c58e342e"
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///project.db"
 app.config['JWT_SECRET_KEY']  = "be2656acd42c1bb04d2cd554a7f96367ad998b29bb7116b6f5faf777b7d8f01f"
-app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=20)
 app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
 app.config["JWT_COOKIE_SECURE"] = False
 app.config["JWT_COOKIE_SAMESITE"] = "Lax"
 app.config["JWT_COOKIE_HTTPONLY"] = True
+app.config["JWT_COOKIE_CSRF_PROTECT"] = True
 
 bcrypt.init_app(app)
 db.init_app(app)
@@ -75,54 +75,53 @@ def user_lookup_callback(_jwt_header, jwt_data):
     
 @app.route("/api/login", methods=["POST"])
 def login():
-    email = request.json.get("email", None)
-    password = request.json.get("password", None)
-    remember = request.json.get("remember", False)
-    print(remember)
-    
-    users = Users.query.all()
-    for user in users:
-        print(user.id, user.first_name, user.last_name, user.email, user.year_grad, user.password, user.verified)
-        print("Year: ", user.year_grad)
+    data = request.get_json()
+    email = data.get("email")
+    password = data.get("password")
+    remember = data.get("remember", False)
 
-    print("Email:", email)
     user = Users.query.filter_by(email=email).first()
-    print("User found:", user)
-
-    if user:
-        print("Stored password:", user.password)
-        print("Check password result:", user.check_password(password))
-    
-    # Authenticate login
     if not user:
-        return jsonify({"email": "Email does not exist."}), 401
-
+        return jsonify({"email": "Email does not exist!"}), 401
+    
     if not user.check_password(password):
-        return jsonify({"password": "Wrong password"}), 401
-    #Refresh refresh token
-    refresh_expires = timedelta(days=30 if remember else 1)
+        return jsonify({"password": "Wrong Password sent!"}), 401
 
-    # Create access tokens
-    access_token = create_access_token(identity=str(user.id), additional_claims={"type": "access"}, expires_delta=timedelta(minutes=20))
-    refresh_token = create_refresh_token(identity=str(user.id), additional_claims={"type": "access"}, expires_delta=refresh_expires)
-    resp = jsonify({"msg": "Logged in!"})
-    # Set access cookies
+    access_token = create_access_token(
+        identity=str(user.id),
+        additional_claims={
+            "type": "access",
+        },
+        expires_delta=timedelta(minutes=20)
+    )
+
+    refresh_token = create_refresh_token(
+        identity=str(user.id),
+        additional_claims={
+            "type": "refresh",
+        },
+        expires_delta=timedelta(days=30 if remember else 7)
+    )
+    resp = jsonify({"msg": "Logged in"})
     set_access_cookies(resp, access_token)
     set_refresh_cookies(resp, refresh_token)
-    # Return response for fetching
     return resp, 200
 
-# Refreshes token when Access key expires
-@app.route("/api/refreshCredentials", methods=["POST"])
+@app.route("/api/refresh", methods=["POST"])
 @jwt_required(refresh=True)
-def refreshCredentials():
-    user = get_jwt_identity()
-    # Remake and set access token
-    access_token = create_access_token(identity=user, expires_delta=timedelta(minutes=20))
-    resp = jsonify({'msg': 'Token refreshed'})
+def refresh():
+    user_id = get_jwt_identity()
+    access_expires = timedelta(minutes=20)
+
+    access_token = create_access_token(
+        identity=user_id,
+        additional_claims={"type": "access"},
+        expires_delta=access_expires
+    )
+
+    resp = jsonify({"msg": "Access token refreshed"})
     set_access_cookies(resp, access_token)
     return resp, 200
-
 
 @app.route("/api/logout", methods=["DELETE"])
 @jwt_required(verify_type=False)
@@ -132,28 +131,22 @@ def modify_token():
     jti = token["jti"]
     ttype = token["type"]
     now = datetime.now(timezone.utc)
-    db.session.add(TokenBlocklist(jti=jti, type=ttype, created_at=now))
 
-    refresh_tokens = TokenBlocklist.query.filter_by(user_id=user_id, type="refresh").all()
-    for rt in refresh_tokens:
-        # already blocked, skip if needed
+    tokens = TokenBlocklist.query.filter_by(user_id=user_id, type="refresh").all()
+    for t in tokens:
+        db.session.add(TokenBlocklist(jti=jti, type=ttype, created_at=now))
+        db.session.delete(t)
         pass
 
     db.session.commit()
 
-    # Clear JWT cookies if using cookie-based tokens
     resp = jsonify(msg="All tokens revoked")
     unset_jwt_cookies(resp)
     return resp, 200
 
-
-# Protect a route with jwt_required, which will kick out requests
-# without a valid JWT present.
-# Can be used for user profile
 @app.route("/api/protected", methods=["GET"])
 @jwt_required()
 def protected():
-    # Access the identity of the current user with get_jwt_identity
     current_user = get_jwt_identity()
     print(current_user)
     
@@ -164,4 +157,3 @@ def protected():
     print(full_name)
     
     return jsonify(logged_in_as=full_name), 200
-

@@ -1,26 +1,13 @@
 import { useState } from "react";
+import type { SignupFormProps } from "../auth_Props";
 
-interface SignUpMessageProps {
-    msg?: string;
-    error?: string;
-    idError?: string;
-}
 
-interface FormDataProps {
-    first_name: string;
-    last_name: string;
-    id_num: string;
-    year_grad: string;
-    email: string;
-    password: string;
-    password2: string;
-};
 
-export function useSignupFormValidation(form: FormDataProps) {
-    const [errors, setErrors] = useState<Partial<FormDataProps>>({});
+export function useSignupFormValidation(form: SignupFormProps) {
+    const [errors, setErrors] = useState<Partial<SignupFormProps>>({});
 
     const validate = () => {
-        const newErrors: Partial<FormDataProps> = {};
+        const newErrors: Partial<SignupFormProps> = {};
         if (!form.first_name) newErrors.first_name = "First name is required";
         if (!form.last_name) newErrors.last_name = "Last name is required";
 
@@ -60,24 +47,5 @@ export function useSignupFormValidation(form: FormDataProps) {
         return newErrors;
     };
 
-    return { errors, validate };
-};
-
-
-export async function useSignup(form: FormDataProps) {
-try {
-    const res = await fetch('/api/signup', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(form),
-    });
-        const data: SignUpMessageProps = await res.json();
-
-        if(!res.ok) {
-            throw new Error(data.error || data.idError || "Creating account failed.")
-        };
-        return data;
-    } catch(error: any){
-        throw new Error(error.message || "Connection Error!");
-    }
+    return { errors, validate, setErrors };
 };
