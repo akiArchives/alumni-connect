@@ -7,7 +7,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
   return (
     <div
       className={
-        "flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] g-[11px]md:scale-100  " +
+        "flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] g-[11px]  " +
         (isLarge ? "md:row-span-2" : "")
       }
     >

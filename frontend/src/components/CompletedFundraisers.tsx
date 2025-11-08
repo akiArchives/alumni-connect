@@ -9,7 +9,7 @@ const CompletedFundraisers = ({ fundraiser }: CompletedProp) => {
     .filter((fundraiser) => fundraiser.completed === true)
     .slice(0, 2);
   return (
-    <div className="flex flex-col gap-[36px] ">
+    <div className="flex flex-col">
       <h3>CompletedFundraisers</h3>
       {filteredFundraisers.map((fundraiser, index) => (
         <CompleteFundCard

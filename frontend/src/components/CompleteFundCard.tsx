@@ -11,7 +11,7 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
         reversed ? "lg:flex-row-reverse" : "lg:flex-row"
       } gap-4 md:gap-[57px] p-4`}
     >
-      <div className="aspect-[16/6] md:aspect-[16/9] flex-shrink-0 w-full md:w-[400px] lg:w-[500px]">
+      <div className="aspect-4/3 md:aspect-video w-full lg:w-[500px]">
         <img
           src={fundraiser.image}
           alt={"image of " + fundraiser.title}
@@ -23,10 +23,12 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
           reversed ? "lg:items-end lg:text-right" : ""
         } p-[9px]`}
       >
-        <div className="flex flex-col gap-[18px]">
-          <h1>{fundraiser.title}</h1>
-          <h3>Raised a total of {fundraiser.goal}</h3>
-          <p>{fundraiser.description}</p>
+        <div className="flex flex-col gap-[18px] w-full overflow-hidden">
+          <h1 className="wrap-break-word">{fundraiser.title}</h1>
+          <h3 className="wrap-break-word">
+            Raised a total of {fundraiser.goal}
+          </h3>
+          <p className="wrap-break-word">{fundraiser.description}</p>
         </div>
 
         <button>View Updates</button>
