@@ -3,7 +3,7 @@ import type { SignupFormProps } from "../auth_Props";
 
 
 
-export function useSignupFormValidation(form: SignupFormProps) {
+export function useSignupFormValidation(form: Partial<SignupFormProps>) {
     const [errors, setErrors] = useState<Partial<SignupFormProps>>({});
 
     const validate = () => {

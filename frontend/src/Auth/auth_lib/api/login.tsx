@@ -10,23 +10,13 @@ export async function useLogin(form: LoginFormProps) {
     });
 
     const data = await res.json();
-    if (!res.ok) throw data;
+    if (data.success) {
+      console.log(data.resp)
+    } else if (data.error) {
+      return { error: { field: data.field, message: data.error } };
+    }
 
   } catch (error: any) {
     console.error(error.message || "Login Error!");
-
-    if (typeof error === "string")
-      return { error: { field: "email", message: error } };
-
-    if (error?.email)
-      return { error: { field: "email", message: error.email } };
-
-    if (error?.password)
-      return { error: { field: "password", message: error.password } };
-
-    if (error?.message)
-      return { error: { field: "general", message: error.message } };
-
-    return { error: { field: "general", message: "Unexpected login error" } };
   }
 }

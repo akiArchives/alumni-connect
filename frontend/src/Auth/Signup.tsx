@@ -31,6 +31,7 @@ function SignUp() {
         const validationErrors = validate();
         if (Object.keys(validationErrors).length === 0) {
         console.log("Form is valid, submitting...");
+        setErrors({})
         } else {
             setLoading(false);
             console.error("Form invalid, returning...");
@@ -39,9 +40,10 @@ function SignUp() {
 
         try {
             const result = await signup(form)
-            console.log(result.msg)
+            console.log(result)
             if (result.error) {
                 setErrors({ [result.error.field]: result.error.message });
+                console.log(errors)
                 setLoading(false);
                 return;
             } else {

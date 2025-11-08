@@ -9,27 +9,14 @@ export async function useSignup(form: SignupFormProps) {
     });
 
     const data = await res.json();
-    if (!res.ok) throw data;
-
-    // ✅ If signup succeeded, return the response
-    return { message: data.msg || "Account created successfully" };
+    if (data.success) {
+      return { message: data.msg || "Account created successfully" }
+    } else if (data.error) {
+        return { error: { field: data.field, message: data.error } };
+    }
 
   } catch (error: any) {
     console.error(error.message || "Signup Error!");
-
-    // ✅ Structured error handling just like useLogin
-    if (typeof error === "string")
-      return { error: { field: "general", message: error } };
-
-    if (error?.idError)
-      return { error: { field: "id_num", message: error.idError } };
-
-    if (error?.error)
-      return { error: { field: "email", message: error.error } };
-
-    if (error?.message)
-      return { error: { field: "general", message: error.message } };
-
-    return { error: { field: "general", message: "Unexpected signup error" } };
+    return { success: false, error: { message: error.message || "Signup failed" } };
   }
 }

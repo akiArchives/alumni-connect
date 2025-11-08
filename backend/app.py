@@ -1,33 +1,32 @@
 from datetime import datetime, timedelta, timezone
 from flask import Flask, jsonify, request
-from model import TokenBlocklist, Users
-from database import db, bcrypt
-
+from backend.database import init_db, bcrypt
+from backend.model import create_tables, User, TokenBlocklist
 from email_validator import validate_email, EmailNotValidError
 from flask_jwt_extended import JWTManager, create_access_token, create_refresh_token, get_jwt, get_jwt_identity, jwt_required, set_access_cookies, set_refresh_cookies, unset_jwt_cookies
+from config import DB_USERNAME, DB_PASSWORD, DB_NAME, DB_HOST, DB_PORT, SECRET_KEY, JWT_SECRET_KEY
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] ="8032785932b3529bd35de5720cdf29dc98a02d1157a8286606f87dd9c58e342e"
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///project.db"
-app.config['JWT_SECRET_KEY']  = "be2656acd42c1bb04d2cd554a7f96367ad998b29bb7116b6f5faf777b7d8f01f"
+app.config['SECRET_KEY'] = SECRET_KEY
+app.config["DATABASE_URI"] = f"postgresql://{DB_USERNAME}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+app.config['JWT_SECRET_KEY']  = JWT_SECRET_KEY
 app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
-app.config["JWT_COOKIE_SECURE"] = False
+app.config["JWT_COOKIE_SECURE"] = True
 app.config["JWT_COOKIE_SAMESITE"] = "Lax"
 app.config["JWT_COOKIE_HTTPONLY"] = True
 app.config["JWT_COOKIE_CSRF_PROTECT"] = True
 
+init_db(app)
 bcrypt.init_app(app)
-db.init_app(app)
 jwt = JWTManager(app)
 
-with app.app_context():
-    db.create_all()
-    print("Created database")
+# with app.app_context():
+#    create_tables('database.sql')
 
 @jwt.token_in_blocklist_loader
 def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
     jti = jwt_payload["jti"]
-    token = db.session.query(TokenBlocklist.id).filter_by(jti=jti).scalar()
+    token = TokenBlocklist.get_jti_id(jti)
     print(token)
     return token is not None
     
@@ -41,27 +40,29 @@ def signup():
     email = data.get("email")
     password = data.get("password")
     verified = False
-
-    if db.session.query(Users).filter_by(id_num=id_num).one_or_none():
-        return jsonify({"idError": "ID Number already used"}), 400
+    admin = False
     
     try:
         validate_email(email)
     except EmailNotValidError as e:
-        return jsonify({"error": str(e)}), 400
+        return jsonify(success=False, field="email", error=str(e)), 409
+        
+    try:
+        if User.get_specific_email(email):
+            return jsonify(success=False, field="email", error="Email address already exist"), 409
+        
+        if User.get_specific_id(id_num):
+            return jsonify(success=False, field="id_num", error="ID Number already used"), 409
+        
+        new_user = User(first_name=first_name, last_name=last_name, 
+                        id_num=id_num, year_grad=year_grad, 
+                        email=email, password=password, 
+                        verified=verified, admin=admin)
+        new_user.add()
+    except Exception as e:
+                return jsonify(success=False, error=str(e)), 500
     
-    if db.session.query(Users).filter_by(email=email).one_or_none():
-        return jsonify({"error": "Email already exists"}), 400
-    
-    password_hash = bcrypt.generate_password_hash(password).decode('utf-8')
-    
-    new_user = Users(first_name=first_name, last_name=last_name, 
-                     id_num=id_num, year_grad=year_grad, 
-                     email=email, password=password_hash, verified=verified)
-    db.session.add(new_user)
-    db.session.commit()
-    
-    return jsonify({"msg": "User created successfully", "user_id": new_user.id}), 201
+    return jsonify(success=True, msg="User created successfully"), 201
     
     
 @jwt.user_identity_loader
@@ -71,7 +72,8 @@ def user_identity_lookup(identity):
 @jwt.user_lookup_loader
 def user_lookup_callback(_jwt_header, jwt_data):
     identity = jwt_data["sub"]
-    return Users.query.filter_by(id=identity).one_or_none()
+    print(identity)
+    return User.get_specific_userID(identity)
     
 @app.route("/api/login", methods=["POST"])
 def login():
@@ -80,15 +82,18 @@ def login():
     password = data.get("password")
     remember = data.get("remember", False)
 
-    user = Users.query.filter_by(email=email).first()
+    user = User.get_specific_email(email)
+    print(user)
     if not user:
-        return jsonify({"email": "Email does not exist!"}), 401
+        return jsonify(success=False, field="email", error="Email does not exist."), 401
     
-    if not user.check_password(password):
-        return jsonify({"password": "Wrong Password sent!"}), 401
+    print(user.check_password(password_attempt=password))
+    print(password)
+    if not user.check_password(password_attempt=password):
+        return jsonify(success=False, field="password", error="Wrong password sent."), 401
 
     access_token = create_access_token(
-        identity=str(user.id),
+        identity=str(user.userID),
         additional_claims={
             "type": "access",
         },
@@ -96,13 +101,13 @@ def login():
     )
 
     refresh_token = create_refresh_token(
-        identity=str(user.id),
+        identity=str(user.userID),
         additional_claims={
             "type": "refresh",
         },
         expires_delta=timedelta(days=30 if remember else 7)
     )
-    resp = jsonify({"msg": "Logged in"})
+    resp = jsonify(success=True, msg="Logged in successfully")
     set_access_cookies(resp, access_token)
     set_refresh_cookies(resp, refresh_token)
     return resp, 200
@@ -119,7 +124,7 @@ def refresh():
         expires_delta=access_expires
     )
 
-    resp = jsonify({"msg": "Access token refreshed"})
+    resp = jsonify(msg="Access Token refreshed")
     set_access_cookies(resp, access_token)
     return resp, 200
 
@@ -131,18 +136,21 @@ def modify_token():
     jti = token["jti"]
     ttype = token["type"]
     now = datetime.now(timezone.utc)
-
-    tokens = TokenBlocklist.query.filter_by(user_id=user_id, type="refresh").all()
-    for t in tokens:
-        db.session.add(TokenBlocklist(jti=jti, type=ttype, created_at=now))
-        db.session.delete(t)
-        pass
-
-    db.session.commit()
-
-    resp = jsonify(msg="All tokens revoked")
-    unset_jwt_cookies(resp)
-    return resp, 200
+    try:
+        tokens = TokenBlocklist.get_all_on_user(user_id)
+        
+        for t in tokens:
+            TokenBlocklist.delete(userid=t.userID, type="refresh")
+            pass
+        
+        new_token=TokenBlocklist(jti=jti, type=ttype, userID=user_id, created_at=now)
+        new_token.add()
+        resp = jsonify(msg="All tokens revoked")
+        unset_jwt_cookies(resp)
+        return resp, 200
+    except Exception as e:
+        return jsonify(msg= str(e))
+    
 
 @app.route("/api/protected", methods=["GET"])
 @jwt_required()
@@ -150,8 +158,10 @@ def protected():
     current_user = get_jwt_identity()
     print(current_user)
     
-    user = Users.query.get(current_user)
-    print(user.id, user.first_name, user.last_name, user.id_num, user.year_grad, user.email, user.password, user.verified)
+    user = User.get_specific_userID(userid=current_user)
+    print(user.userID, user.first_name, user.last_name, user.id_num, user.year_grad, user.email, user.password, user.verified)
+    if not user:
+        return jsonify(msg="User not found"), 404
     
     full_name = f"{user.first_name} {user.last_name}"
     print(full_name)
