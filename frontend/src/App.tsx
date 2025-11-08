@@ -2,19 +2,17 @@ import Header from './components/Header'
 import './App.css'
 
 function App() {
-
-
-  // Mock user - set to null to show logged out state
+  // TODO: For user authentication, use the backend API to get the user data
   const mockUser = {
-    name: 'John Doe',
-    status: 'verified' as const
+    name: 'Lebron James',
+    status: 'admin' as const
   }
 
   // If the user is logged in, show the header and the main content
   // Set the user to null to show the logged out state
   return (
     <>
-      <Header user={null} />
+      <Header user={mockUser} />
       <div className="main-content">
 
 

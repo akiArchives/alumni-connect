@@ -33,15 +33,17 @@ function Header({ user }: HeaderProps) {
 
         {user ? (
           <div className="profile-section">
-            <div className="avatar-block">
-              <div className="avatar">
-                <span className="initials">{getInitial(user.name)}</span>
+            <a href="#dashboard" className="profile-link">
+              <div className="avatar-block">
+                <div className="avatar">
+                  <span className="initials">{getInitial(user.name)}</span>
+                </div>
+                <div className="user-info">
+                  <div className="user-name">{user.name}</div>
+                  <div className="user-status">{user.status.charAt(0).toUpperCase() + user.status.slice(1)}</div>
+                </div>
               </div>
-              <div className="user-info">
-                <div className="user-name">{user.name}</div>
-                <div className="user-status">{user.status.charAt(0).toUpperCase() + user.status.slice(1)}</div>
-              </div>
-            </div>
+            </a>
           </div>
         ) : (
           <div className="auth-section">
