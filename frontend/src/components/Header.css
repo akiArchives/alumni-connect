@@ -45,14 +45,15 @@
 }
 
 .nav-link:hover {
-  opacity: 0.8;
+  color: #F3F3F3;
+  font-weight: 600;
 }
 
 .auth-section {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 19px;
+  gap: 19px;  
 }
 
 .profile-section {
@@ -117,22 +118,21 @@
 .signup-link {
   color: #E1E1E1;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 18px;
   text-decoration: none;
   transition: opacity 0.2s ease;
 }
 
 .signup-link:hover {
-  opacity: 0.8;
+  color: #F3F3F3;
 }
 
 .login-button {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 17px;
+  padding: 3px 12px;
   border-radius: 10px;
   background: #E1E1E1;
   border: none;
@@ -150,16 +150,15 @@
 }
 
 .login-icon {
-  width: 23px;
-  height: 26px;
+  width: 20px;
+  height: 23px;
 }
 
 .login-text {
   color: #9E2A2B;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 18px;
 }
 
 @media (max-width: 1024px) {

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Header from './components/Header'
 import './App.css'
 
@@ -11,9 +10,11 @@ function App() {
     status: 'verified' as const
   }
 
+  // If the user is logged in, show the header and the main content
+  // Set the user to null to show the logged out state
   return (
     <>
-      <Header user={mockUser} />
+      <Header user={null} />
       <div className="main-content">
 
 
