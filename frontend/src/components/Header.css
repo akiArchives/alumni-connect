@@ -1,0 +1,253 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 30px;
+  background: #9E2A2B;
+  z-index: 1000;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.logo-image {
+  width: 30px;
+  height: 30px;
+  aspect-ratio: 1/1;
+  display: block;
+}
+
+.nav-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 60px;
+  flex: 1;
+}
+
+.nav-link {
+  color: #E1E1E1;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+
+}
+
+.auth-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 19px;  
+}
+
+.profile-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 19px;
+}
+
+.avatar-block {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #2FAC2F;
+}
+
+.initials {
+  color: #F5F5F5;
+  text-align: center;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 120%;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: left;
+  gap: 1px;
+}
+
+.user-name {
+  color: #F3F3F3;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 100%;
+}
+
+.user-status {
+  color: #FBFBFB;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 100%;
+}
+
+.signup-link {
+  color: #E1E1E1;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.signup-link:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.login-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: #E1E1E1;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.login-button:active {
+  transform: translateY(0);
+}
+
+.login-icon {
+  width: 20px;
+  height: 23px;
+}
+
+.login-text {
+  color: #9E2A2B;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .header {
+    padding: 10px 30px;
+  }
+
+  .nav-section {
+    gap: 40px;
+  }
+
+  .nav-link,
+  .signup-link,
+  .login-text {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 10px 20px;
+  }
+
+  .nav-section {
+    gap: 20px;
+  }
+
+  .nav-link,
+  .signup-link,
+  .login-text {
+    font-size: 16px;
+  }
+
+  .login-button {
+    padding: 5px 12px;
+  }
+
+  .login-icon {
+    width: 20px;
+    height: 23px;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 8px 15px;
+    flex-wrap: wrap;
+  }
+
+  .nav-section {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    font-size: 14px;
+  }
+
+  .signup-link,
+  .login-text {
+    font-size: 14px;
+  }
+
+  .logo-image {
+    width: 30px;
+    height: 30px;
+  }
+
+  .avatar-block {
+    width: auto;
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .initials {
+    font-size: 16px;
+  }
+
+  .user-name {
+    font-size: 16px;
+  }
+
+  .user-status {
+    font-size: 14px;
+  }
+}

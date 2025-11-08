@@ -13,7 +13,7 @@ export async function fetchUser(refreshTokenFn: () => Promise<void>,retries = 0,
             }
             throw data;
         }
-        return {name: data.logged_in_as}
+        return {name: data.logged_in_as, status: data.status}
     } catch (err) {
         console.error("Error fetching user:", err);
         return null

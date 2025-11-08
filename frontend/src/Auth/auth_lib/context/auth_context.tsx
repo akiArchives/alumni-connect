@@ -8,6 +8,7 @@ import { useRefreshToken } from "../api/refreshTokens";
 
 interface User {
   name: string;
+  status: 'unverified' | 'verified' | 'admin'
 }
 
 interface AuthContextType {
@@ -45,6 +46,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
    init() 
   }, []);
+
   console.log(user)
 
   async function login(form: LoginFormProps) {

@@ -1,7 +1,7 @@
 from datetime import datetime
 import bcrypt
 from psycopg2.extras import RealDictCursor
-from backend.database import get_db, bcrypt
+from database import get_db, bcrypt
 
 def create_tables(filename):
     try:

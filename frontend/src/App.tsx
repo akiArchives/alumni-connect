@@ -1,36 +1,40 @@
-import './App.css';
-import Navbar from './Placeholder-Navbar';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import Header from './components/Header'
+import './App.css'
 import { useAuth } from './Auth/auth_lib/context/auth_context';
+import { motion } from 'motion/react';
 
 function App() {
-  const { user } = useAuth();
-  const [message, setMessage] = useState('Hello');
+  const { user, logout } = useAuth(); //user authentication returns full name
+  console.log(user)
 
-  useEffect(() => {
-    setMessage(user ? user.name : 'Hello');
-  }, [user]);
-
+    function handleClick() {
+    try {
+      logout()
+    } catch (err) {
+          console.error(err);
+    }
+  }
+  // TODO: For user authentication, use the backend API to get the user data
+  const mockUser = {
+    name: 'Lebron James',
+    status: 'admin' as const
+  }
+  // If the user is logged in, show the header and the main content
+  // Set the user to null to show the logged out state
   return (
     <>
-      <header className="absolute inset-x-0 top-0 z-50 bg-red-800 text-white">
-        <Navbar />
-      </header>
+      <Header user={user} />
+      <div className="main-content">
 
-      <AnimatePresence mode="wait">
-        <motion.main
-          className="relative pt-20 m-auto"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.3 }}
-        >
-          <section className="bg-red-900 flex justify-center py-6">
-            <h1 className="text-2xl text-white">{message}</h1>
-          </section>
-        </motion.main>
-      </AnimatePresence>
+        <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.02}}
+                        onClick={handleClick} className='bg-white rounded-lg p-2 text-xl 
+                            text-white w-full hover:bg-red-900 hover:text-white cursor-pointer'>
+                            Logout
+        </motion.button>
+
+
+
+      </div>
     </>
   );
 }

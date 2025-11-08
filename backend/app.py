@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from flask import Flask, jsonify, request
-from backend.database import init_db, bcrypt
-from backend.model import create_tables, User, TokenBlocklist
+from database import init_db, bcrypt
+from model import create_tables, User, TokenBlocklist
 from email_validator import validate_email, EmailNotValidError
 from flask_jwt_extended import JWTManager, create_access_token, create_refresh_token, get_jwt, get_jwt_identity, jwt_required, set_access_cookies, set_refresh_cookies, unset_jwt_cookies
 from config import DB_USERNAME, DB_PASSWORD, DB_NAME, DB_HOST, DB_PORT, SECRET_KEY, JWT_SECRET_KEY
@@ -166,4 +166,13 @@ def protected():
     full_name = f"{user.first_name} {user.last_name}"
     print(full_name)
     
-    return jsonify(logged_in_as=full_name), 200
+    status = "unverified"
+    
+    if user.admin:
+        status = "admin"
+    elif user.verified:
+        status = "verified"
+    else: 
+        status= "unverified"
+
+    return jsonify(logged_in_as=full_name, status=status), 200
