@@ -28,7 +28,7 @@ function App() {
 
         <motion.button whileTap={{scale: .90}} whileHover={{scale: 1.02}}
                         onClick={handleClick} className='bg-white rounded-lg p-2 text-xl 
-                            text-white w-full hover:bg-red-900 hover:text-white cursor-pointer'>
+                            text-black w-full hover:bg-red-900 hover:text-white cursor-pointer'>
                             Logout
         </motion.button>
 
