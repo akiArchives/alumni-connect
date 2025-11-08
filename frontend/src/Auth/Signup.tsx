@@ -31,12 +31,13 @@ function SignUp() {
         const validationErrors = validate();
         if (Object.keys(validationErrors).length === 0) {
         console.log("Form is valid, submitting...");
-        setErrors({})
+        
         } else {
             setLoading(false);
             console.error("Form invalid, returning...");
             return;
         }
+        setErrors({})
 
         try {
             const result = await signup(form)
@@ -67,7 +68,6 @@ function SignUp() {
                 <SignupForm form={form} errors={errors} handleChange={handleChange} loading={loading} />
             </form> 
         </AuthCard>
-        
         </>
     )
 }

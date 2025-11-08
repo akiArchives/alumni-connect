@@ -105,6 +105,8 @@ Added script in package.json to run backend easier in terminal
   },
 ```
 
+
+
 ## Signup Plugins Used
 Install these in frontend folder with 
 ```shell
@@ -146,3 +148,28 @@ npm install tailwindcss @tailwindcss/vite
 ```
 - Learn more about how to use in your app [Here](https://tailwindcss.com/docs/installation/using-vite)
 
+
+
+## Database
+
+### Context
+Context is used as an auth provider to handle authentication globally
+Found in [Auth/auth_lib/context/auth_context.tsx](src\Auth\auth_lib\context\auth_context.tsx)
+
+### PostgreSQL
+Used as a database for authentication
+
+Learn how to create a PostgreSQL database [here](https://www.w3schools.com/postgresql/postgresql_install.php)
+
+Create a .env file with
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=mydatabase
+DB_USERNAME=username
+DB_PASSWORD=password
+SECRET_KEY=secret_key
+JWT_SECRET_KEY=secret_key
+PIPENV_VENV_IN_PROJECT=1
+```
+To access your own database
