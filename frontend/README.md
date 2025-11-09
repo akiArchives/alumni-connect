@@ -75,6 +75,7 @@ export default defineConfig([
 ## Run Backend
 Run this in terminal to run backend
 ```shell
+cd frontend # if not already in frontend
 npm run api
 ```
 Added server proxy 
@@ -87,6 +88,7 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(),],
+   // added this v
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
@@ -154,6 +156,7 @@ npm install tailwindcss @tailwindcss/vite
 
 ### Context
 Context is used as an auth provider to handle authentication globally
+
 Found in [Auth/auth_lib/context/auth_context.tsx](src\Auth\auth_lib\context\auth_context.tsx)
 
 ### PostgreSQL
@@ -170,6 +173,5 @@ DB_USERNAME=username
 DB_PASSWORD=password
 SECRET_KEY=secret_key
 JWT_SECRET_KEY=secret_key
-PIPENV_VENV_IN_PROJECT=1
 ```
 To access your own database
