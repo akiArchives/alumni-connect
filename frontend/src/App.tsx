@@ -11,6 +11,7 @@ function App() {
 
   // If the user is logged in, show the header and the main content
   // Set the user to null to show the logged out state
+
   return (
     <>
       <Header user={mockUser} />

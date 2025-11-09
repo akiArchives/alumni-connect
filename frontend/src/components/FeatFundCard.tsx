@@ -1,4 +1,5 @@
 import type { Fundraiser } from "../types/fundraiser";
+import { calculateProgress, formatMoney } from "../utils/fundraiserUtils";
 interface Props {
   fundraiser: Fundraiser;
   isLarge: boolean;
@@ -18,7 +19,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
         }
       >
         <img
-          src={fundraiser.image}
+          src={fundraiser.image || "/images/Placeholder Alt..png"}
           alt={"image of " + fundraiser.title}
           className="w-full h-full object-cover "
         />
@@ -26,16 +27,19 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
       <div className=" flex flex-col px-[44px] py-[10px] gap-y-[13px]">
         <div className="text-start ">
           <h2 className="leading-[28px]">{fundraiser.title}</h2>
-          <p className="leading-[22px]">{fundraiser.organizer}</p>
+          <p className="leading-[22px]">{fundraiser.organizer_name}</p>
         </div>
 
         <div className="grid grid-cols-2">
           <div>
-            <h6 className="text-left">{fundraiser.raised} raised</h6>
+            <h6 className="text-left">{fundraiser.money_raised} raised</h6>
           </div>
           <div>
             <h6 className="text-right text-[#7C7C7C]">
-              goal of {fundraiser.goal}
+              goal of{" "}
+              {fundraiser.goal_money
+                ? formatMoney(fundraiser.goal_money)
+                : fundraiser.goal_date}
             </h6>
           </div>
         </div>
@@ -44,7 +48,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
         <div className="w-full bg-[#D37F7F] overflow-hidden rounded-b-lg h-3">
           <div
             className={"bg-[#800000] h-3 rounded-bl-lg"}
-            style={{ width: `${(fundraiser.raised / fundraiser.goal) * 100}%` }}
+            style={{ width: `${calculateProgress(fundraiser)}%` }}
           />
         </div>
       </div>

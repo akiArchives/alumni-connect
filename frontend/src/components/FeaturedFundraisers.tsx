@@ -9,13 +9,23 @@ const FeaturedFundraisers = ({ fundraiser }: FeaturedProp) => {
     .filter((fundraiser) => fundraiser.completed === false)
     .slice(0, 3);
 
+  if (slicedFundraisers.length === 0) {
+    return (
+      <div className="md:max-h-[532px]">
+        <h3>Featured Fundraisers</h3>
+        <p className="text-gray-500 text-center py-8">
+          No active fundraisers at the moment.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="md:max-h-[532px]">
       <h3>Featured Fundraisers</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-8 md:max-h-[480px]">
         {slicedFundraisers.map((fundraiser, index) => (
           <FeatFundCard
-            key={fundraiser.title}
+            key={fundraiser.fundraiser_id}
             fundraiser={fundraiser}
             isLarge={index === 0}
           />

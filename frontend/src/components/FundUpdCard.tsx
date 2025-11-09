@@ -7,7 +7,7 @@ const FundUpdCard = ({ fundraiser }: UpdCardProp) => {
     <div className="updates-card w-full">
       <div className="h-[37%] flex-shrink-0">
         <img
-          src={fundraiser.image}
+          src={fundraiser.image || "/images/Placeholder Alt..png"}
           alt={"image of " + fundraiser.title}
           className="object-cover w-full h-full"
         />
@@ -16,11 +16,11 @@ const FundUpdCard = ({ fundraiser }: UpdCardProp) => {
         <div>
           <div className="text-start ">
             <h2 className="leading-[28px]">{fundraiser.title}</h2>
-            <p className="leading-[22px]">{fundraiser.organizer}</p>
+            <p className="leading-[22px]">{fundraiser.organizer_name}</p>
           </div>
         </div>
         <div>
-          <h6>{fundraiser.updateTitle}</h6>
+          <h6>{fundraiser.title}</h6>
           <p>{fundraiser.description}</p>
         </div>
       </div>

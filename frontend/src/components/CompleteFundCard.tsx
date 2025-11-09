@@ -1,5 +1,5 @@
 import type { Fundraiser } from "../types/fundraiser.ts";
-
+import { formatMoney } from "../utils/fundraiserUtils.ts";
 interface CardProp {
   fundraiser: Fundraiser;
   reversed: boolean;
@@ -13,7 +13,7 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
     >
       <div className="aspect-4/3 md:aspect-video w-full lg:w-[500px]">
         <img
-          src={fundraiser.image}
+          src={fundraiser.image || "/images/Placeholder Alt..png"}
           alt={"image of " + fundraiser.title}
           className="object-cover w-full h-full"
         />
@@ -26,7 +26,7 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
         <div className="flex flex-col gap-[18px] w-full overflow-hidden">
           <h1 className="wrap-break-word">{fundraiser.title}</h1>
           <h3 className="wrap-break-word">
-            Raised a total of {fundraiser.goal}
+            Raised a total of {formatMoney(fundraiser.money_raised)}
           </h3>
           <p className="wrap-break-word">{fundraiser.description}</p>
         </div>
