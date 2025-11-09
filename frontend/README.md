@@ -72,19 +72,83 @@ export default defineConfig([
 ])
 ```
 
-## Run Backend
-Run this in terminal to run backend
+# Get Started
+## Install Dependencies
+
+### Flask setup
 ```shell
-cd frontend # if not already in frontend
-npm run api
-
-# or 
-
 cd backend 
+pipenv install
+```
+
+### React Setup
+```shell
+cd frontend # or cd ../frontend if you're in the backend folder
+npm install
+```
+## Database
+
+### PostgreSQL
+Used as a database for authentication
+
+How to use PostgreSQL
+
+1. Install PostgreSQL from [here](https://www.postgresql.org/download/).
+
+2. Learn how to get started in PostgreSQL [here](https://www.w3schools.com/postgresql/postgresql_install.php).
+
+3. After getting started, create a database to handle user authentication:
+```sql
+CREATE DATABASE alumni_connect; --or any name you want
+```
+
+
+4. In the backend folder, create a .env file to access your own database in Flask and secret keys
+```
+DB_HOST=localhost       //default host
+DB_PORT=5432        //default port
+DB_NAME=mydatabase        //change to your own database name
+DB_USERNAME=posrgres        //your postgresql username (postgres by default)
+DB_PASSWORD=password        //your posrgresql password
+SECRET_KEY=secret_key         //create your own secret key
+JWT_SECRET_KEY=jwt_secret_key         //create your own secret key
+```
+
+5. With the .env setup done, go to app.py and there should be a commented out line of code:
+```py
+# with app.app_context():   # comment out again after running once
+#    create_tables('database.sql') # comment out again after running once
+```
+6. Remove the "#" or copy and replace with code below and run backend
+```py
+with app.app_context():   # comment out again after running once to not drop database tables
+  create_tables('database.sql') # comment out again after running once to not drop database tables
+```
+
+```shell
+# Run Backend Server
+cd backend # if not in backend already
 pipenv shell
 flask run
+
+# or this
+
+npm run api # when in the frontend folder for a quick start
+# Read Frontend-Backend Connection to see how this works
 ```
-Added server proxy 
+
+###
+
+7. After running the backend server, run the Frontend React app:
+```shell
+  cd frontend # or cd ../frontend if you're in the backend folder
+  npm run dev
+```
+
+
+## Frontend-Backend Connection
+
+Added server proxy for ease of fetching
 ```ts
 //vite.config.ts
 import { defineConfig } from 'vite'
@@ -97,12 +161,13 @@ export default defineConfig({
    // added this v
   server: {
     proxy: {
-      '/api': 'http://localhost:5000',
+      '/api': 'http://localhost:5000', //calls server host as /api
     },
   },
 })
 ```
-Added script in package.json to run backend easier in terminal
+
+Easier access for running backend server
 ```json
   "scripts": {
     "dev": "vite",
@@ -113,9 +178,13 @@ Added script in package.json to run backend easier in terminal
   },
 ```
 
+Run this on frontend folder
+```shell
+npm run api
+```
 
 
-## Signup Plugins Used
+# Signup Plugins Used
 Install these in frontend folder with 
 ```shell
 cd frontend
@@ -124,9 +193,9 @@ These should be included when installing packages with
 ```shell
 npm install
 ```
-But in case it isn't
+### But in case it isn't
 
-### React-Router-Dom
+## React-Router-Dom
 
 - Used to create routes
 
@@ -136,7 +205,7 @@ npm install react-router-dom
 ```
 - Learn more about React Router [Here](https://reactrouter.com/home)
 
-### Motion
+## Motion
 
 - Used to make animations
 
@@ -146,7 +215,7 @@ npm install motion
 ```
 - Learn more about Motion [Here](https://motion.dev/docs/react)
 
-### TailwindCSS
+## TailwindCSS
 
 - Used for styling rather than normal CSS
 
@@ -158,26 +227,3 @@ npm install tailwindcss @tailwindcss/vite
 
 
 
-## Database
-
-### Context
-Context is used as an auth provider to handle authentication globally
-
-Found in [Auth/auth_lib/context/auth_context.tsx](src\Auth\auth_lib\context\auth_context.tsx)
-
-### PostgreSQL
-Used as a database for authentication
-
-Learn how to create a PostgreSQL database [here](https://www.w3schools.com/postgresql/postgresql_install.php)
-
-Create a .env file with
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=mydatabase
-DB_USERNAME=username
-DB_PASSWORD=password
-SECRET_KEY=secret_key
-JWT_SECRET_KEY=secret_key
-```
-To access your own database
