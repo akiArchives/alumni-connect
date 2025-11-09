@@ -34,6 +34,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await RefreshToken()
   }
   useEffect(() => {
+    let interval: number;
+
     async function init (){
       try{
         const userData = await fetchUser(refreshToken);
@@ -44,7 +46,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setLoading(false)
       }
     }
+
    init() 
+
+  interval = window.setInterval(init, 20 * 60 * 1000);
+  return () => clearInterval(interval);
   }, []);
 
   console.log(user)
