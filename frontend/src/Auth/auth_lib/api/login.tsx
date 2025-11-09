@@ -11,11 +11,13 @@ export async function Login(form: LoginFormProps) {
 
     const data = await res.json();
     if (data.success) {
+      console.log(data.msg);
+      return { success: true, message: data.msg };
     } else if (data.error) {
       return { error: { field: data.field, message: data.error } };
     }
 
-  } catch (error: any) {
-    console.error(error.message || "Login Error!");
+  } catch (error: unknown) {
+    console.error(error instanceof Error ? error.message : "Login Error!");
   }
 }
