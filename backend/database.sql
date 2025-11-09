@@ -1,6 +1,6 @@
-DROP TABLE IF EXISTS fundraiser CASCADE;
-
 DROP TABLE IF EXISTS users CASCADE;
+
+DROP TABLE IF EXISTS fundraiser CASCADE;
 
 DROP TABLE IF EXISTS token_blocklist CASCADE;
 
@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS users (
     date_created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS token_blocklist (
+    id SERIAL PRIMARY KEY,
+    jti VARCHAR(36) NOT NULL,
+    type VARCHAR(16) NOT NULL,
+    user_id VARCHAR(5) NOT NULL REFERENCES users (userID) ON DELETE CASCADE ON UPDATE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE fundraiser (
     fundraiser_id TEXT PRIMARY KEY DEFAULT generate_fund_id (),
     organizer_id VARCHAR(256) REFERENCES users (userID),
@@ -63,14 +71,6 @@ CREATE TABLE fundraiser (
             AND goal_date IS NOT NULL
         )
     )
-);
-
-CREATE TABLE IF NOT EXISTS token_blocklist (
-    id SERIAL PRIMARY KEY,
-    jti VARCHAR(36) NOT NULL,
-    type VARCHAR(16) NOT NULL,
-    user_id VARCHAR(5) NOT NULL REFERENCES users (userID) ON DELETE CASCADE ON UPDATE CASCADE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_token_blocklist_jti ON token_blocklist (jti);

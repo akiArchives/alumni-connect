@@ -5,11 +5,12 @@ name = "pypi"
 
 [packages]
 flask = "*"
-psycopg2 = "*"
-psycopg2-binary = "*"
-flask-cors = "*"
-flask-dotenv = "*"
+flask-jwt-extended = "*"
+flask-sqlalchemy = "*"
+flask-bcrypt = "*"
+email-validator = "*"
 python-dotenv = "*"
+psycopg2-binary = "*"
 
 [dev-packages]
 
