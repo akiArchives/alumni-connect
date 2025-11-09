@@ -1,10 +1,30 @@
+
 export interface Fundraiser {
-    title: string;
-    goal: number;
-    raised: number;
-    organizer: string;
-    image: string;
-    description: string;
-    completed: boolean ;
-    updateTitle: string;
+  fundraiser_id: string;
+  organizer_id: string;
+  title: string;
+  organizer_name: string | null;
+  goal_money: number | null;
+  goal_date: string | null;
+  money_raised: number;
+  fundraiser_status: 'active' | 'completed';
+  approval_status: 'approved' | 'unapproved';
+  description: string;
+  image: string | null;
+  time_created: string;
+
+  completed?: boolean;
+  formattedGoal?: string;
+  daysRemaining?: number;
+}
+
+export interface FundraisersResponse {
+  fundraisers: Fundraiser[];
+  count: number;
+  status: string;
+}
+
+export interface FundraiserResponse {
+  fundraiser: Fundraiser;
+  status: string;
 }
