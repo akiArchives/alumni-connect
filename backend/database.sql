@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS fundraiser;
+DROP TABLE IF EXISTS fundraiser CASCADE;
 
 DROP TABLE IF EXISTS users CASCADE;
 
@@ -19,34 +19,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TABLE fundraiser (
-    fundraiser_id TEXT PRIMARY KEY DEFAULT generate_fund_id (),
-    organizer_id VARCHAR(256) FOREIGN KEY REFERENCES user (userID),
-    title VARCHAR(256) NOT NULL,
-    organizer VARCHAR(256) NOT NULL, --reference to user
-    goal_money DECIMAL(10, 2),
-    goal_date TIMESTAMP,
-    fundraiser_status VARCHAR(20) DEFAULT 'active' CHECK (
-        fundraiser_status IN ('active', 'completed')
-    ),
-    approval_status VARCHAR(20) DEFAULT 'unapproved' CHECK (
-        approval_status IN ('approved', 'unapproved')
-    ),
-    description TEXT,
-    image TEXT,
-    time_created TIMESTAMP DEFAULT NOW(),
-    CONSTRAINT one_goal CHECK (
-        (
-            goal_money IS NOT NULL
-            AND goal_date IS NULL
-        )
-        OR (
-            goal_money NULL
-            AND goal_date IS NOT NULL
-        )
-    )
-);
-
 CREATE TABLE IF NOT EXISTS users (
     userID VARCHAR(5) PRIMARY KEY DEFAULT(
         'U' || TO_CHAR (
@@ -63,6 +35,34 @@ CREATE TABLE IF NOT EXISTS users (
     verified BOOLEAN DEFAULT FALSE,
     admin BOOLEAN NOT NULL DEFAULT FALSE,
     date_created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE fundraiser (
+    fundraiser_id TEXT PRIMARY KEY DEFAULT generate_fund_id (),
+    organizer_id VARCHAR(256) REFERENCES users (userID),
+    title VARCHAR(256) NOT NULL,
+    goal_money DECIMAL(10, 2),
+    goal_date TIMESTAMP,
+    money_raised DECIMAL(10, 2) DEFAULT 0.00,
+    fundraiser_status VARCHAR(20) DEFAULT 'active' CHECK (
+        fundraiser_status IN ('active', 'completed')
+    ),
+    approval_status VARCHAR(20) DEFAULT 'unapproved' CHECK (
+        approval_status IN ('approved', 'unapproved')
+    ),
+    description TEXT,
+    image TEXT,
+    time_created TIMESTAMP DEFAULT NOW(),
+    CONSTRAINT one_goal CHECK (
+        (
+            goal_money IS NOT NULL
+            AND goal_date IS NULL
+        )
+        OR (
+            goal_money IS NULL
+            AND goal_date IS NOT NULL
+        )
+    )
 );
 
 CREATE TABLE IF NOT EXISTS token_blocklist (

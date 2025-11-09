@@ -25,8 +25,7 @@ def create_app(config_name='development'):
     except OSError:
         pass
     
-    # NO CORS needed for development with proxy!
-    # Only add CORS for production if deploying separately
+    # add CORS in case changing the approach of connecting frontend and backend
     if config_name == 'production':
         from flask_cors import CORS
         CORS(app, origins=app.config.get('CORS_ORIGINS', []))
@@ -36,7 +35,7 @@ def create_app(config_name='development'):
     init_db(app)
     # Register blueprints
     from app.controller.fundraiser import fundraisers_bp
-    app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(fundraisers_bp, url_prefix='/api')
     
     @app.route('/hello')
     def hello():

@@ -4,6 +4,7 @@ from psycopg2 import pool
 from psycopg2.extras import RealDictCursor
 import click
 
+
 db_pool = None
 
 def init_db_pool(app):
@@ -21,7 +22,8 @@ def init_db_pool(app):
 def get_db():
     
     if 'db' not in g:
-        g.db = db_pool.getconn()
+        g.db = db_pool.getconn()  
+    print("db connected")
     return g.db
 
 def close_db(error=None):
@@ -32,7 +34,8 @@ def close_db(error=None):
 def execute_query(query, params=None, fetch=True, fetch_one=False):
     conn=get_db()
     cursor = conn.cursor(cursor_factory=RealDictCursor)
-
+    print(f"Connected to database: {conn.info.dbname}")
+    print(f"Query: {query}")
     try:
         cursor.execute(query, params)
         if fetch:
@@ -53,7 +56,7 @@ def init_schema():
     cursor = conn.cursor()
     
     try:
-        with current_app.open_resource('sql/schema.sql') as f:
+        with current_app.open_resource('database.sql') as f:
             cursor.execute(f.read().decode('utf8'))
         conn.commit()
         click.echo('Database schema initialized successfully.')
