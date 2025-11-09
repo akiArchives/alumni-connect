@@ -19,7 +19,6 @@ function SignUp() {
     })
     const navigate = useNavigate()
     const { signup } = useAuth()
-    console.log(form);
 
     const { errors, validate, setErrors } = useSignupFormValidation(form);
     const [ loading, setLoading ] = useState(false)
@@ -41,7 +40,6 @@ function SignUp() {
 
         try {
             const result = await signup(form)
-            console.log(result)
             if (result.error) {
                 setErrors({ [result.error.field]: result.error.message });
                 console.log(errors)

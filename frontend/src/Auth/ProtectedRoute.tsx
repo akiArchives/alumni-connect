@@ -14,7 +14,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   // If no user, redirect to login
   if (!user) {
-    console.log("No user found: " + user)
+    console.log("No user found")
     return <Navigate to="/login" replace />;
   }
 

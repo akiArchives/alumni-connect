@@ -10,7 +10,7 @@ function getCookie(name: string): string | undefined {
 }
 
 
-export async function useRefreshToken () {
+export async function RefreshToken () {
   const csrfRefresh = getCookie('csrf_refresh_token')
   try {
     let res = await fetch("/api/refresh", {
@@ -21,7 +21,8 @@ export async function useRefreshToken () {
               }
     })
     if (res.ok) {
-      console.log("Token refreshed");
+      const data = await res.json()
+      console.log(data);
     }
   } catch (err) {
     console.error("Token refresh failed:", err);

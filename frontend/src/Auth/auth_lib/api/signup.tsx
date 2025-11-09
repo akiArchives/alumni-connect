@@ -1,6 +1,6 @@
 import type { SignupFormProps } from "../auth_Props";
 
-export async function useSignup(form: SignupFormProps) {
+export async function Signup(form: SignupFormProps) {
   try {
     const res = await fetch("/api/signup", {
       method: "POST",
