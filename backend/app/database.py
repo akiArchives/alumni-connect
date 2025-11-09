@@ -2,9 +2,11 @@ from flask import g
 import psycopg2
 from psycopg2 import pool
 from psycopg2.extras import RealDictCursor
+from flask_bcrypt import Bcrypt
 import click
+from flask import current_app
 
-
+bcrypt = Bcrypt()
 db_pool = None
 
 def init_db_pool(app):
@@ -30,7 +32,7 @@ def close_db(error=None):
     db = g.pop('db',None)
     if db is not None:
         db_pool.putconn(db)
-
+# helper function for query
 def execute_query(query, params=None, fetch=True, fetch_one=False):
     conn=get_db()
     cursor = conn.cursor(cursor_factory=RealDictCursor)
@@ -75,5 +77,6 @@ def init_db_command():
 def init_db(app):
 
     init_db_pool(app)
+    bcrypt.init_app(app)
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
