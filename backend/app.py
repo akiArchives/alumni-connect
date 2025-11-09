@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from flask import Flask, jsonify, request
+import os
 from database import init_db, bcrypt
 from model import create_tables, User, TokenBlocklist
 from email_validator import validate_email, EmailNotValidError
@@ -11,7 +12,15 @@ app.config['SECRET_KEY'] = SECRET_KEY
 app.config["DATABASE_URI"] = f"postgresql://{DB_USERNAME}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 app.config['JWT_SECRET_KEY']  = JWT_SECRET_KEY
 app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
-app.config["JWT_COOKIE_SECURE"] = True
+# Make JWT cookie "secure" configurable for local development vs production.
+# If the environment variable JWT_COOKIE_SECURE is set (true/1/yes), honor it.
+# Otherwise, only enable secure cookies when FLASK_ENV == 'production'.
+jwt_secure_env = os.getenv("JWT_COOKIE_SECURE")
+if jwt_secure_env is not None:
+    app.config["JWT_COOKIE_SECURE"] = jwt_secure_env.lower() in ("1", "true", "yes")
+else:
+    app.config["JWT_COOKIE_SECURE"] = os.getenv("FLASK_ENV", "development") == "production"
+
 app.config["JWT_COOKIE_SAMESITE"] = "Lax"
 app.config["JWT_COOKIE_HTTPONLY"] = True
 app.config["JWT_COOKIE_CSRF_PROTECT"] = True

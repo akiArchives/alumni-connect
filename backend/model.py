@@ -1,5 +1,4 @@
 from datetime import datetime
-import bcrypt
 from psycopg2.extras import RealDictCursor
 from database import get_db, bcrypt
 
@@ -60,11 +59,18 @@ class User():
         data = cur.fetchone()
         cur.close()
         if data:
-            return cls(userID=data[0], email=data[1], 
-                       password=data[2], first_name=data[3], 
-                       last_name=data[4], id_num=data[5], year_grad=data["year_grad"],
-                       verified= data[6], admin=data[7], 
-                       date_created=data[8])
+            return cls(
+                userID=data["userid"],
+                email=data["email"],
+                password=data["password"],
+                first_name=data["first_name"],
+                last_name=data["last_name"],
+                id_num=data["id_num"],
+                year_grad=data["year_grad"],
+                verified=data["verified"],
+                admin=data["admin"],
+                date_created=data["date_created"],
+            )
         return None
     
     @classmethod
