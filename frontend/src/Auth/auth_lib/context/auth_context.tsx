@@ -61,7 +61,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   async function signup(form: SignupFormProps) {
     const result = await Signup(form)
-    console.log(result)
     if (!result?.error) {
       const loginData = await login({ email: form.email, password: form.password, remember: false });
       console.log(loginData)

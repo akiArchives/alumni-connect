@@ -21,7 +21,8 @@ export async function RefreshToken () {
               }
     })
     if (res.ok) {
-      console.log("Token refreshed");
+      const data = await res.json()
+      console.log(data);
     }
   } catch (err) {
     console.error("Token refresh failed:", err);

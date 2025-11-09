@@ -16,7 +16,6 @@ function LogIn() {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false)
     const { login } = useAuth()
-    console.log(form);
 
     const { errors, setErrors, validate } = useLoginFormValidation(form);
 

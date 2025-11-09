@@ -11,7 +11,6 @@ export async function Login(form: LoginFormProps) {
 
     const data = await res.json();
     if (data.success) {
-      console.log(data.resp)
     } else if (data.error) {
       return { error: { field: data.field, message: data.error } };
     }

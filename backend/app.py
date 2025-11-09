@@ -27,7 +27,6 @@ jwt = JWTManager(app)
 def check_if_token_revoked(jwt_header, jwt_payload: dict) -> bool:
     jti = jwt_payload["jti"]
     token = TokenBlocklist.get_jti_id(jti)
-    print(token)
     return token is not None
     
 @app.route("/api/signup", methods=["POST"])
@@ -72,7 +71,6 @@ def user_identity_lookup(identity):
 @jwt.user_lookup_loader
 def user_lookup_callback(_jwt_header, jwt_data):
     identity = jwt_data["sub"]
-    print(identity)
     return User.get_specific_userID(identity)
     
 @app.route("/api/login", methods=["POST"])
@@ -83,12 +81,9 @@ def login():
     remember = data.get("remember", False)
 
     user = User.get_specific_email(email)
-    print(user)
     if not user:
         return jsonify(success=False, field="email", error="Email does not exist."), 401
     
-    print(user.check_password(password_attempt=password))
-    print(password)
     if not user.check_password(password_attempt=password):
         return jsonify(success=False, field="password", error="Wrong password sent."), 401
 
@@ -150,15 +145,12 @@ def modify_token():
 @jwt_required()
 def protected():
     current_user = get_jwt_identity()
-    print(current_user)
     
     user = User.get_specific_userID(userid=current_user)
-    print(user.userID, user.first_name, user.last_name, user.id_num, user.year_grad, user.email, user.password, user.verified)
     if not user:
         return jsonify(msg="User not found"), 404
     
     full_name = f"{user.first_name} {user.last_name}"
-    print(full_name)
     
     status = "unverified"
     

@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 
 function App() {
   const { user, logout } = useAuth(); //user authentication returns full name
-  console.log(user)
+
 
     function handleClick() {
     try {
