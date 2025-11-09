@@ -137,15 +137,9 @@ def modify_token():
     ttype = token["type"]
     now = datetime.now(timezone.utc)
     try:
-        tokens = TokenBlocklist.get_all_on_user(user_id)
-        
-        for t in tokens:
-            TokenBlocklist.delete(userid=t.userID, type="refresh")
-            pass
-        
         new_token=TokenBlocklist(jti=jti, type=ttype, userID=user_id, created_at=now)
         new_token.add()
-        resp = jsonify(msg="All tokens revoked")
+        resp = jsonify(msg=f"{ttype.capitalize()} token revoked")
         unset_jwt_cookies(resp)
         return resp, 200
     except Exception as e:
