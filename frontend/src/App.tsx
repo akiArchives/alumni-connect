@@ -2,6 +2,7 @@ import Header from './components/Header'
 import './App.css'
 import { useAuth } from './Auth/auth_lib/context/auth_context';
 import { motion } from 'motion/react';
+import HeroSection from './components/HeroSection';
 
 function App() {
   const { user, logout } = useAuth(); //user authentication returns full name
@@ -23,6 +24,8 @@ function App() {
   // Set the user to null to show the logged out state
   return (
     <>
+      
+      <HeroSection />
       <Header user={user} />
       <div className="main-content">
 
