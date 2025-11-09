@@ -77,6 +77,12 @@ Run this in terminal to run backend
 ```shell
 cd frontend # if not already in frontend
 npm run api
+
+# or 
+
+cd backend 
+pipenv shell
+flask run
 ```
 Added server proxy 
 ```ts

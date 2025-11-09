@@ -10,7 +10,7 @@ function getCookie(name: string): string | undefined {
   return undefined;
 }
 
-export async function useLogout() {
+export async function Logout() {
      const csrfAccess = getCookie('csrf_access_token')
   try {
 

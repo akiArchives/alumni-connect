@@ -10,7 +10,7 @@ function getCookie(name: string): string | undefined {
 }
 
 
-export async function useRefreshToken () {
+export async function RefreshToken () {
   const csrfRefresh = getCookie('csrf_refresh_token')
   try {
     let res = await fetch("/api/refresh", {

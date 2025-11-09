@@ -1,10 +1,10 @@
 import React, { createContext, useState, useEffect, useContext, type ReactNode } from "react";
 import { fetchUser } from "../api/fetchUser";
-import { useLogin } from "../api/login";
-import { useLogout } from "../api/logout";
-import { useSignup } from "../api/signup";
+import { Login } from "../api/login";
+import { Logout } from "../api/logout";
+import { Signup } from "../api/signup";
 import type { LoginFormProps, SignupFormProps } from "../auth_Props";
-import { useRefreshToken } from "../api/refreshTokens";
+import { RefreshToken } from "../api/refreshTokens";
 
 interface User {
   name: string;
@@ -31,7 +31,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   async function refreshToken() {
-    await useRefreshToken()
+    await RefreshToken()
   }
   useEffect(() => {
     async function init (){
@@ -50,7 +50,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   console.log(user)
 
   async function login(form: LoginFormProps) {
-    const res = await useLogin(form)
+    const res = await Login(form)
     if(res?.error === undefined) {
       const data = await fetchUser(refreshToken);
       setUser(data)
@@ -60,7 +60,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }
 
   async function signup(form: SignupFormProps) {
-    const result = await useSignup(form)
+    const result = await Signup(form)
     console.log(result)
     if (!result?.error) {
       const loginData = await login({ email: form.email, password: form.password, remember: false });
@@ -71,7 +71,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }
 
   async function logout() {
-    await useLogout()
+    await Logout()
     setUser(null)
   }
 
