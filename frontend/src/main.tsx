@@ -9,18 +9,13 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import ProtectedRoute from "./Auth/ProtectedRoute.tsx";
 import { AuthProvider } from "./Auth/auth_lib/context/auth_context.tsx";
 import Fail from "./Auth/404.tsx";
-import SemiProtectedRoute from "./routes/SemiProtectedRoute.tsx";
-import HomePage from "./pages/HomePage.tsx";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: (
-      <SemiProtectedRoute>
-        <App />
-      </SemiProtectedRoute>
-    ),
+    element: <App />,
   },
+
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
   {
