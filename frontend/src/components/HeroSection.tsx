@@ -1,87 +1,72 @@
 import React from "react";
 import graduates from "../assets/Side-Photo.png";
 import logo from "../assets/iit-logo-stroke-II.webp";
+import { useNavigate } from "react-router-dom";
 
 const HeroSection: React.FC = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="relative w-full">
+    <div className="relative w-full overflow-hidden">
       {/* Navbar */}
-      <nav className="absolute top-0 left-0 w-full flex items-center px-4 md:px-16 md:py-6 z-20">
-        <div className="flex items-center w-full md:gap-20">
+      <nav className="absolute top-0 left-0 w-full flex items-center px-4 md:px-16 py-4 md:py-6 z-20">
+        <div className="flex items-center gap-6 md:gap-12">
+          {/* Logo */}
           <img
             src={logo}
             alt="Logo"
-            className="h-10 md:h-12 w-auto object-contain"
+            className="h-8 sm:h-10 md:h-12 w-auto object-contain"
           />
 
-          <ul className="hidden md:flex gap-6 lg:gap-14 font-inter text-base md:text-lg lg:text-xl font-normal tracking-wide">
-            <li>
-              <a
-                href="#"
-                className="text-maroon hover:text-maroon hover:underline"
-              >
-                Home
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                className="text-maroon hover:text-maroon hover:underline"
-              >
-                Fundraisers
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                className="text-maroon hover:text-maroon hover:underline"
-              >
-                About
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                className="text-maroon hover:text-maroon hover:underline"
-              >
-                Contact
-              </a>
-            </li>
+          {/* Nav Links */}
+          <ul className="flex gap-10 lg:gap-16 font-inter text-base md:text-lg font-medium">
+            {["Home", "Fundraisers", "About", "Contact"].map((item) => (
+              <li key={item}>
+                <a
+                  href="#"
+                  className="text-maroon hover:text-maroon/80 hover:underline transition"
+                >
+                  {item}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </nav>
 
+
       {/* Hero Section */}
-      <section className="w-full h-screen flex flex-col md:flex-row items-center justify-between bg-white relative overflow-hidden">
-        {/* Left Text Content */}
-        <div className="w-1/2 pl-32 z-10">
-          <h1 className="text-[96px] font-inter font-bold text-[#911515] leading-tight mb-6">
+      <section className="w-full min-h-screen flex flex-col-reverse md:flex-row items-center justify-between bg-white relative overflow-hidden">
+        {/* Left Content */}
+        <div className="w-full md:w-1/2 px-6 sm:px-12 md:pl-24 lg:pl-32 py-12 md:py-0 text-center md:text-left z-10">
+          <h1 className="text-4xl sm:text-5xl lg:text-[96px] font-inter font-bold text-[#911515] leading-tight mb-6">
             Be Part of the Impact
           </h1>
 
-          <p className="text-[32px] font-inter font-semibold text-maroon/55 mb-8 leading-relaxed">
-            Advancing Alumni Initiatives, <br /> Empowering Communities.
+          <p className="text-lg sm:text-xl md:text-2xl lg:text-[32px] font-inter font-semibold text-maroon/70 mb-8 leading-relaxed">
+            Advancing Alumni Initiatives, <br className="hidden sm:block" /> Empowering Communities.
           </p>
 
-          <div className="flex gap-4">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
             <button
+              onClick={() => navigate("/login")}
               id="Start Fundraiser Button"
-              className="bg-[#911515] text-white text-[27px] font-inter font-bold w-[286px] h-[56px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-2 focus:outline-none"
+              className="bg-[#911515] text-white text-lg sm:text-xl font-inter font-bold w-full sm:w-[260px] h-[52px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-2"
             >
-              <span className="translate-y-[2px]">Start a Fundraiser</span>
+              Start a Fundraiser
             </button>
 
             <button
               id="Donate Now Button"
-              className="bg-white border-3 border-[#F1B43C] text-[#F1B43C] text-[27px] font-inter font-bold w-[218px] h-[56px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-[#F1B43C] hover:text-white focus:outline-none hover:border-[#F1B43C]"
+              className="bg-white border-2 border-[#F1B43C] text-[#F1B43C] text-lg sm:text-xl font-inter font-bold w-full sm:w-[200px] h-[52px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-[#F1B43C] hover:text-white"
             >
-              <span className="translate-y-[2px]">Donate Now</span>
+              Donate Now
             </button>
           </div>
         </div>
 
-        {/* Right Slanted Image */}
-        <div className="relative w-1/2 h-full overflow-hidden">
+        {/* Right Image */}
+        <div className="relative w-full md:w-1/2 h-[300px] sm:h-[400px] md:h-screen overflow-hidden">
           <img
             src={graduates}
             alt="Graduates"

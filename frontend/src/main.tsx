@@ -9,8 +9,11 @@ import { createBrowserRouter, RouterProvider } from "react-router"
 import ProtectedRoute from './Auth/ProtectedRoute.tsx'
 import { AuthProvider } from './Auth/auth_lib/context/auth_context.tsx'
 import Fail from './Auth/404.tsx'
+import HeroSection from './components/HeroSection.tsx'
 
 const router = createBrowserRouter([
+
+  {path: "/herosection", element: <HeroSection />},
   { path: "/", element:  
     <ProtectedRoute>
       <App />
