@@ -4,13 +4,52 @@ DROP TABLE IF EXISTS fundraiser CASCADE;
 
 DROP TABLE IF EXISTS token_blocklist CASCADE;
 
+DROP TABLE IF EXISTS updates CASCADE;
+
+DROP TABLE IF EXISTS update_images CASCADE;
+
+DROP TABLE IF EXISTS donor CASCADE;
+
 DROP SEQUENCE IF EXISTS user_id_seq;
 
 DROP SEQUENCE IF EXISTS fundraiser_id_seq;
 
+DROP SEQUENCE IF EXISTS updates_id_seq;
+
+DROP SEQUENCE IF EXISTS update_images_id_seq;
+
+DROP SEQUENCE IF EXISTS donor_id_seq;
+
 CREATE SEQUENCE user_id_seq START 1 INCREMENT 1 NO MINVALUE MAXVALUE 9999;
 
+CREATE SEQUENCE donor_id_seq START 1 MAXVALUE 999;
+
+CREATE SEQUENCE update_images_id_seq START 1 MAXVALUE 999;
+
 CREATE SEQUENCE fundraiser_id_seq START 1 MAXVALUE 999;
+
+CREATE SEQUENCE updates_id_seq START 1 MAXVALUE 999;
+
+CREATE OR REPLACE FUNCTION generate_donor_id()
+RETURNS TEXT AS $$
+BEGIN
+    RETURN 'don_' || LPAD(nextval('donor_id_seq')::TEXT,4,'0');
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION generate_updates_id()
+RETURNS TEXT AS $$
+BEGIN
+    RETURN 'upd_' || LPAD(nextval('updates_id_seq')::TEXT,4,'0');
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION generate_image_id()
+RETURNS TEXT AS $$
+BEGIN
+    RETURN 'img_' || LPAD(nextval('update_images_id_seq')::TEXT,4,'0');
+END;
+$$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION generate_fund_id()
 RETURNS TEXT AS $$
@@ -45,7 +84,7 @@ CREATE TABLE IF NOT EXISTS token_blocklist (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE fundraiser (
+CREATE TABLE IF NOT EXISTS fundraiser (
     fundraiser_id TEXT PRIMARY KEY DEFAULT generate_fund_id (),
     organizer_id VARCHAR(256) REFERENCES users (userID),
     title VARCHAR(256) NOT NULL,
@@ -73,4 +112,42 @@ CREATE TABLE fundraiser (
     )
 );
 
+CREATE TABLE IF NOT EXISTS updates (
+    update_id TEXT PRIMARY KEY DEFAULT generate_updates_id (),
+    fundraiser_id TEXT REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    title VARCHAR(255),
+    content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS update_images (
+    image_id TEXT PRIMARY KEY DEFAULT generate_image_id (),
+    update_id TEXT REFERENCES updates (update_id) ON DELETE CASCADE,
+    filename VARCHAR(255) NOT NULL,
+    file_path VARCHAR(500) NOT NULL,
+    original_filename VARCHAR(255),
+    file_size INTEGER,
+    mime_type VARCHAR(100),
+    display_order INTEGER DEFAULT 0,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS donor (
+    donor_id TEXT PRIMARY KEY DEFAULT generate_donor_id (),
+    fundraiser_id TEXT REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    organization VARCHAR(255),
+    donated_amount DECIMAL(10, 2) NOT NULL,
+    hide_name BOOLEAN DEFAULT FALSE,
+    hide_donation_amount BOOLEAN DEFAULT FALSE,
+    message TEXT,
+    donated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX idx_token_blocklist_jti ON token_blocklist (jti);
+
+CREATE INDEX idx_updates_fundraiser ON updates (fundraiser_id);
+
+CREATE INDEX idx_update_images_update ON update_images (update_id);
