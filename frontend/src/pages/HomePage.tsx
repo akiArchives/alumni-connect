@@ -4,6 +4,7 @@ import CompletedFundraisers from "../components/CompletedFundraisers";
 import type { Fundraiser } from "../types/fundraiser";
 import React, { useEffect, useState } from "react";
 import { getFundraisers } from "../services/api";
+import "../app.css";
 
 const HomePage = () => {
   const [fundraiserData, setFundraisers] = useState<Fundraiser[]>([]);

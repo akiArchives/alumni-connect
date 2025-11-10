@@ -10,6 +10,9 @@ const FundUpdCard = ({ fundraiser }: UpdCardProp) => {
           src={fundraiser.image || "/images/Placeholder Alt..png"}
           alt={"image of " + fundraiser.title}
           className="object-cover w-full h-full"
+          onError={(e) => {
+            e.currentTarget.src = "/images/Placeholder Alt..png";
+          }}
         />
       </div>
       <div className="flex-1 flex flex-col p-4 gap-[13px] overflow-y-auto">

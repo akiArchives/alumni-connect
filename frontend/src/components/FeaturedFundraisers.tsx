@@ -20,8 +20,8 @@ const FeaturedFundraisers = ({ fundraiser }: FeaturedProp) => {
     );
   }
   return (
-    <div className="md:max-h-[532px]">
-      <h3>Featured Fundraisers</h3>
+    <div className="md:max-h-[550px]">
+      <h3 className="text-left">Featured Fundraisers</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-8 md:max-h-[480px]">
         {slicedFundraisers.map((fundraiser, index) => (
           <FeatFundCard

@@ -11,7 +11,7 @@ const FundraiserUpdates = ({ fundraiser }: UpdatesListProps) => {
 
   return (
     <div>
-      <h3>Fundraiser Updates</h3>
+      <h3 className="text-left">Fundraiser Updates</h3>
       <div className="flex flex-col md:flex-row  md:max-h-[407.5px] gap-[36px] justify-items-center ">
         {slicedFundraisers.map((fundraiser) => (
           <FundUpdCard key={fundraiser.fundraiser_id} fundraiser={fundraiser} />

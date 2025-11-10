@@ -8,7 +8,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
   return (
     <div
       className={
-        "flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] g-[11px]  " +
+        " featured-card flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] g-[11px]  " +
         (isLarge ? "md:row-span-2" : "")
       }
     >
@@ -22,9 +22,12 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
           src={fundraiser.image || "/images/Placeholder Alt..png"}
           alt={"image of " + fundraiser.title}
           className="w-full h-full object-cover "
+          onError={(e) => {
+            e.currentTarget.src = "/images/Placeholder Alt..png";
+          }}
         />
       </div>
-      <div className=" flex flex-col px-[44px] py-[10px] gap-y-[13px]">
+      <div className=" flex flex-1 flex-col px-[44px] py-[10px] gap-y-[13px]">
         <div className="text-start ">
           <h2 className="leading-[28px]">{fundraiser.title}</h2>
           <p className="leading-[22px]">{fundraiser.organizer_name}</p>

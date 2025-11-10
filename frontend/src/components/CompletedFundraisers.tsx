@@ -12,8 +12,8 @@ const CompletedFundraisers = ({ fundraiser }: CompletedProp) => {
     .filter((fundraiser) => fundraiser.completed)
     .slice(0, 2);
 
-  console.log("🏁 Filtered completed:", filteredFundraisers); // DEBUG
-  console.log("🏁 Filtered count:", filteredFundraisers.length); // DEBUG
+  console.log("Filtered completed:", filteredFundraisers); // DEBUG
+  console.log(" Filtered count:", filteredFundraisers.length); // DEBUG
 
   if (filteredFundraisers.length === 0) {
     return (
@@ -27,7 +27,7 @@ const CompletedFundraisers = ({ fundraiser }: CompletedProp) => {
   }
   return (
     <div className="flex flex-col">
-      <h3>CompletedFundraisers</h3>
+      <h3 className="text-left">Completed Fundraisers</h3>
       {filteredFundraisers.map((fundraiser, index) => (
         <CompleteFundCard
           key={fundraiser.fundraiser_id}

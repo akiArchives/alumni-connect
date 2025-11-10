@@ -16,6 +16,9 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
           src={fundraiser.image || "/images/Placeholder Alt..png"}
           alt={"image of " + fundraiser.title}
           className="object-cover w-full h-full"
+          onError={(e) => {
+            e.currentTarget.src = "/images/Placeholder Alt..png";
+          }}
         />
       </div>
       <div
