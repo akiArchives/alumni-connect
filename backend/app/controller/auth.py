@@ -5,7 +5,7 @@ from email_validator import validate_email, EmailNotValidError
 from flask_jwt_extended import (
     create_access_token, create_refresh_token, get_jwt, 
     get_jwt_identity, jwt_required, set_access_cookies, 
-    set_refresh_cookies, unset_jwt_cookies
+    set_refresh_cookies, unset_jwt_cookies, get_jti
 )
 from . import auth_bp
 
