@@ -1,7 +1,7 @@
 import iitLogo from "../assets/iit-logo-stroke-II.webp";
 import loginIcon from "../assets/login-icon.svg";
 import "./Header.css";
-
+import { Link } from "react-router-dom";
 interface User {
   name: string;
   status: "unverified" | "verified" | "admin";
@@ -22,22 +22,22 @@ function Header({ user }: HeaderProps) {
         <img className="logo-image" src={iitLogo} alt="IIT Logo" />
       </div>
       <nav className="nav-section">
-        <a href="#home" className="nav-link">
+        <Link to="/home" className="nav-link">
           Home
-        </a>
-        <a href="#fundraisers" className="nav-link">
+        </Link>
+        <Link to="/fundraisers" className="nav-link">
           Fundraisers
-        </a>
-        <a href="#about" className="nav-link">
+        </Link>
+        <Link to="#about" className="nav-link">
           About
-        </a>
-        <a href="#contact" className="nav-link">
+        </Link>
+        <Link to="#contact" className="nav-link">
           Contact
-        </a>
+        </Link>
 
         {user ? (
           <div className="profile-section">
-            <a href="#dashboard" className="profile-link">
+            <Link to="#dashboard" className="profile-link">
               <div className="avatar-block">
                 <div className="avatar">
                   <span className="initials">{getInitial(user.name)}</span>
@@ -49,13 +49,13 @@ function Header({ user }: HeaderProps) {
                   </div>
                 </div>
               </div>
-            </a>
+            </Link>
           </div>
         ) : (
           <div className="auth-section">
-            <a href="#signup" className="signup-link">
+            <Link to="/signup" className="signup-link">
               Sign up
-            </a>
+            </Link>
             <button className="login-button">
               <img src={loginIcon} alt="Login" className="login-icon" />
               <span className="login-text">Login</span>

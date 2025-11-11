@@ -1,5 +1,5 @@
 import FundUpdCard from "./FundUpdCard";
-import type { Fundraiser } from "../types/fundraiser";
+import type { Fundraiser } from "../../types/fundraiser";
 
 interface UpdatesListProps {
   fundraiser: Fundraiser[];

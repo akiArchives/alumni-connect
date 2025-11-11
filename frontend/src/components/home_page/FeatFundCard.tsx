@@ -1,5 +1,9 @@
-import type { Fundraiser } from "../types/fundraiser";
-import { calculateProgress, formatMoney } from "../utils/fundraiserUtils";
+import type { Fundraiser } from "../../types/fundraiser";
+import {
+  calculateProgress,
+  formatMoney,
+  formatDate,
+} from "../../utils/fundraiserUtils";
 interface Props {
   fundraiser: Fundraiser;
   isLarge: boolean;
@@ -39,10 +43,9 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
           </div>
           <div>
             <h6 className="text-right text-[#7C7C7C]">
-              goal of{" "}
               {fundraiser.goal_money
-                ? formatMoney(fundraiser.goal_money)
-                : fundraiser.goal_date}
+                ? `${formatMoney(fundraiser.goal_money)} goal`
+                : formatDate(fundraiser.goal_date)}
             </h6>
           </div>
         </div>

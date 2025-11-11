@@ -2,7 +2,7 @@ import Header from "./components/Header";
 import "./App.css";
 import { useAuth } from "./Auth/auth_lib/context/auth_context";
 import { motion } from "motion/react";
-import HomePage from "./pages/HomePage";
+import HomePage from "./components/home_page/HomePageContent";
 
 function App() {
   const { user, logout } = useAuth(); //user authentication returns full name

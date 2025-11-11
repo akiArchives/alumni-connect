@@ -12,12 +12,23 @@ const FundraisersPageContents = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isPageTransitioning, setIsPageTransitioning] = useState(false);
   const itemsPerPage = 9;
   const totalPages = Math.ceil(fundraiserData.length / itemsPerPage);
   const currentFundraisers = fundraiserData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+
+  const handlePageChange = (page: number) => {
+    setIsPageTransitioning(true);
+
+    // Small delay for animation
+    setTimeout(() => {
+      setCurrentPage(page);
+      setIsPageTransitioning(false);
+    }, 300);
+  };
 
   useEffect(() => {
     const loadFundraisers = async () => {
@@ -53,7 +64,7 @@ const FundraisersPageContents = () => {
   }
 
   return (
-    <div className="font-page p-[41px] content-container gaprem flex flex-col">
+    <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="w-full">
         <h1 className="px-4 text-3xl font-bold mb-4 text-left">Fundraisers</h1>
       </div>
@@ -75,18 +86,23 @@ const FundraisersPageContents = () => {
         </div>
       </div>
       <hr className="border-t"></hr>
-      <div className="grid grid-col-1 sm:grid-cols-2 md:grid-cols-3 gap-[10px] p-4">
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-[15px] p-4 min-h-[400px] auto-rows-max transition-opacity duration-300 ${
+          isPageTransitioning ? "opacity-0" : "opacity-100"
+        }`}
+      >
         {currentFundraisers.map((fundraiser) => (
           <FundraiserCard
             key={fundraiser.fundraiser_id}
             fundraiser={fundraiser}
+            small={true}
           />
         ))}
       </div>
       <PaginationSection
         currentPage={currentPage}
         totalPages={totalPages}
-        onPageChange={setCurrentPage}
+        onPageChange={handlePageChange}
       />
     </div>
   );

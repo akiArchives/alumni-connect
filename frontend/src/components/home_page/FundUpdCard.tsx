@@ -1,4 +1,4 @@
-import type { Fundraiser } from "../types/fundraiser";
+import type { Fundraiser } from "../../types/fundraiser";
 interface UpdCardProp {
   fundraiser: Fundraiser;
 }

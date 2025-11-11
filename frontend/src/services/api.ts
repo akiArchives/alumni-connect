@@ -23,10 +23,16 @@ export const getFundraisers = async (): Promise<Fundraiser[]> => {
 
 export const getFundraiser = async (id: string): Promise<Fundraiser> => {
   const response = await fetch(`${API_URL}/api/fundraisers/${id}`);
+
+  console.log('Response status:', response.status); //debug
+
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
   const data: FundraiserResponse = await response.json();
+
+  console.log('Data received:', data); //debug
+
   return data.fundraiser;
 };
 

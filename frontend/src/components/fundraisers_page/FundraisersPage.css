@@ -13,3 +13,78 @@
 .content-container {
     width: 100%;
 }
+
+@layer components{
+  .featured-card {
+    border: 2px;
+    border-radius: 15px;
+    border-color: #AAAAAA;
+    background-color:  #FFF8F8;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    width: 100%;
+    max-width: none;
+  }
+
+  .featured-card:hover{
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-4px);
+    border-color: #800000;
+  }
+}
+
+@layer base{
+  h1{
+    font-size: 24px;
+    font-weight: 500;
+    color: #800000;
+  }
+  h2{
+    font-size: 18px;
+    font-weight: 600;
+    color: #800000;
+    transition: color 0.3s ease;
+  }
+
+  h2:hover{
+    color: #600000;
+  }
+
+  h3{
+    font-size: 20px;
+    font-weight: 500;
+    color: #800000;
+  }
+
+  h6{
+    font-size: 18px;
+    font-weight: 400;
+    color: #800000;
+  }
+
+  p{
+    font-size: 16px;
+    font-weight: 400;
+    color: #7C7C7C;
+  }
+
+  .p-small{
+    font-size: 10px;
+    font-weight: 400;
+    color: #7C7C7C;
+  }
+
+  .h2-small{
+    font-size: 14px;
+    font-weight: 600;
+    color: #800000;
+    transition: color 0.3s ease;
+  }
+
+  .h6-small{
+    font-size: 12px;
+    font-weight: 400;
+    color: #800000;
+  }
+}
