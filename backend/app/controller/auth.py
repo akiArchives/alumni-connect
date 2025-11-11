@@ -5,7 +5,7 @@ from email_validator import validate_email, EmailNotValidError
 from flask_jwt_extended import (
     create_access_token, create_refresh_token, get_jwt, 
     get_jwt_identity, jwt_required, set_access_cookies, 
-    set_refresh_cookies, unset_jwt_cookies
+    set_refresh_cookies, unset_jwt_cookies, get_jti
 )
 from . import auth_bp
 
@@ -79,18 +79,19 @@ def login():
     if not user.check_password(password_attempt=password):
         return jsonify(success=False, field="password", error="Wrong password sent."), 401
 
-    access_token = create_access_token(
-        identity=str(user.userID),
-        additional_claims={"type": "access"},
-        expires_delta=timedelta(minutes=20)
-    )
-
     refresh_token = create_refresh_token(
         identity=str(user.userID),
         additional_claims={"type": "refresh"},
         expires_delta=timedelta(days=30 if remember else 7)
     )
+    refresh_jti = get_jti(refresh_token)
     
+    access_token = create_access_token(
+        identity=str(user.userID),
+        additional_claims={"type": "access", "refresh_jti": refresh_jti},
+        expires_delta=timedelta(minutes=20)
+    )
+
     resp = jsonify(success=True, msg="Logged in successfully")
     set_access_cookies(resp, access_token)
     set_refresh_cookies(resp, refresh_token)
@@ -120,6 +121,7 @@ def modify_token():
     user_id = get_jwt_identity()
     token = get_jwt()
     jti = token["jti"]
+    refresh_jti = token.get("refresh_jti")
     ttype = token["type"]
     now = datetime.now(timezone.utc)
     
@@ -129,7 +131,16 @@ def modify_token():
             userID=user_id, created_at=now
         )
         new_token.add()
-        resp = jsonify(msg=f"{ttype.capitalize()} token revoked")
+        if refresh_jti:
+            TokenBlocklist(
+                    jti=refresh_jti,
+                    type="refresh",
+                    userID=user_id,
+                    created_at=now
+                ).add()
+
+        
+        resp = jsonify(msg=f"{ttype.capitalize()} and Refresh token revoked")
         unset_jwt_cookies(resp)
         return resp, 200
     except Exception as e:
