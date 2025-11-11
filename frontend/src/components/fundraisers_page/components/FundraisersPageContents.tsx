@@ -53,9 +53,9 @@ const FundraisersPageContents = () => {
   }
 
   return (
-    <div className="font-page p-1.5rem content-container gap-1rem flex flex-col">
+    <div className="font-page p-[41px] content-container gaprem flex flex-col">
       <div className="w-full">
-        <h1 className="text-3xl font-bold mb-4 text-left">Fundraisers</h1>
+        <h1 className="px-4 text-3xl font-bold mb-4 text-left">Fundraisers</h1>
       </div>
       <div className="w-full flex flex-col gap-1rem">
         <div className="w-full">
@@ -74,8 +74,8 @@ const FundraisersPageContents = () => {
           ))}
         </div>
       </div>
-      <div>line</div>
-      <div className="grid grid-col-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-2.5">
+      <hr className="border-t"></hr>
+      <div className="grid grid-col-1 sm:grid-cols-2 md:grid-cols-3 gap-[10px] p-4">
         {currentFundraisers.map((fundraiser) => (
           <FundraiserCard
             key={fundraiser.fundraiser_id}
