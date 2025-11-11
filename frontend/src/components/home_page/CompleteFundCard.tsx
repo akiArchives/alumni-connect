@@ -1,10 +1,18 @@
 import type { Fundraiser } from "../../types/fundraiser.ts";
 import { formatMoney } from "../../utils/fundraiserUtils.ts";
+import { useNavigate } from "react-router-dom";
 interface CardProp {
   fundraiser: Fundraiser;
   reversed: boolean;
 }
 const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
+  const navigate = useNavigate();
+
+  const handleCardClick = () => {
+    // Navigate to fundraiser details page with the fundraiser ID
+    navigate(`/fundraiser/${fundraiser.fundraiser_id}`);
+  };
+
   return (
     <div
       className={`completed-card flex flex-col ${
@@ -36,7 +44,10 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
           <p className="wrap-break-word">{fundraiser.description}</p>
         </div>
 
-        <button className="flex-nowrap button mt-auto self-center md:self-auto ">
+        <button
+          className="flex-nowrap button mt-auto self-center md:self-auto "
+          onClick={handleCardClick}
+        >
           View Updates
         </button>
       </div>
