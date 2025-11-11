@@ -2,6 +2,7 @@ import React from "react";
 import graduates from "../assets/Side-Photo.png";
 import logo from "../assets/iit-logo-stroke-II.webp";
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const HeroSection: React.FC = () => {
   const navigate = useNavigate();
@@ -20,14 +21,19 @@ const HeroSection: React.FC = () => {
 
           {/* Nav Links */}
           <ul className="flex gap-10 lg:gap-16 font-inter text-base md:text-lg font-medium">
-            {["Home", "Fundraisers", "About", "Contact"].map((item) => (
-              <li key={item}>
-                <a
-                  href="#"
+            {[
+              {name:"Home", path: "/home"}, 
+              {name:"Fundraisers", path:""}, // Put Path here of Fundraisers Page
+              {name:"About", path:""}, 
+              {name:"Contact", path:""},
+            ].map((item) => (
+              <li key={item.name}>
+                <Link
+                  to={item.path}
                   className="text-maroon hover:text-maroon/80 hover:underline transition"
                 >
-                  {item}
-                </a>
+                  {item.name}
+                </Link>
               </li>
             ))}
           </ul>

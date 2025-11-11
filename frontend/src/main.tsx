@@ -13,7 +13,12 @@ import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 
 const router = createBrowserRouter([
-  {path: "/hero", element: <HeroSection />},
+
+  {path: "/herosection", element: <HeroSection />},
+  {path: "/", element:
+    <ProtectedRoute>
+      <App />
+    </ProtectedRoute> },
   {
     path: "/",
     element: <App />,
