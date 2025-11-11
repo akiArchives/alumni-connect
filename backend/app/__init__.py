@@ -1,0 +1,59 @@
+import os
+from flask import Flask
+
+def create_app(config_name='development'):
+    app = Flask(__name__, instance_relative_config=True)
+    
+    # Load config based on environment
+    if config_name == 'development':
+        app.config.from_object('app.config.DevelopmentConfig')
+    elif config_name == 'production':
+        app.config.from_object('app.config.ProductionConfig')
+    else:
+        # Fallback to basic config
+        app.config.from_mapping(
+            SECRET_KEY='dev',
+            DATABASE=os.path.join(app.instance_path, 'db.sql')
+        )
+
+    # Load instance config if it exists (optional override)
+    app.config.from_pyfile('config.py', silent=True)
+    
+    jwt_secure_env = os.getenv("JWT_COOKIE_SECURE")
+    if jwt_secure_env is not None:
+        app.config["JWT_COOKIE_SECURE"] = jwt_secure_env.lower() in ("1", "true", "yes")
+
+    # Ensure instance folder exists
+    try:
+        os.makedirs(app.instance_path)
+    except OSError:
+        pass
+    
+    # add CORS in case changing the approach of connecting frontend and backend
+    if config_name == 'production':
+        from flask_cors import CORS
+        CORS(app, origins=app.config.get('CORS_ORIGINS', []))
+    
+    # initialize databsae
+    from app.database import init_db, bcrypt  
+    init_db(app)
+
+    # initialize jwt
+    from flask_jwt_extended import JWTManager
+    jwt = JWTManager(app)
+
+    # Register JWT handlers
+    from app.controller.auth import setup_jwt_handlers
+    setup_jwt_handlers(jwt)
+
+    # Register blueprints
+    from app.controller.fundraiser import fundraisers_bp
+    from app.controller.auth import auth_bp
+    app.register_blueprint(fundraisers_bp, url_prefix='/api')
+    app.register_blueprint(auth_bp,url_prefix='/api')
+    
+    @app.route('/hello')
+    def hello():
+        return 'Hello, Fundraisers'
+    
+    return app
