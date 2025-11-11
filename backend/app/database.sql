@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS token_blocklist (
 );
 
 CREATE TABLE IF NOT EXISTS fundraiser (
-    fundraiser_id VARCHAR(8) PRIMARY KEY DEFAULT generate_fund_id (),
+    fundraiser_id VARCHAR(9) PRIMARY KEY DEFAULT generate_fund_id (),
     organizer_id VARCHAR(5) REFERENCES users (userID) ON DELETE CASCADE,
     title VARCHAR(256) NOT NULL,
     goal_money DECIMAL(10, 2),
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS fundraiser (
 
 CREATE TABLE IF NOT EXISTS updates (
     update_id VARCHAR(8) PRIMARY KEY DEFAULT generate_updates_id (),
-    fundraiser_id TEXT REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    fundraiser_id VARCHAR(9) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS update_images (
 
 CREATE TABLE IF NOT EXISTS donor (
     donor_id VARCHAR(8) PRIMARY KEY DEFAULT generate_donor_id (),
-    fundraiser_id VARCHAR(8) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    fundraiser_id VARCHAR(9) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
     first_name VARCHAR(255) NOT NULL,
     last_name VARCHAR(255) NOT NULL,
     email VARCHAR(255),
