@@ -1,4 +1,10 @@
-import React, { createContext, useState, useEffect, useContext, type ReactNode } from "react";
+import React, {
+  createContext,
+  useState,
+  useEffect,
+  useContext,
+  type ReactNode,
+} from "react";
 import { fetchUser } from "../api/fetchUser";
 import { Login } from "../api/login";
 import { Logout } from "../api/logout";
@@ -8,7 +14,7 @@ import { RefreshToken } from "../api/refreshTokens";
 
 interface User {
   name: string;
-  status: 'unverified' | 'verified' | 'admin'
+  status: "unverified" | "verified" | "admin";
 }
 
 interface AuthContextType {
@@ -31,57 +37,61 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   async function refreshToken() {
-    await RefreshToken()
+    await RefreshToken();
   }
   useEffect(() => {
-    let interval: number;
-
-    async function init (){
-      try{
+    async function init() {
+      try {
         const userData = await fetchUser(refreshToken);
-        setUser(userData)
+        setUser(userData);
       } catch {
-        setUser(null)
+        setUser(null);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     }
 
-   init() 
-
-  interval = window.setInterval(init, 20 * 60 * 1000);
-  return () => clearInterval(interval);
+    init();
   }, []);
 
-  console.log(user)
+  console.log(user);
 
   async function login(form: LoginFormProps) {
-    const res = await Login(form)
-    if(res?.error === undefined) {
+    const res = await Login(form);
+    if (res?.error === undefined) {
       const data = await fetchUser(refreshToken);
-      setUser(data)
-      return data
+      setUser(data);
+      return data;
     }
-    return res
+    return res;
   }
 
   async function signup(form: SignupFormProps) {
-    const result = await Signup(form)
+    const result = await Signup(form);
     if (!result?.error) {
-      const loginData = await login({ email: form.email, password: form.password, remember: false });
-      console.log(loginData)
+      const loginData = await login({
+        email: form.email,
+        password: form.password,
+        remember: false,
+      });
+      console.log(loginData);
       return loginData;
     }
-    return result
+    return result;
   }
 
   async function logout() {
-    await Logout()
-    setUser(null)
+    const res = await fetchUser(refreshToken);
+    if (res !== null) {
+      await Logout();
+    }
+    setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, refreshToken, loading }}>
+    <AuthContext.Provider
+      value={{ user, login, signup, logout, refreshToken, loading }}
+    >
       {children}
     </AuthContext.Provider>
   );
