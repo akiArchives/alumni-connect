@@ -44,7 +44,7 @@ const HomePageContent = () => {
   }
 
   return (
-    <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-[81%] md:px-[48px]">
+    <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div>
         <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
       </div>
