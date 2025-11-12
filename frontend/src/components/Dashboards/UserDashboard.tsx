@@ -354,23 +354,6 @@ const UserDashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Updates */}
-              <div className="space-y-[15px]">
-                {[3, 2, 1].map(num => (
-                  <div
-                    key={num}
-                    className="border rounded-lg p-3 flex justify-between items-center bg-white hover:bg-gray-50 w-[1451px] h-[61px]"
-                  >
-                    <div>
-                      <p className="font-semibold text-gray-800">Update Title {num}</p>
-                      <p className="text-sm text-gray-500">September {20 + num}, 2025</p>
-                    </div>
-                    <button className="bg-white p-2 text-gray-600 hover:text-black">
-                      <img src={Edit} alt="Edit Update" className="w-[20px] h-[20px]" />
-                    </button>
-                  </div>
-                ))}
-              </div>
 
               {/* Action Buttons */}
               <div className="flex justify-end gap-[15px]">
