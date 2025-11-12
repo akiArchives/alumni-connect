@@ -8,6 +8,9 @@ import Save from "../../assets/Save.svg";
 import type { Fundraiser as ApiFundraiser } from "../../types/fundraiser";
 import { getFundraisers, updateFundraiser, deleteFundraiser } from "../../services/api";
 
+
+// NO HANDLECREATE FUNDRAISER YET, IF YOU WANT TO ADD IT, JUST REROUTE TO CREATE FUNDRAISER PAGE
+
 interface FundraiserUI {
   id: string;
   title: string;
@@ -22,8 +25,6 @@ interface FundraiserUI {
   goalDate: string | null;
   image: string | null;
 }
-
-
 
 // Mapping function from API to UI
 const mapApiFundraiserToUI = (f: ApiFundraiser): FundraiserUI => ({
@@ -45,6 +46,7 @@ const UserDashboard: React.FC = () => {
   const [fundraisers, setFundraisers] = useState<FundraiserUI[]>([]);
   const [selectedFundraiser, setSelectedFundraiser] = useState<FundraiserUI | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [editSnapshot, setEditSnapshot] = useState<FundraiserUI | null>(null);
 
   
   // Fetching fundraisers
@@ -60,17 +62,20 @@ const UserDashboard: React.FC = () => {
     fetchFundraisers();
   }, []);
 
-
+  // Viewing
   const handleView = (f: FundraiserUI) => {
     setSelectedFundraiser(f);
     setIsEditMode(false);
   };
-
+  // Editing
   const handleEdit = (f: FundraiserUI) => {
     setSelectedFundraiser(f);
+    setEditSnapshot(f); // Save snapshot for potential cancel
     setIsEditMode(true);
   };
 
+
+  // Deleting
   const handleDelete = async (f: FundraiserUI) => {
     if (!window.confirm(`Are you sure you want to delete "${f.title}"?`)) return;
     try {
@@ -83,58 +88,59 @@ const UserDashboard: React.FC = () => {
       alert("Failed to delete fundraiser");
     }
   };
-
+  // Saving
   const handleSave = async () => {
     if (!selectedFundraiser) return;
   
     try {
-      const payload = {
-        title: selectedFundraiser.title,
-        description: selectedFundraiser.description,
-        image: selectedFundraiser.image,
+      const title = selectedFundraiser.title?.trim() || "";
+      const description = selectedFundraiser.description?.trim() || "";
+  
+      if (!title || !description) {
+        alert("Title and description are required.");
+        return;
+      }
+  
+      const payload: Record<string, any> = {
+        title,
+        description,
+        image: selectedFundraiser.image || null,
+        fundraiser_status: selectedFundraiser.status.toLowerCase(),
         goal_money: selectedFundraiser.goalType === "money" ? selectedFundraiser.goalMoney : null,
         goal_date: selectedFundraiser.goalType === "date" ? selectedFundraiser.goalDate : null,
       };
-
-      const updated = await updateFundraiser(selectedFundraiser.id, payload);
   
+      await updateFundraiser(selectedFundraiser.id, payload);
+  
+      // Update the fundraisers array using the saved selectedFundraiser
       setFundraisers(prev =>
-        prev.map(f => (f.id === selectedFundraiser.id ? mapApiFundraiserToUI(updated.fundraiser) : f))
+        prev.map(f => (f.id === selectedFundraiser.id ? { ...selectedFundraiser } : f))
       );
   
+      setSelectedFundraiser({ ...selectedFundraiser });
+      setEditSnapshot(null);
       setIsEditMode(false);
+  
       alert("Fundraiser updated successfully!");
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to update fundraiser:", err);
-      alert("Failed to update fundraiser");
+      alert(`Failed to update fundraiser: ${err.message || err}`);
     }
   };
   
+
+  // This is for the Goal-Based and Time-Based Radio Buttons
   const handleGoalTypeChange = (type: "money" | "date") => {
     if (!selectedFundraiser) return;
   
     setSelectedFundraiser(prev => {
       if (!prev) return prev;
-  
-      if (type === "money") {
-        return {
-          ...prev,
-          goalType: "money",
-          goalDate: null, // reset the date field
-          goalMoney: prev.goalMoney ?? null,
-        };
-      } else {
-        return {
-          ...prev,
-          goalType: "date",
-          goalMoney: null, // reset the money field
-          goalDate: prev.goalDate ?? "", 
-        };
-      }
+      return { ...prev, goalType: type };
     });
   };
   
-
+  
+  // Statistic Cards
   const totalRaised = fundraisers.reduce((acc, f) => {
     const num = Number(f.raised.replace(/[^\d]/g, "")) || 0;
     return acc + num;
@@ -199,10 +205,13 @@ const UserDashboard: React.FC = () => {
                 >
                   <td className="py-2 px-2">{f.title}</td>
                   <td className="py-2 px-2">{f.status}</td>
-                  <td className="py-2 px-2">{f.goal}</td>
+                  <td className="py-2 px-2">
+                    {f.goalType === "money" && f.goalMoney
+                        ? `PHP ${f.goalMoney.toLocaleString()}`
+                        : "-"}</td>
                   <td className="py-2 px-2">{f.raised}</td>
                   <td className="py-2 px-2">{f.donors}</td>
-                  <td className="py-2 px-2">{f.endDate}</td>
+                  <td className="py-2 px-2">{f.goalType === "date" && f.goalDate ? f.goalDate.split("T")[0] : "-"}</td>
                   <td className="py-2 text-center text-gray-500">
                     <div className="flex justify-center items-center gap-2">
                       <button
@@ -296,7 +305,7 @@ const UserDashboard: React.FC = () => {
                   {selectedFundraiser.goalType === "money" ? (
                     <input
                       type="number"
-                      value={selectedFundraiser.goalMoney || ""}
+                      value={selectedFundraiser.goalMoney ?? ""}
                       onChange={e =>
                         setSelectedFundraiser(prev => (prev ? { ...prev, goalMoney: Number(e.target.value) } : prev))
                       }
@@ -307,7 +316,7 @@ const UserDashboard: React.FC = () => {
                   ) : (
                     <input
                       type="date"
-                      value={selectedFundraiser.goalDate || ""}
+                      value={selectedFundraiser.goalDate ?? ""}
                       onChange={e =>
                         setSelectedFundraiser(prev => (prev ? { ...prev, goalDate: e.target.value } : prev))
                       }
@@ -390,12 +399,17 @@ const UserDashboard: React.FC = () => {
                     </button>
                   </>
                 ) : (
-                  <button
-                    onClick={() => setSelectedFundraiser(null)}
+                    <button
+                    onClick={() => {
+                      if (editSnapshot) setSelectedFundraiser(editSnapshot); // restore original
+                      setIsEditMode(false);
+                      setEditSnapshot(null); // clear snapshot
+                    }}
                     className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
                   >
-                    Close
+                    Cancel
                   </button>
+                  
                 )}
               </div>
             </div>

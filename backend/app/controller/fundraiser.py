@@ -6,18 +6,25 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 from app.models.model import User
 
 @fundraisers_bp.route('/fundraisers', methods=['GET'])
+@jwt_required()
 def get_fundraisers():
     """Get all fundraisers, optionally filtered by status"""
     try:
         status = request.args.get('status')
         approval = request.args.get('approval')
 
+        # Fetch Fundraiser based on User ID (with Admin)
+        user_id = get_jwt_identity()
+        user = User.get_specific_userID(user_id)
+
+        
         if status and approval:
             fundraisers = Fundraiser.find_by_status(status, approval)
         elif status:
             fundraisers = Fundraiser.find_by_status(status)
         else:
             fundraisers = Fundraiser.find_all()
+        
 
         return jsonify({
             'fundraisers': [f.to_dict() for f in fundraisers],
@@ -131,11 +138,9 @@ def update_fundraiser(fundraiser_id):
             updated = True
 
         # Update goal type - handle switching between goal_money and goal_date
-        if 'goal_money' in data and 'goal_date' in data:
-            return jsonify({
-                'error': 'Cannot set both goal_money and goal_date',
-                'status': 'error'
-            }), 400
+        if data.get('goal_money') and data.get('goal_date'):
+            return jsonify({'error': 'Cannot set both goal_money and goal_date'}), 400
+
         
         if 'goal_money' in data:
             fundraiser.goal_money = float(data['goal_money']) if data['goal_money'] else None
@@ -166,7 +171,7 @@ def update_fundraiser(fundraiser_id):
         # Save changes (assuming your model has a save method)
         # If not, you'll need to implement this in your Fundraiser model
         if hasattr(fundraiser, 'save'):
-            fundraiser.save()
+            fundraiser.update()
 
         return jsonify({
             'fundraiser': fundraiser.to_dict(),
