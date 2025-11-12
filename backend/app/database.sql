@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS donor (
     hide_name BOOLEAN DEFAULT FALSE,
     hide_donation_amount BOOLEAN DEFAULT FALSE,
     message TEXT,
+    donation_status BOOLEAN DEFAULT FALSE,
     donated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
