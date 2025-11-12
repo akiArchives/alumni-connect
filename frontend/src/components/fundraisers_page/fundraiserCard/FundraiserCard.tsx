@@ -53,16 +53,16 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2">
+          <div className="grid grid-cols-2 mt-auto">
             <div>
-              <h6 className={`text-left ${small ? "h6-small" : ""}`}>
-                {fundraiser.money_raised} raised
+              <h6 className={`text-left ${small ? "h6-small" : "text-[15px]"}`}>
+                {formatMoney(fundraiser.money_raised)} raised
               </h6>
             </div>
             <div>
               <h6
                 className={`text-right text-[#7C7C7C] ${
-                  small ? "h6-small" : ""
+                  small ? "h6-small" : "text-[15px]"
                 }`}
               >
                 {fundraiser.goal_money
