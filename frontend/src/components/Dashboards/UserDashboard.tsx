@@ -101,7 +101,7 @@ const UserDashboard: React.FC = () => {
         return;
       }
   
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         title,
         description,
         image: selectedFundraiser.image || null,
@@ -122,9 +122,14 @@ const UserDashboard: React.FC = () => {
       setIsEditMode(false);
   
       alert("Fundraiser updated successfully!");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to update fundraiser:", err);
-      alert(`Failed to update fundraiser: ${err.message || err}`);
+    
+      if (err instanceof Error) {
+        alert(`Failed to update fundraiser: ${err.message}`);
+      } else {
+        alert("Failed to update fundraiser: unknown error");
+      }
     }
   };
   
