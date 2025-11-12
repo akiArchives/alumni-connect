@@ -6,7 +6,7 @@ interface ScrollSectionProps {
 const ScrollSection = ({ children }: ScrollSectionProps) => {
   return (
     <>
-      <div className="p-1 w-[340px] h-[220p]  m-2 shrink-0">{children}</div>
+      <div className=" flex-1 p-1 w-[31.3%] h-[220p]  shrink-0">{children}</div>
     </>
   );
 };

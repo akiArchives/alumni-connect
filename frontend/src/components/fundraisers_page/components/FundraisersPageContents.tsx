@@ -74,13 +74,10 @@ const FundraisersPageContents = () => {
             <FundraiserCard fundraiser={fundraiserData[0]} />
           </LargeCard>
         </div>{" "}
-        <div className="flex w-full overflow-x-scroll p-2.5 flex-row g-2.5rem scrollbar-hide">
-          {fundraiserData.slice(1, 10).map((fundraiser) => (
-            <ScrollSection>
-              <FundraiserCard
-                key={fundraiser.fundraiser_id}
-                fundraiser={fundraiser}
-              />
+        <div className="flex w-full p-2.5 flex-row gap-1">
+          {fundraiserData.slice(1, 4).map((fundraiser) => (
+            <ScrollSection key={fundraiser.fundraiser_id}>
+              <FundraiserCard fundraiser={fundraiser} />
             </ScrollSection>
           ))}
         </div>

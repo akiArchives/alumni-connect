@@ -55,7 +55,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
 
         <div className="grid grid-cols-2">
           <div>
-            <h6 className="text-left">{fundraiser.money_raised} raised</h6>
+            <h6 className="text-left">{formatMoney(fundraiser.money_raised)} raised</h6>
           </div>
           <div>
             <h6 className="text-right text-[#7C7C7C]">
