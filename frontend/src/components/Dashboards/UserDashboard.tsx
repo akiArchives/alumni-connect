@@ -8,7 +8,6 @@ import Save from "../../assets/Save.svg";
 import type { Fundraiser as ApiFundraiser } from "../../types/fundraiser";
 import { getFundraisers, updateFundraiser, deleteFundraiser } from "../../services/api";
 
-// UI-friendly Fundraiser type
 interface FundraiserUI {
   id: string;
   title: string;
@@ -28,7 +27,7 @@ interface FundraiserUI {
 
 // Mapping function from API to UI
 const mapApiFundraiserToUI = (f: ApiFundraiser): FundraiserUI => ({
-  id: f.fundraiser_id,
+  id: String(f.fundraiser_id),
   title: f.title,
   status: f.fundraiser_status === "active" ? "Active" : "Completed",
   goal: f.goal_money ? `PHP ${f.goal_money.toLocaleString()}` : f.goal_date || "-",
@@ -48,8 +47,7 @@ const UserDashboard: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(false);
 
   
-
-  // Fetch fundraisers
+  // Fetching fundraisers
   useEffect(() => {
     const fetchFundraisers = async () => {
       try {
@@ -88,11 +86,22 @@ const UserDashboard: React.FC = () => {
 
   const handleSave = async () => {
     if (!selectedFundraiser) return;
+  
     try {
-      const updated = await updateFundraiser(selectedFundraiser.id, selectedFundraiser);
+      const payload = {
+        title: selectedFundraiser.title,
+        description: selectedFundraiser.description,
+        image: selectedFundraiser.image,
+        goal_money: selectedFundraiser.goalType === "money" ? selectedFundraiser.goalMoney : null,
+        goal_date: selectedFundraiser.goalType === "date" ? selectedFundraiser.goalDate : null,
+      };
+
+      const updated = await updateFundraiser(selectedFundraiser.id, payload);
+  
       setFundraisers(prev =>
         prev.map(f => (f.id === selectedFundraiser.id ? mapApiFundraiserToUI(updated.fundraiser) : f))
       );
+  
       setIsEditMode(false);
       alert("Fundraiser updated successfully!");
     } catch (err) {
@@ -100,11 +109,31 @@ const UserDashboard: React.FC = () => {
       alert("Failed to update fundraiser");
     }
   };
-
+  
   const handleGoalTypeChange = (type: "money" | "date") => {
     if (!selectedFundraiser) return;
-    setSelectedFundraiser(prev => (prev ? { ...prev, goalType: type } : prev));
+  
+    setSelectedFundraiser(prev => {
+      if (!prev) return prev;
+  
+      if (type === "money") {
+        return {
+          ...prev,
+          goalType: "money",
+          goalDate: null, // reset the date field
+          goalMoney: prev.goalMoney ?? null,
+        };
+      } else {
+        return {
+          ...prev,
+          goalType: "date",
+          goalMoney: null, // reset the money field
+          goalDate: prev.goalDate ?? "", 
+        };
+      }
+    });
   };
+  
 
   const totalRaised = fundraisers.reduce((acc, f) => {
     const num = Number(f.raised.replace(/[^\d]/g, "")) || 0;
@@ -123,7 +152,7 @@ const UserDashboard: React.FC = () => {
           <h1 className="text-2xl font-bold text-[#8B0000]">User Dashboard</h1>
         </div>
 
-        {/* Summary Cards */}
+        {/* Statistic Cards */}
         <div className="w-[1511px] mx-auto mb-8 flex gap-[15px]">
           <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
             <h3 className="text-gray-600 text-sm">Total Fundraisers Started</h3>
