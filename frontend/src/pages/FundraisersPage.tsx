@@ -1,12 +1,13 @@
 import React from "react";
-import Header from "../Header";
-import FundraisersPageContents from "./components/FundraisersPageContents";
-
+import Header from "../components/Header";
+import FundraisersPageContents from "../components/fundraisers_page/components/FundraisersPageContents";
+import { useAuth } from "../Auth/auth_lib/context/auth_context";
 const FundraisersPage = () => {
+  const { user } = useAuth();
   return (
     <>
       <div className="w-screen min-h-screen flex flex-col items-center gap-[10px]">
-        <Header />
+        <Header user={user} />
         <div className="w-[80%] mx-auto flex flex-col min-h-screen ">
           <FundraisersPageContents />
         </div>
