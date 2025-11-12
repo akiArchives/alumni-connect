@@ -11,14 +11,26 @@ import { AuthProvider } from "./Auth/auth_lib/context/auth_context.tsx";
 import Fail from "./Auth/404.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
+import FormPage from "./pages/FormPage.tsx";
 
 const router = createBrowserRouter([
-
-  {path: "/herosection", element: <HeroSection />},
-  {path: "/", element:
-    <ProtectedRoute>
-      <App />
-    </ProtectedRoute> },
+  { path: "/herosection", element: <HeroSection /> },
+  {
+    path: "/fundraiserform",
+    element: (
+      <ProtectedRoute>
+        <FormPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/",
+    element: (
+      <ProtectedRoute>
+        <App />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/",
     element: <App />,
@@ -35,7 +47,7 @@ const router = createBrowserRouter([
     ),
   },
   { path: "/fail", element: <Fail /> },
-  {path: "/home", element: <HomePage />},
+  { path: "/home", element: <HomePage /> },
 ]);
 
 createRoot(document.getElementById("root")!).render(
