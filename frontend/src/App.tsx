@@ -25,6 +25,7 @@ function App() {
 
   return (
     <>
+      
       <Header user={user} />
       <div className="main-content min-h-screen flex flex-col items-center">
         <div>
