@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.tsx";
 import LogIn from "./Auth/Login.tsx";
 import SignUp from "./Auth/Signup.tsx";
 import Success from "./Auth/Success.tsx";
@@ -16,15 +15,7 @@ const router = createBrowserRouter([
   { path: "/herosection", element: <HeroSection /> },
   {
     path: "/",
-    element: (
-      <ProtectedRoute>
-        <App />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/",
-    element: <App />,
+    element: <HomePage />,
   },
   { path: "/fundraisers", element: <FundraisersPage /> },
   { path: "/Home", element: <HomePage /> },
