@@ -81,10 +81,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }
 
   async function logout() {
-    const res = await fetchUser(refreshToken);
-    if (res !== null) {
-      await Logout();
-    }
+    await Logout();
     setUser(null);
   }
 

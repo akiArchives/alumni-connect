@@ -1,20 +1,13 @@
 import iitLogo from "../assets/iit-logo-stroke-II.webp";
 import loginIcon from "../assets/login-icon.svg";
 import "./Header.css";
+import { useAuth } from "../Auth/auth_lib/context/auth_context";
 
-interface User {
-  name: string;
-  status: "unverified" | "verified" | "admin";
-}
 
-interface HeaderProps {
-  user?: User | null;
-}
+function Header() {
+  const { user } = useAuth(); // get current user
 
-function Header({ user }: HeaderProps) {
-  const getInitial = (name: string) => {
-    return name.charAt(0).toUpperCase();
-  };
+  const getInitial = (name: string) => name.charAt(0).toUpperCase();
 
   return (
     <header className="header">

@@ -5,91 +5,105 @@ import Edit from "../../assets/Edit.svg";
 import Eye from "../../assets/Eye.svg";
 import Trash from "../../assets/Trash.svg";
 import Save from "../../assets/Save.svg";
+import type { Fundraiser as ApiFundraiser } from "../../types/fundraiser";
+import { getFundraisers, updateFundraiser, deleteFundraiser } from "../../services/api";
 
-interface Fundraiser {
-  id: number;
+// UI-friendly Fundraiser type
+interface FundraiserUI {
+  id: string;
   title: string;
-  status: string;
+  status: "Active" | "Completed";
   goal: string;
   raised: string;
   donors: number;
   endDate: string;
   description: string;
-  goalType: 'money' | 'date';
+  goalType: "money" | "date";
   goalMoney: number | null;
   goalDate: string | null;
   image: string | null;
 }
 
-const mockFundraisers: Fundraiser[] = [
-  {
-    id: 1,
-    title: "Help Children in Need",
-    status: "Active",
-    goal: "PHP 100,000",
-    raised: "PHP 25,000",
-    donors: 10,
-    endDate: "2025-12-31",
-    description: "Raising funds for education and health of children.",
-    goalType: "money",
-    goalMoney: 100000,
-    goalDate: null,
-    image: null,
-  },
-  {
-    id: 2,
-    title: "Plant 1000 Trees",
-    status: "Completed",
-    goal: "-",
-    raised: "PHP 50,000",
-    donors: 25,
-    endDate: "2025-06-30",
-    description: "Environment conservation initiative.",
-    goalType: "date",
-    goalMoney: null,
-    goalDate: "2025-06-30",
-    image: null,
-  },
-];
+
+
+// Mapping function from API to UI
+const mapApiFundraiserToUI = (f: ApiFundraiser): FundraiserUI => ({
+  id: f.fundraiser_id,
+  title: f.title,
+  status: f.fundraiser_status === "active" ? "Active" : "Completed",
+  goal: f.goal_money ? `PHP ${f.goal_money.toLocaleString()}` : f.goal_date || "-",
+  raised: `PHP ${f.money_raised.toLocaleString()}`,
+  donors: 0, // Add if backend supports donors later
+  endDate: f.goal_date || "",
+  description: f.description,
+  goalType: f.goal_money ? "money" : "date",
+  goalMoney: f.goal_money,
+  goalDate: f.goal_date,
+  image: f.image,
+});
 
 const UserDashboard: React.FC = () => {
-  const [fundraisers, setFundraisers] = useState<Fundraiser[]>([]);
-  const [selectedFundraiser, setSelectedFundraiser] = useState<Fundraiser | null>(null);
+  const [fundraisers, setFundraisers] = useState<FundraiserUI[]>([]);
+  const [selectedFundraiser, setSelectedFundraiser] = useState<FundraiserUI | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
 
+  
+
+  // Fetch fundraisers
   useEffect(() => {
-    setFundraisers(mockFundraisers);
+    const fetchFundraisers = async () => {
+      try {
+        const apiFundraisers = await getFundraisers();
+        setFundraisers(apiFundraisers.map(mapApiFundraiserToUI));
+      } catch (err) {
+        console.error("Failed to fetch fundraisers:", err);
+      }
+    };
+    fetchFundraisers();
   }, []);
 
-  const handleView = (f: Fundraiser) => {
+
+  const handleView = (f: FundraiserUI) => {
     setSelectedFundraiser(f);
     setIsEditMode(false);
   };
 
-  const handleEdit = (f: Fundraiser) => {
+  const handleEdit = (f: FundraiserUI) => {
     setSelectedFundraiser(f);
     setIsEditMode(true);
   };
 
-  const handleDelete = (f: Fundraiser) => {
+  const handleDelete = async (f: FundraiserUI) => {
     if (!window.confirm(`Are you sure you want to delete "${f.title}"?`)) return;
-    setFundraisers(prev => prev.filter(item => item.id !== f.id));
-    if (selectedFundraiser?.id === f.id) setSelectedFundraiser(null);
-    alert("Fundraiser deleted successfully!");
+    try {
+      await deleteFundraiser(f.id);
+      setFundraisers(prev => prev.filter(item => item.id !== f.id));
+      if (selectedFundraiser?.id === f.id) setSelectedFundraiser(null);
+      alert("Fundraiser deleted successfully!");
+    } catch (err) {
+      console.error("Failed to delete fundraiser:", err);
+      alert("Failed to delete fundraiser");
+    }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!selectedFundraiser) return;
-    setFundraisers(prev =>
-      prev.map(f => (f.id === selectedFundraiser.id ? selectedFundraiser : f))
-    );
-    setIsEditMode(false);
-    alert("Fundraiser updated successfully!");
+    try {
+      const updated = await updateFundraiser(selectedFundraiser.id, selectedFundraiser);
+      setFundraisers(prev =>
+        prev.map(f => (f.id === selectedFundraiser.id ? mapApiFundraiserToUI(updated.fundraiser) : f))
+      );
+      setIsEditMode(false);
+      alert("Fundraiser updated successfully!");
+    } catch (err) {
+      console.error("Failed to update fundraiser:", err);
+      alert("Failed to update fundraiser");
+    }
   };
 
-  const handleGoalTypeChange = (type: 'money' | 'date') => {
+  const handleGoalTypeChange = (type: "money" | "date") => {
     if (!selectedFundraiser) return;
-    setSelectedFundraiser(prev => prev ? { ...prev, goalType: type } : prev);
+    setSelectedFundraiser(prev => (prev ? { ...prev, goalType: type } : prev));
   };
 
   const totalRaised = fundraisers.reduce((acc, f) => {
@@ -101,7 +115,7 @@ const UserDashboard: React.FC = () => {
 
   return (
     <div className="[all:unset] min-h-screen flex flex-col bg-gray-100">
-      <Navbar />
+      <Navbar/>
 
       <main className="px-10 py-8 overflow-y-auto">
         {/* Heading */}
@@ -133,7 +147,7 @@ const UserDashboard: React.FC = () => {
 
         {/* Fundraiser Table */}
         <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 w-[1511px] mx-auto mb-8">
-          <h2 className="font-semibold text-gray-700 text-lg mb-4">Your Fundraisers</h2>
+          <h2 className="font-semibold text-gray-700 text-lg mb-4">Fundraisers</h2>
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b bg-gray-50">
@@ -150,7 +164,9 @@ const UserDashboard: React.FC = () => {
               {fundraisers.map(f => (
                 <tr
                   key={f.id}
-                  className={`border-b hover:bg-gray-100 cursor-pointer ${selectedFundraiser?.id === f.id ? "bg-gray-100" : ""}`}
+                  className={`border-b hover:bg-gray-100 cursor-pointer ${
+                    selectedFundraiser?.id === f.id ? "bg-gray-100" : ""
+                  }`}
                 >
                   <td className="py-2 px-2">{f.title}</td>
                   <td className="py-2 px-2">{f.status}</td>
@@ -160,11 +176,23 @@ const UserDashboard: React.FC = () => {
                   <td className="py-2 px-2">{f.endDate}</td>
                   <td className="py-2 text-center text-gray-500">
                     <div className="flex justify-center items-center gap-2">
-                      <button onClick={(e) => { e.stopPropagation(); handleView(f); }} className="bg-white p-1 rounded hover:bg-gray-100">
-                        <img src={Eye} alt="View Fundraiser" className="w-[16px] h-[16px] cursor-pointer"/>
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleView(f);
+                        }}
+                        className="bg-white p-1 rounded hover:bg-gray-100"
+                      >
+                        <img src={Eye} alt="View Fundraiser" className="w-[16px] h-[16px] cursor-pointer" />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); handleEdit(f); }} className="bg-white p-1 rounded hover:bg-gray-100">
-                        <img src={Edit} alt="Edit Fundraiser" className="w-[16px] h-[16px] cursor-pointer"/>
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleEdit(f);
+                        }}
+                        className="bg-white p-1 rounded hover:bg-gray-100"
+                      >
+                        <img src={Edit} alt="Edit Fundraiser" className="w-[16px] h-[16px] cursor-pointer" />
                       </button>
                     </div>
                   </td>
@@ -173,9 +201,11 @@ const UserDashboard: React.FC = () => {
             </tbody>
           </table>
 
-          {/* Start New Fundraiser */}
           <div className="flex justify-start mt-4">
-            <button onClick={() => alert("Navigate to create fundraiser page")} className="bg-[#911515] text-white text-sm px-4 py-2 rounded-lg hover:bg-red-800">
+            <button
+              onClick={() => alert("Navigate to create fundraiser page")} // Placeholder action (Just reroute this to create fundraiser page)
+              className="bg-[#911515] text-white text-sm px-4 py-2 rounded-lg hover:bg-red-800"
+            >
               + Start New Fundraiser
             </button>
           </div>
@@ -185,16 +215,27 @@ const UserDashboard: React.FC = () => {
         <section className="bg-white rounded-xl shadow border border-gray-200 p-6 w-[1511px] mx-auto mt-10">
           {selectedFundraiser ? (
             <div className="p-4 flex flex-col space-y-[15px]">
-
               {/* Title & Profile Row */}
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-4 w-[68%]">
                   <div className="w-[80px] h-[80px] rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-4xl">
-                    <img src={selectedFundraiser.image || Photo} alt="User Profile" className="w-[60px] h-[63px] object-cover rounded-full"/>
+                    <img
+                      src={selectedFundraiser.image || Photo}
+                      alt="User Profile"
+                      className="w-[60px] h-[63px] object-cover rounded-full"
+                    />
                   </div>
                   <div className="flex flex-col w-full">
                     <label className="font-medium text-gray-700 mb-1">Fundraiser Title</label>
-                    <input type="text" value={selectedFundraiser.title} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,title:e.target.value}:prev)} disabled={!isEditMode} className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"/>
+                    <input
+                      type="text"
+                      value={selectedFundraiser.title}
+                      onChange={e =>
+                        setSelectedFundraiser(prev => (prev ? { ...prev, title: e.target.value } : prev))
+                      }
+                      disabled={!isEditMode}
+                      className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
+                    />
                   </div>
                 </div>
 
@@ -202,19 +243,48 @@ const UserDashboard: React.FC = () => {
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex gap-6">
                       <label className="flex items-center gap-2 text-gray-700">
-                        <input type="radio" name="fundType" checked={selectedFundraiser.goalType==="money"} disabled={!isEditMode} onChange={()=>handleGoalTypeChange("money")}/>
+                        <input
+                          type="radio"
+                          name="fundType"
+                          checked={selectedFundraiser.goalType === "money"}
+                          disabled={!isEditMode}
+                          onChange={() => handleGoalTypeChange("money")}
+                        />
                         Goal Based
                       </label>
                       <label className="flex items-center gap-2 text-gray-700">
-                        <input type="radio" name="fundType" checked={selectedFundraiser.goalType==="date"} disabled={!isEditMode} onChange={()=>handleGoalTypeChange("date")}/>
+                        <input
+                          type="radio"
+                          name="fundType"
+                          checked={selectedFundraiser.goalType === "date"}
+                          disabled={!isEditMode}
+                          onChange={() => handleGoalTypeChange("date")}
+                        />
                         Duration Based
                       </label>
                     </div>
                   </div>
-                  {selectedFundraiser.goalType==="money"?(
-                    <input type="number" value={selectedFundraiser.goalMoney||""} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,goalMoney:Number(e.target.value)}:prev)} disabled={!isEditMode} placeholder="Target Amount (₱)" className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"/>
-                  ):(
-                    <input type="date" value={selectedFundraiser.goalDate||""} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,goalDate:e.target.value}:prev)} disabled={!isEditMode} className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"/>
+                  {selectedFundraiser.goalType === "money" ? (
+                    <input
+                      type="number"
+                      value={selectedFundraiser.goalMoney || ""}
+                      onChange={e =>
+                        setSelectedFundraiser(prev => (prev ? { ...prev, goalMoney: Number(e.target.value) } : prev))
+                      }
+                      disabled={!isEditMode}
+                      placeholder="Target Amount (₱)"
+                      className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
+                    />
+                  ) : (
+                    <input
+                      type="date"
+                      value={selectedFundraiser.goalDate || ""}
+                      onChange={e =>
+                        setSelectedFundraiser(prev => (prev ? { ...prev, goalDate: e.target.value } : prev))
+                      }
+                      disabled={!isEditMode}
+                      className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
+                    />
                   )}
                 </div>
               </div>
@@ -222,29 +292,43 @@ const UserDashboard: React.FC = () => {
               {/* Image + Description */}
               <div className="flex gap-6">
                 <div className="w-[593px] h-[236px] border rounded-lg bg-gray-100 flex items-center justify-between px-4">
-                  <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">‹</button>
+                  <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">
+                    ‹
+                  </button>
                   <div className="flex flex-col items-center text-gray-400">
                     <div className="w-10 h-10 border rounded-full mb-2 flex items-center justify-center">⛶</div>
                   </div>
-                  <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">›</button>
+                  <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">
+                    ›
+                  </button>
                 </div>
 
                 <div className="w-[828px]">
                   <label className="font-semibold text-gray-700 mb-1 block">Description</label>
-                  <textarea value={selectedFundraiser.description} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,description:e.target.value}:prev)} disabled={!isEditMode} className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515]"/>
+                  <textarea
+                    value={selectedFundraiser.description}
+                    onChange={e =>
+                      setSelectedFundraiser(prev => (prev ? { ...prev, description: e.target.value } : prev))
+                    }
+                    disabled={!isEditMode}
+                    className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515]"
+                  />
                 </div>
               </div>
 
               {/* Updates */}
               <div className="space-y-[15px]">
-                {[3,2,1].map(num=>(
-                  <div key={num} className="border rounded-lg p-3 flex justify-between items-center bg-white hover:bg-gray-50 w-[1451px] h-[61px]">
+                {[3, 2, 1].map(num => (
+                  <div
+                    key={num}
+                    className="border rounded-lg p-3 flex justify-between items-center bg-white hover:bg-gray-50 w-[1451px] h-[61px]"
+                  >
                     <div>
                       <p className="font-semibold text-gray-800">Update Title {num}</p>
-                      <p className="text-sm text-gray-500">September {20+num}, 2025</p>
+                      <p className="text-sm text-gray-500">September {20 + num}, 2025</p>
                     </div>
                     <button className="bg-white p-2 text-gray-600 hover:text-black">
-                      <img src={Edit} alt="Edit Update" className="w-[20px] h-[20px]"/>
+                      <img src={Edit} alt="Edit Update" className="w-[20px] h-[20px]" />
                     </button>
                   </div>
                 ))}
@@ -254,16 +338,35 @@ const UserDashboard: React.FC = () => {
               <div className="flex justify-end gap-[15px]">
                 {isEditMode ? (
                   <>
-                    <button onClick={()=>{setIsEditMode(false); setSelectedFundraiser(fundraisers.find(f=>f.id===selectedFundraiser.id)||null)}} className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2">Cancel</button>
-                    <button onClick={()=>selectedFundraiser&&handleDelete(selectedFundraiser)} className="text-[16px] w-[113px] h-[37px] bg-black text-white rounded-lg hover:bg-gray-800 flex items-center justify-center gap-2">
-                      <img src={Trash} alt="Delete Fundraiser" className="w-4 h-4"/> Delete
+                    <button
+                      onClick={() => {
+                        setIsEditMode(false);
+                        setSelectedFundraiser(fundraisers.find(f => f.id === selectedFundraiser.id) || null);
+                      }}
+                      className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
+                    >
+                      Cancel
                     </button>
-                    <button onClick={handleSave} className="text-[16px] w-[113px] h-[37px] bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2">
-                      <img src={Save} alt="Save Changes" className="w-4 h-4"/> Save
+                    <button
+                      onClick={() => selectedFundraiser && handleDelete(selectedFundraiser)}
+                      className="text-[16px] w-[113px] h-[37px] bg-black text-white rounded-lg hover:bg-gray-800 flex items-center justify-center gap-2"
+                    >
+                      <img src={Trash} alt="Delete Fundraiser" className="w-4 h-4" /> Delete
+                    </button>
+                    <button
+                      onClick={handleSave}
+                      className="text-[16px] w-[113px] h-[37px] bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2"
+                    >
+                      <img src={Save} alt="Save Changes" className="w-4 h-4" /> Save
                     </button>
                   </>
-                ):(
-                  <button onClick={()=>setSelectedFundraiser(null)} className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2">Close</button>
+                ) : (
+                  <button
+                    onClick={() => setSelectedFundraiser(null)}
+                    className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
+                  >
+                    Close
+                  </button>
                 )}
               </div>
             </div>

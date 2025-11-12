@@ -37,7 +37,10 @@ const router = createBrowserRouter([
   },
   { path: "/fail", element: <Fail /> },
   { path: "/home", element: <HomePage />},
-  { path : "/UserDashboard", element: <UserDashboard />}
+  { path : "/UserDashboard", element: 
+  <ProtectedRoute>
+      <UserDashboard />
+    </ProtectedRoute> },
 ]);
 
 createRoot(document.getElementById("root")!).render(

@@ -2,6 +2,8 @@ from flask import jsonify, request
 from app.models.fundraiser import Fundraiser
 from . import fundraisers_bp
 import traceback
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from app.models.model import User
 
 @fundraisers_bp.route('/fundraisers', methods=['GET'])
 def get_fundraisers():
@@ -42,31 +44,48 @@ def get_fundraiser(fundraiser_id):
         print(f"Error: {e}")
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
+    
 
+def get_current_user():
+    userid = get_jwt_identity()
+    return User.get_specific_userID(userid)
+
+
+from flask_jwt_extended import jwt_required, get_jwt_identity
+from app.models.model import User
 
 @fundraisers_bp.route('/fundraisers', methods=['POST'])
+@jwt_required()
 def create_fundraiser():
-    """Create a new fundraiser"""
+    """Create a new fundraiser (requires login)"""
     try:
+        # Get the currently logged-in user
+        user_id = get_jwt_identity()
+        user = User.get_specific_userID(user_id)
+        if not user:
+            return jsonify({'error': 'User not found', 'status': 'error'}), 404
+
+        # Parse incoming data
         data = request.get_json() or {}
 
-        required_fields = ['title', 'organizer_id']
-        for field in required_fields:
-            if field not in data or not data[field]:
-                return jsonify({
-                    'error': f'Missing required field: {field}',
-                    'status': 'error'
-                }), 400
+        # Validate title only (organizer_id now comes from login)
+        if not data.get('title'):
+            return jsonify({
+                'error': 'Missing required field: title',
+                'status': 'error'
+            }), 400
 
+        # Validate goal type (only one allowed)
         if not (bool(data.get('goal_money')) ^ bool(data.get('goal_date'))):
             return jsonify({
                 'error': 'Must provide either goal_money or goal_date, not both',
                 'status': 'error'
             }), 400
 
+        # Create fundraiser linked to the logged-in user
         fundraiser = Fundraiser.create(
             title=data['title'],
-            organizer_id=data['organizer_id'],
+            organizer_id=user.userID,  # automatically assigned
             goal_money=data.get('goal_money'),
             goal_date=data.get('goal_date'),
             description=data.get('description'),
@@ -78,11 +97,13 @@ def create_fundraiser():
             'message': 'Fundraiser created successfully',
             'status': 'success'
         }), 201
+
     except Exception as e:
         print(f"ERROR in create_fundraiser:")
         print(f"Error: {e}")
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
+
 
 
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['PATCH'])
