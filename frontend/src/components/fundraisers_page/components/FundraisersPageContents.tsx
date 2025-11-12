@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import FundraiserCard from "../fundraiserCard/FundraiserCard";
 import type { Fundraiser } from "../../../types/fundraiser";
-import { getFundraisers } from "../../../services/api";
+import { getPublicFundraisers } from "../../../services/api";
 import "../FundraisersPage.css";
 import LargeCard from "./LargeCard";
 import ScrollSection from "./ScrollSection";
@@ -33,8 +33,15 @@ const FundraisersPageContents = () => {
   useEffect(() => {
     const loadFundraisers = async () => {
       try {
-        const data = await getFundraisers();
-        setFundraisers(data);
+        const data = await getPublicFundraisers();
+
+        // Normalize 'completed' field so it’s always a boolean
+        const normalizedData = (data.fundraisers || []).map((f: Fundraiser) => ({
+          ...f,
+          completed: f.fundraiser_status === "completed",
+        }));
+
+        setFundraisers(normalizedData);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to load fundraisers"

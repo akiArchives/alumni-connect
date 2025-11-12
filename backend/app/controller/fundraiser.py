@@ -210,3 +210,27 @@ def delete_fundraiser(fundraiser_id):
         print(f"Error: {e}")
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
+    
+@fundraisers_bp.route('/fundraisers/public', methods=['GET'])
+def get_public_fundraisers():
+    """Return all fundraisers for guests / public view"""
+    try:
+        status = request.args.get('status')
+        approval = request.args.get('approval')
+
+        if status and approval:
+            fundraisers = Fundraiser.find_by_status(status, approval)
+        elif status:
+            fundraisers = Fundraiser.find_by_status(status)
+        else:
+            fundraisers = Fundraiser.find_all()
+
+        return jsonify({
+            'fundraisers': [f.to_dict() for f in fundraisers],
+            'count': len(fundraisers),
+            'status': 'success'
+        }), 200
+    except Exception as e:
+        print("ERROR in get_public_fundraisers:", e)
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500

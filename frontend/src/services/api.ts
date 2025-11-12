@@ -205,3 +205,16 @@ export const deleteUpdateImage = async (imageId: string): Promise<void> => {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 };
+
+// Public API URL export
+export const getPublicFundraisers = async () => {
+  try {
+    const response = await fetch(`${API_URL}/api/fundraisers/public`);
+    if (!response.ok) return [];
+    const data = await response.json();
+    return data;
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+};
