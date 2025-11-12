@@ -11,6 +11,7 @@ import { AuthProvider } from "./Auth/auth_lib/context/auth_context.tsx";
 import Fail from "./Auth/404.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
+import UserDashboard from "./components/Dashboards/UserDashboard.tsx";
 
 const router = createBrowserRouter([
 
@@ -35,7 +36,8 @@ const router = createBrowserRouter([
     ),
   },
   { path: "/fail", element: <Fail /> },
-  {path: "/home", element: <HomePage />},
+  { path: "/home", element: <HomePage />},
+  { path : "/UserDashboard", element: <UserDashboard />}
 ]);
 
 createRoot(document.getElementById("root")!).render(

@@ -1,5 +1,5 @@
 from flask import jsonify, request
-from app.models.fundraiser import Fundraiser  # <-- Import your model
+from app.models.fundraiser import Fundraiser
 from . import fundraisers_bp
 import traceback
 
@@ -7,15 +7,15 @@ import traceback
 def get_fundraisers():
     """Get all fundraisers, optionally filtered by status"""
     try:
-        status = request.args.get('status')  # ?status=active or ?status=completed
-        approval = request.args.get('approval')  # ?approval=approved
+        status = request.args.get('status')
+        approval = request.args.get('approval')
 
         if status and approval:
             fundraisers = Fundraiser.find_by_status(status, approval)
         elif status:
             fundraisers = Fundraiser.find_by_status(status)
         else:
-            fundraisers = Fundraiser.find_all()  # ← returns ALL fundraisers
+            fundraisers = Fundraiser.find_all()
 
         return jsonify({
             'fundraisers': [f.to_dict() for f in fundraisers],
@@ -26,7 +26,6 @@ def get_fundraisers():
         print("ERROR in get_fundraisers:", e)
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
-
 
 
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['GET'])
@@ -44,15 +43,14 @@ def get_fundraiser(fundraiser_id):
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
-# might update this when implementing forms
+
 @fundraisers_bp.route('/fundraisers', methods=['POST'])
 def create_fundraiser():
     """Create a new fundraiser"""
     try:
         data = request.get_json() or {}
 
-        # Validate required fields
-        required_fields = ['title', 'organizer']
+        required_fields = ['title', 'organizer_id']
         for field in required_fields:
             if field not in data or not data[field]:
                 return jsonify({
@@ -60,14 +58,12 @@ def create_fundraiser():
                     'status': 'error'
                 }), 400
 
-        # Must provide either goal_money or goal_date (but not both)
         if not (bool(data.get('goal_money')) ^ bool(data.get('goal_date'))):
             return jsonify({
                 'error': 'Must provide either goal_money or goal_date, not both',
                 'status': 'error'
             }), 400
 
-        # Create fundraiser using the model
         fundraiser = Fundraiser.create(
             title=data['title'],
             organizer_id=data['organizer_id'],
@@ -91,20 +87,52 @@ def create_fundraiser():
 
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['PATCH'])
 def update_fundraiser(fundraiser_id):
-    """Update fundraiser fields (status, approval, or money_raised)"""
+    """Update fundraiser fields - supports both partial and full updates"""
     try:
         data = request.get_json() or {}
         fundraiser = Fundraiser.find_by_id(fundraiser_id)
         if not fundraiser:
             return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
 
-        # Handle partial updates
         updated = False
 
+        # Update basic fields (title, description, image)
+        if 'title' in data:
+            fundraiser.title = data['title']
+            updated = True
+        
+        if 'description' in data:
+            fundraiser.description = data['description']
+            updated = True
+        
+        if 'image' in data:
+            fundraiser.image = data['image']
+            updated = True
+
+        # Update goal type - handle switching between goal_money and goal_date
+        if 'goal_money' in data and 'goal_date' in data:
+            return jsonify({
+                'error': 'Cannot set both goal_money and goal_date',
+                'status': 'error'
+            }), 400
+        
+        if 'goal_money' in data:
+            fundraiser.goal_money = float(data['goal_money']) if data['goal_money'] else None
+            fundraiser.goal_date = None  # Clear goal_date when setting goal_money
+            updated = True
+        
+        if 'goal_date' in data:
+            fundraiser.goal_date = data['goal_date']
+            fundraiser.goal_money = None  # Clear goal_money when setting goal_date
+            updated = True
+
+        # Update status fields
         if 'fundraiser_status' in data:
             updated |= fundraiser.update_status(data['fundraiser_status'])
+        
         if 'approval_status' in data:
             updated |= fundraiser.update_approval(data['approval_status'])
+        
         if 'money_raised' in data:
             updated |= fundraiser.update_money_raised(float(data['money_raised']))
 
@@ -114,6 +142,11 @@ def update_fundraiser(fundraiser_id):
                 'status': 'warning'
             }), 400
 
+        # Save changes (assuming your model has a save method)
+        # If not, you'll need to implement this in your Fundraiser model
+        if hasattr(fundraiser, 'save'):
+            fundraiser.save()
+
         return jsonify({
             'fundraiser': fundraiser.to_dict(),
             'message': 'Fundraiser updated successfully',
@@ -121,6 +154,9 @@ def update_fundraiser(fundraiser_id):
         }), 200
 
     except Exception as e:
+        print(f"ERROR in update_fundraiser:")
+        print(f"Error: {e}")
+        traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
 
@@ -144,5 +180,7 @@ def delete_fundraiser(fundraiser_id):
             }), 400
 
     except Exception as e:
-        print
+        print(f"ERROR in delete_fundraiser:")
+        print(f"Error: {e}")
+        traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500

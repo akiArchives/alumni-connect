@@ -1,0 +1,279 @@
+import React, { useEffect, useState } from "react";
+import Navbar from "../Header";
+import Photo from "../../assets/User-Photo.svg";
+import Edit from "../../assets/Edit.svg";
+import Eye from "../../assets/Eye.svg";
+import Trash from "../../assets/Trash.svg";
+import Save from "../../assets/Save.svg";
+
+interface Fundraiser {
+  id: number;
+  title: string;
+  status: string;
+  goal: string;
+  raised: string;
+  donors: number;
+  endDate: string;
+  description: string;
+  goalType: 'money' | 'date';
+  goalMoney: number | null;
+  goalDate: string | null;
+  image: string | null;
+}
+
+const mockFundraisers: Fundraiser[] = [
+  {
+    id: 1,
+    title: "Help Children in Need",
+    status: "Active",
+    goal: "PHP 100,000",
+    raised: "PHP 25,000",
+    donors: 10,
+    endDate: "2025-12-31",
+    description: "Raising funds for education and health of children.",
+    goalType: "money",
+    goalMoney: 100000,
+    goalDate: null,
+    image: null,
+  },
+  {
+    id: 2,
+    title: "Plant 1000 Trees",
+    status: "Completed",
+    goal: "-",
+    raised: "PHP 50,000",
+    donors: 25,
+    endDate: "2025-06-30",
+    description: "Environment conservation initiative.",
+    goalType: "date",
+    goalMoney: null,
+    goalDate: "2025-06-30",
+    image: null,
+  },
+];
+
+const UserDashboard: React.FC = () => {
+  const [fundraisers, setFundraisers] = useState<Fundraiser[]>([]);
+  const [selectedFundraiser, setSelectedFundraiser] = useState<Fundraiser | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+
+  useEffect(() => {
+    setFundraisers(mockFundraisers);
+  }, []);
+
+  const handleView = (f: Fundraiser) => {
+    setSelectedFundraiser(f);
+    setIsEditMode(false);
+  };
+
+  const handleEdit = (f: Fundraiser) => {
+    setSelectedFundraiser(f);
+    setIsEditMode(true);
+  };
+
+  const handleDelete = (f: Fundraiser) => {
+    if (!window.confirm(`Are you sure you want to delete "${f.title}"?`)) return;
+    setFundraisers(prev => prev.filter(item => item.id !== f.id));
+    if (selectedFundraiser?.id === f.id) setSelectedFundraiser(null);
+    alert("Fundraiser deleted successfully!");
+  };
+
+  const handleSave = () => {
+    if (!selectedFundraiser) return;
+    setFundraisers(prev =>
+      prev.map(f => (f.id === selectedFundraiser.id ? selectedFundraiser : f))
+    );
+    setIsEditMode(false);
+    alert("Fundraiser updated successfully!");
+  };
+
+  const handleGoalTypeChange = (type: 'money' | 'date') => {
+    if (!selectedFundraiser) return;
+    setSelectedFundraiser(prev => prev ? { ...prev, goalType: type } : prev);
+  };
+
+  const totalRaised = fundraisers.reduce((acc, f) => {
+    const num = Number(f.raised.replace(/[^\d]/g, "")) || 0;
+    return acc + num;
+  }, 0);
+  const activeCampaigns = fundraisers.filter(f => f.status === "Active").length;
+  const completedCampaigns = fundraisers.filter(f => f.status === "Completed").length;
+
+  return (
+    <div className="[all:unset] min-h-screen flex flex-col bg-gray-100">
+      <Navbar />
+
+      <main className="px-10 py-8 overflow-y-auto">
+        {/* Heading */}
+        <div className="w-[1511px] mx-auto mb-6">
+          <h1 className="text-2xl font-bold text-[#8B0000]">User Dashboard</h1>
+        </div>
+
+        {/* Summary Cards */}
+        <div className="w-[1511px] mx-auto mb-8 flex gap-[15px]">
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
+            <h3 className="text-gray-600 text-sm">Total Fundraisers Started</h3>
+            <p className="text-2xl font-semibold text-gray-900 mt-2">{fundraisers.length}</p>
+          </div>
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
+            <h3 className="text-gray-600 text-sm">Total Amount Raised</h3>
+            <p className="text-2xl font-semibold text-gray-900 mt-2">
+              PHP {totalRaised.toLocaleString()}
+            </p>
+          </div>
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
+            <h3 className="text-gray-600 text-sm">Active Campaigns</h3>
+            <p className="text-2xl font-semibold text-gray-900 mt-2">{activeCampaigns}</p>
+          </div>
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
+            <h3 className="text-gray-600 text-sm">Completed Campaigns</h3>
+            <p className="text-2xl font-semibold text-gray-900 mt-2">{completedCampaigns}</p>
+          </div>
+        </div>
+
+        {/* Fundraiser Table */}
+        <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 w-[1511px] mx-auto mb-8">
+          <h2 className="font-semibold text-gray-700 text-lg mb-4">Your Fundraisers</h2>
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b bg-gray-50">
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Fundraiser Title</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Status</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Goal</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Raised</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Donors</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">End Date</th>
+                <th className="text-center py-3 px-2 font-medium text-gray-600">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fundraisers.map(f => (
+                <tr
+                  key={f.id}
+                  className={`border-b hover:bg-gray-100 cursor-pointer ${selectedFundraiser?.id === f.id ? "bg-gray-100" : ""}`}
+                >
+                  <td className="py-2 px-2">{f.title}</td>
+                  <td className="py-2 px-2">{f.status}</td>
+                  <td className="py-2 px-2">{f.goal}</td>
+                  <td className="py-2 px-2">{f.raised}</td>
+                  <td className="py-2 px-2">{f.donors}</td>
+                  <td className="py-2 px-2">{f.endDate}</td>
+                  <td className="py-2 text-center text-gray-500">
+                    <div className="flex justify-center items-center gap-2">
+                      <button onClick={(e) => { e.stopPropagation(); handleView(f); }} className="bg-white p-1 rounded hover:bg-gray-100">
+                        <img src={Eye} alt="View Fundraiser" className="w-[16px] h-[16px] cursor-pointer"/>
+                      </button>
+                      <button onClick={(e) => { e.stopPropagation(); handleEdit(f); }} className="bg-white p-1 rounded hover:bg-gray-100">
+                        <img src={Edit} alt="Edit Fundraiser" className="w-[16px] h-[16px] cursor-pointer"/>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {/* Start New Fundraiser */}
+          <div className="flex justify-start mt-4">
+            <button onClick={() => alert("Navigate to create fundraiser page")} className="bg-[#911515] text-white text-sm px-4 py-2 rounded-lg hover:bg-red-800">
+              + Start New Fundraiser
+            </button>
+          </div>
+        </section>
+
+        {/* Edit/View Fundraiser */}
+        <section className="bg-white rounded-xl shadow border border-gray-200 p-6 w-[1511px] mx-auto mt-10">
+          {selectedFundraiser ? (
+            <div className="p-4 flex flex-col space-y-[15px]">
+
+              {/* Title & Profile Row */}
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-4 w-[68%]">
+                  <div className="w-[80px] h-[80px] rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-4xl">
+                    <img src={selectedFundraiser.image || Photo} alt="User Profile" className="w-[60px] h-[63px] object-cover rounded-full"/>
+                  </div>
+                  <div className="flex flex-col w-full">
+                    <label className="font-medium text-gray-700 mb-1">Fundraiser Title</label>
+                    <input type="text" value={selectedFundraiser.title} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,title:e.target.value}:prev)} disabled={!isEditMode} className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"/>
+                  </div>
+                </div>
+
+                <div className="flex flex-col w-[334px] h-[40px] ml-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex gap-6">
+                      <label className="flex items-center gap-2 text-gray-700">
+                        <input type="radio" name="fundType" checked={selectedFundraiser.goalType==="money"} disabled={!isEditMode} onChange={()=>handleGoalTypeChange("money")}/>
+                        Goal Based
+                      </label>
+                      <label className="flex items-center gap-2 text-gray-700">
+                        <input type="radio" name="fundType" checked={selectedFundraiser.goalType==="date"} disabled={!isEditMode} onChange={()=>handleGoalTypeChange("date")}/>
+                        Duration Based
+                      </label>
+                    </div>
+                  </div>
+                  {selectedFundraiser.goalType==="money"?(
+                    <input type="number" value={selectedFundraiser.goalMoney||""} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,goalMoney:Number(e.target.value)}:prev)} disabled={!isEditMode} placeholder="Target Amount (₱)" className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"/>
+                  ):(
+                    <input type="date" value={selectedFundraiser.goalDate||""} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,goalDate:e.target.value}:prev)} disabled={!isEditMode} className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"/>
+                  )}
+                </div>
+              </div>
+
+              {/* Image + Description */}
+              <div className="flex gap-6">
+                <div className="w-[593px] h-[236px] border rounded-lg bg-gray-100 flex items-center justify-between px-4">
+                  <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">‹</button>
+                  <div className="flex flex-col items-center text-gray-400">
+                    <div className="w-10 h-10 border rounded-full mb-2 flex items-center justify-center">⛶</div>
+                  </div>
+                  <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">›</button>
+                </div>
+
+                <div className="w-[828px]">
+                  <label className="font-semibold text-gray-700 mb-1 block">Description</label>
+                  <textarea value={selectedFundraiser.description} onChange={(e)=>setSelectedFundraiser(prev=>prev?{...prev,description:e.target.value}:prev)} disabled={!isEditMode} className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515]"/>
+                </div>
+              </div>
+
+              {/* Updates */}
+              <div className="space-y-[15px]">
+                {[3,2,1].map(num=>(
+                  <div key={num} className="border rounded-lg p-3 flex justify-between items-center bg-white hover:bg-gray-50 w-[1451px] h-[61px]">
+                    <div>
+                      <p className="font-semibold text-gray-800">Update Title {num}</p>
+                      <p className="text-sm text-gray-500">September {20+num}, 2025</p>
+                    </div>
+                    <button className="bg-white p-2 text-gray-600 hover:text-black">
+                      <img src={Edit} alt="Edit Update" className="w-[20px] h-[20px]"/>
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end gap-[15px]">
+                {isEditMode ? (
+                  <>
+                    <button onClick={()=>{setIsEditMode(false); setSelectedFundraiser(fundraisers.find(f=>f.id===selectedFundraiser.id)||null)}} className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2">Cancel</button>
+                    <button onClick={()=>selectedFundraiser&&handleDelete(selectedFundraiser)} className="text-[16px] w-[113px] h-[37px] bg-black text-white rounded-lg hover:bg-gray-800 flex items-center justify-center gap-2">
+                      <img src={Trash} alt="Delete Fundraiser" className="w-4 h-4"/> Delete
+                    </button>
+                    <button onClick={handleSave} className="text-[16px] w-[113px] h-[37px] bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2">
+                      <img src={Save} alt="Save Changes" className="w-4 h-4"/> Save
+                    </button>
+                  </>
+                ):(
+                  <button onClick={()=>setSelectedFundraiser(null)} className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2">Close</button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="text-gray-500 text-center mt-20">Click a fundraiser to view or edit it.</p>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+};
+
+export default UserDashboard;
