@@ -17,9 +17,9 @@ If you are developing a production application, we recommend updating the config
 
 ```js
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       // Other configs...
 
@@ -34,61 +34,66 @@ export default defineConfig([
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
     },
   },
-])
+]);
 ```
 
 You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
 // eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+import reactX from "eslint-plugin-react-x";
+import reactDom from "eslint-plugin-react-dom";
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       // Other configs...
       // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
+      reactX.configs["recommended-typescript"],
       // Enable lint rules for React DOM
       reactDom.configs.recommended,
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
     },
   },
-])
+]);
 ```
 
 # Get Started
+
 ## Install Dependencies
 
 ### Flask setup
+
 ```shell
-cd backend 
+cd backend
 pipenv install
 ```
 
 ### React Setup
+
 ```shell
 cd frontend # or cd ../frontend if you're in the backend folder
 npm install
 ```
+
 ## Database
 
 ### PostgreSQL
+
 Used as a database for authentication
 
 How to use PostgreSQL
@@ -98,12 +103,13 @@ How to use PostgreSQL
 2. Learn how to get started in PostgreSQL [here](https://www.w3schools.com/postgresql/postgresql_install.php).
 
 3. After getting started, create a database to handle user authentication:
+
 ```sql
 CREATE DATABASE alumni_connect; --or any name you want
 ```
 
-
 4. In the backend folder, create a .env file to access your own database in Flask and secret keys
+
 ```
 DB_HOST=localhost       //default host
 DB_PORT=5432        //default port
@@ -115,11 +121,14 @@ JWT_SECRET_KEY=jwt_secret_key         //create your own secret key
 ```
 
 5. With the .env setup done, go to app.py and there should be a commented out line of code:
+
 ```py
 # with app.app_context():   # comment out again after running once
 #    create_tables('database.sql') # comment out again after running once
 ```
+
 6. Remove the "#" or copy and replace with code below and run backend
+
 ```py
 with app.app_context():   # comment out again after running once to not drop database tables
   create_tables('database.sql') # comment out again after running once to not drop database tables
@@ -140,34 +149,36 @@ npm run api # when in the frontend folder for a quick start
 ###
 
 7. After running the backend server, run the Frontend React app:
+
 ```shell
   cd frontend # or cd ../frontend if you're in the backend folder
   npm run dev
 ```
 
-
 ## Frontend-Backend Connection
 
 Added server proxy for ease of fetching
+
 ```ts
 //vite.config.ts
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(),],
-   // added this v
+  plugins: [react(), tailwindcss()],
+  // added this v
   server: {
     proxy: {
-      '/api': 'http://localhost:5000', //calls server host as /api
+      "/api": "http://localhost:5000", //calls server host as /api
     },
   },
-})
+});
 ```
 
 Easier access for running backend server
+
 ```json
   "scripts": {
     "dev": "vite",
@@ -179,20 +190,30 @@ Easier access for running backend server
 ```
 
 Run this on frontend folder
+
 ```shell
 npm run api
 ```
 
-
 # Signup Plugins Used
-Install these in frontend folder with 
+
+Install these in frontend folder with
+
 ```shell
 cd frontend
 ```
+
 These should be included when installing packages with
+
 ```shell
 npm install
 ```
+
+### database reset command
+
+8. When you need to reset your database use flask init-db (while in pipenv shell) to drop the existing tables and create new ones (useful if there are major changes in the schema)
+   steps: 1. cd backend 2. pipenv shell 3. flask init-db
+
 ### But in case it isn't
 
 ## React-Router-Dom
@@ -200,9 +221,11 @@ npm install
 - Used to create routes
 
 Install with...
+
 ```shell
 npm install react-router-dom
 ```
+
 - Learn more about React Router [Here](https://reactrouter.com/home)
 
 ## Motion
@@ -210,9 +233,11 @@ npm install react-router-dom
 - Used to make animations
 
 Install with...
+
 ```shell
 npm install motion
 ```
+
 - Learn more about Motion [Here](https://motion.dev/docs/react)
 
 ## TailwindCSS
@@ -220,10 +245,9 @@ npm install motion
 - Used for styling rather than normal CSS
 
 Install with...
+
 ```shell
 npm install tailwindcss @tailwindcss/vite
 ```
+
 - Learn more about how to use in your app [Here](https://tailwindcss.com/docs/installation/using-vite)
-
-
-
