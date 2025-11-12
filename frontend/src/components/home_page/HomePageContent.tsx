@@ -52,7 +52,7 @@ const HomePageContent = () => {
         <FeaturedFundraisers fundraiser={fundraiserData} />
       </div>
       <div>
-        <FundraiserUpdates fundraiser={fundraiserData} />
+        <FundraiserUpdates />
       </div>
       <div>
         <CompletedFundraisers fundraiser={fundraiserData} />
