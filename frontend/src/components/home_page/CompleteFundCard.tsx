@@ -1,10 +1,18 @@
-import type { Fundraiser } from "../types/fundraiser.ts";
-import { formatMoney } from "../utils/fundraiserUtils.ts";
+import type { Fundraiser } from "../../types/fundraiser.ts";
+import { formatMoney } from "../../utils/fundraiserUtils.ts";
+import { useNavigate } from "react-router-dom";
 interface CardProp {
   fundraiser: Fundraiser;
   reversed: boolean;
 }
 const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
+  const navigate = useNavigate();
+
+  const handleCardClick = () => {
+    // Navigate to fundraiser details page with the fundraiser ID
+    navigate(`/fundraiser/${fundraiser.fundraiser_id}`);
+  };
+
   return (
     <div
       className={`completed-card flex flex-col ${
@@ -23,18 +31,25 @@ const CompleteFundCard = ({ fundraiser, reversed }: CardProp) => {
       </div>
       <div
         className={`flex flex-1 flex-col gap-[42px] min-w-0 ${
-          reversed ? "lg:items-end lg:text-right" : ""
+          reversed
+            ? "lg:items-end lg:text-right"
+            : "lg:items-start lg:text-left"
         } p-[9px]`}
       >
-        <div className="flex flex-col gap-[18px] w-full overflow-hidden">
-          <h1 className="wrap-break-word">{fundraiser.title}</h1>
+        <div className="flex flex-col gap-2.5 w-full overflow-hidden">
+          <h2 className="wrap-break-word ">{fundraiser.title}</h2>
           <h3 className="wrap-break-word">
             Raised a total of {formatMoney(fundraiser.money_raised)}
           </h3>
           <p className="wrap-break-word">{fundraiser.description}</p>
         </div>
 
-        <button>View Updates</button>
+        <button
+          className="flex-nowrap button mt-auto self-center md:self-auto "
+          onClick={handleCardClick}
+        >
+          View Updates
+        </button>
       </div>
     </div>
   );

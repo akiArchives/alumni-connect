@@ -1,5 +1,6 @@
 import FeatFundCard from "./FeatFundCard";
-import type { Fundraiser } from "../types/fundraiser";
+import type { Fundraiser } from "../../types/fundraiser";
+import { Link } from "react-router-dom";
 
 interface FeaturedProp {
   fundraiser: Fundraiser[];
@@ -21,7 +22,16 @@ const FeaturedFundraisers = ({ fundraiser }: FeaturedProp) => {
   }
   return (
     <div className="md:max-h-[550px]">
-      <h3 className="text-left">Featured Fundraisers</h3>
+      <div className="grid grid-cols-2 mb-8">
+        <div>
+          <h3 className="text-left">Featured Fundraisers</h3>
+        </div>
+        <div>
+          <Link to="/fundraisers">
+            <h3 className="text-right ">View All</h3>
+          </Link>
+        </div>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-8 md:max-h-[480px]">
         {slicedFundraisers.map((fundraiser, index) => (
           <FeatFundCard

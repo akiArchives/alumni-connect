@@ -22,10 +22,10 @@ const HeroSection: React.FC = () => {
           {/* Nav Links */}
           <ul className="flex gap-10 lg:gap-16 font-inter text-base md:text-lg font-medium">
             {[
-              {name:"Home", path: "/home"}, 
-              {name:"Fundraisers", path:""}, // Put Path here of Fundraisers Page
-              {name:"About", path:""}, 
-              {name:"Contact", path:""},
+              { name: "Home", path: "/home" },
+              { name: "Fundraisers", path: "/fundraisers" }, // Put Path here of Fundraisers Page
+              { name: "About", path: "" },
+              { name: "Contact", path: "" },
             ].map((item) => (
               <li key={item.name}>
                 <Link
@@ -40,7 +40,6 @@ const HeroSection: React.FC = () => {
         </div>
       </nav>
 
-
       {/* Hero Section */}
       <section className="w-full min-h-screen flex flex-col-reverse md:flex-row items-center justify-between bg-white relative overflow-hidden">
         {/* Left Content */}
@@ -50,7 +49,8 @@ const HeroSection: React.FC = () => {
           </h1>
 
           <p className="text-lg sm:text-xl md:text-2xl lg:text-[32px] font-inter font-semibold text-maroon/70 mb-8 leading-relaxed">
-            Advancing Alumni Initiatives, <br className="hidden sm:block" /> Empowering Communities.
+            Advancing Alumni Initiatives, <br className="hidden sm:block" />{" "}
+            Empowering Communities.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">

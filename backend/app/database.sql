@@ -85,11 +85,11 @@ CREATE TABLE IF NOT EXISTS token_blocklist (
 );
 
 CREATE TABLE IF NOT EXISTS fundraiser (
-    fundraiser_id VARCHAR(8) PRIMARY KEY DEFAULT generate_fund_id (),
+    fundraiser_id VARCHAR(9) PRIMARY KEY DEFAULT generate_fund_id (),
     organizer_id VARCHAR(5) REFERENCES users (userID) ON DELETE CASCADE,
     title VARCHAR(256) NOT NULL,
-    goal_money DECIMAL(10, 2),
-    goal_date TIMESTAMP,
+    goal_money DECIMAL(10, 2) DEFAULT NULL,
+    goal_date TIMESTAMP DEFAULT NULL,
     money_raised DECIMAL(10, 2) DEFAULT 0.00,
     fundraiser_status VARCHAR(20) DEFAULT 'active' CHECK (
         fundraiser_status IN ('active', 'completed')
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS fundraiser (
 
 CREATE TABLE IF NOT EXISTS updates (
     update_id VARCHAR(8) PRIMARY KEY DEFAULT generate_updates_id (),
-    fundraiser_id TEXT REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    fundraiser_id VARCHAR(9) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS update_images (
 
 CREATE TABLE IF NOT EXISTS donor (
     donor_id VARCHAR(8) PRIMARY KEY DEFAULT generate_donor_id (),
-    fundraiser_id VARCHAR(8) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    fundraiser_id VARCHAR(9) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
     first_name VARCHAR(255) NOT NULL,
     last_name VARCHAR(255) NOT NULL,
     email VARCHAR(255),
@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS donor (
     hide_name BOOLEAN DEFAULT FALSE,
     hide_donation_amount BOOLEAN DEFAULT FALSE,
     message TEXT,
+    donation_status BOOLEAN DEFAULT FALSE,
     donated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
