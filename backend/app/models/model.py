@@ -1,6 +1,6 @@
 from datetime import datetime
 from psycopg2.extras import RealDictCursor
-from database import get_db, bcrypt
+from app.database import get_db, bcrypt
 
 def create_tables(filename):
     try:

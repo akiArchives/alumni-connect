@@ -1,53 +1,61 @@
-import iitLogo from '../assets/iit-logo-stroke-II.webp'
-import loginIcon from '../assets/login-icon.svg'
-import './Header.css'
-
+import iitLogo from "../assets/iit-logo-stroke-II.webp";
+import loginIcon from "../assets/login-icon.svg";
+import "./Header.css";
+import { Link } from "react-router-dom";
 interface User {
-  name: string
-  status: 'unverified' | 'verified' | 'admin'
+  name: string;
+  status: "unverified" | "verified" | "admin";
 }
 
 interface HeaderProps {
-  user?: User | null
+  user?: User | null;
 }
 
 function Header({ user }: HeaderProps) {
   const getInitial = (name: string) => {
-    return name.charAt(0).toUpperCase()
-  }
+    return name.charAt(0).toUpperCase();
+  };
 
   return (
     <header className="header">
       <div className="logo-container">
-        <img
-          className="logo-image"
-          src={iitLogo}
-          alt="IIT Logo"
-        />
+        <img className="logo-image" src={iitLogo} alt="IIT Logo" />
       </div>
       <nav className="nav-section">
-        <a href="#home" className="nav-link">Home</a>
-        <a href="#fundraisers" className="nav-link">Fundraisers</a>
-        <a href="#about" className="nav-link">About</a>
-        <a href="#contact" className="nav-link">Contact</a>
+        <Link to="/home" className="nav-link">
+          Home
+        </Link>
+        <Link to="/fundraisers" className="nav-link">
+          Fundraisers
+        </Link>
+        <Link to="#about" className="nav-link">
+          About
+        </Link>
+        <Link to="#contact" className="nav-link">
+          Contact
+        </Link>
 
         {user ? (
           <div className="profile-section">
-            <a href="#dashboard" className="profile-link">
+            <Link to="#dashboard" className="profile-link">
               <div className="avatar-block">
                 <div className="avatar">
                   <span className="initials">{getInitial(user.name)}</span>
                 </div>
                 <div className="user-info">
                   <div className="user-name">{user.name}</div>
-                  <div className="user-status">{user.status.charAt(0).toUpperCase() + user.status.slice(1)}</div>
+                  <div className="user-status">
+                    {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                  </div>
                 </div>
               </div>
-            </a>
+            </Link>
           </div>
         ) : (
           <div className="auth-section">
-            <a href="#signup" className="signup-link">Sign up</a>
+            <Link to="/signup" className="signup-link">
+              Sign up
+            </Link>
             <button className="login-button">
               <img src={loginIcon} alt="Login" className="login-icon" />
               <span className="login-text">Login</span>
@@ -56,7 +64,7 @@ function Header({ user }: HeaderProps) {
         )}
       </nav>
     </header>
-  )
+  );
 }
 
-export default Header
+export default Header;
