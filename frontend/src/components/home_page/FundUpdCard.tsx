@@ -20,13 +20,12 @@ const FundUpdCard = ({ update }: UpdCardProp) => {
       : "/images/Placeholder.png";
 
   return (
-    <div className="updates-card w-full">
+    <div className="updates-card w-full" onClick={handleCardClick}>
       <div className="h-[37%] shrink-0">
         <img
           src={mainImage}
           alt={`Update: ${update.title}`}
           className="object-cover w-full h-full"
-          onClick={handleCardClick}
           onError={(e) => {
             e.currentTarget.src = "/images/Placeholder.png";
           }}
