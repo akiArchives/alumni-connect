@@ -16,6 +16,8 @@ export interface Update {
   title: string;
   content: string;
   created_at: string;
+  fundraiser_title?: string;
+  organizer_name?: string;
   images?: UpdateImage[];
 }
 

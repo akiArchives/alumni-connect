@@ -62,7 +62,7 @@ class UpdateImage:
             WHERE update_id = %s
             ORDER BY display_order, uploaded_at
         """
-        results = execute_query(query, (update_id,), fetch_all=True)
+        results = execute_query(query, (update_id,), fetch=True, fetch_one=False)
         return [cls.from_dict(row) for row in results] if results else []
 
     @classmethod
