@@ -6,7 +6,7 @@ import Eye from "../../assets/Eye.svg";
 import Trash from "../../assets/Trash.svg";
 import Save from "../../assets/Save.svg";
 import type { Fundraiser as ApiFundraiser } from "../../types/fundraiser";
-import { getFundraisers, updateFundraiser, deleteFundraiser } from "../../services/api";
+import { getFundraisers, updateFundraiser, deleteFundraiser, getFundraiser } from "../../services/api";
 
 
 // NO HANDLECREATE FUNDRAISER YET, IF YOU WANT TO ADD IT, JUST REROUTE TO CREATE FUNDRAISER PAGE
@@ -49,13 +49,28 @@ const UserDashboard: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editSnapshot, setEditSnapshot] = useState<FundraiserUI | null>(null);
 
+  // State for managing editable updates
+  const [editingUpdateId, setEditingUpdateId] = useState<number | null>(null);
+  const [updateTitles, setUpdateTitles] = useState<{ [key: number]: string }>({
+    1: "Update Title 1",
+    2: "Update Title 2",
+    3: "Update Title 3"
+  });
+
   
   // Fetching fundraisers
   useEffect(() => {
     const fetchFundraisers = async () => {
       try {
+        console.log("=== FETCHING FUNDRAISERS ===");
         const apiFundraisers = await getFundraisers();
-        setFundraisers(apiFundraisers.map(mapApiFundraiserToUI));
+        console.log("Fundraisers from API:", apiFundraisers);
+        console.log("Number of fundraisers:", apiFundraisers.length);
+        
+        const mapped = apiFundraisers.map(mapApiFundraiserToUI);
+        console.log("Mapped fundraisers:", mapped);
+        
+        setFundraisers(mapped);
       } catch (err) {
         console.error("Failed to fetch fundraisers:", err);
       }
@@ -90,50 +105,77 @@ const UserDashboard: React.FC = () => {
     }
   };
   // Saving
-  const handleSave = async () => {
-    if (!selectedFundraiser) return;
-  
-    try {
-      const title = selectedFundraiser.title?.trim() || "";
-      const description = selectedFundraiser.description?.trim() || "";
-  
-      if (!title || !description) {
-        alert("Title and description are required.");
-        return;
-      }
-  
-      const payload: Record<string, unknown> = {
-        title,
-        description,
-        image: selectedFundraiser.image || null,
-        fundraiser_status: selectedFundraiser.status.toLowerCase(),
-        goal_money: selectedFundraiser.goalType === "money" ? selectedFundraiser.goalMoney : null,
-        goal_date: selectedFundraiser.goalType === "date" ? selectedFundraiser.goalDate : null,
-      };
-  
-      await updateFundraiser(selectedFundraiser.id, payload);
-  
-      // Update the fundraisers array using the saved selectedFundraiser
-      setFundraisers(prev =>
-        prev.map(f => (f.id === selectedFundraiser.id ? { ...selectedFundraiser } : f))
-      );
-  
-      setSelectedFundraiser({ ...selectedFundraiser });
-      setEditSnapshot(null);
-      setIsEditMode(false);
-  
-      alert("Fundraiser updated successfully!");
-    } catch (err: unknown) {
-      console.error("Failed to update fundraiser:", err);
-    
-      if (err instanceof Error) {
-        alert(`Failed to update fundraiser: ${err.message}`);
-      } else {
-        alert("Failed to update fundraiser: unknown error");
-      }
+  // Saving
+// Saving
+const handleSave = async () => {
+  if (!selectedFundraiser) return;
+
+  try {
+    const title = selectedFundraiser.title?.trim() || "";
+    const description = selectedFundraiser.description?.trim() || "";
+
+    if (!title || !description) {
+      alert("Title and description are required.");
+      return;
     }
-  };
+
+    const payload: Record<string, unknown> = {
+      title,
+      description,
+      image: selectedFundraiser.image || null,
+      fundraiser_status: selectedFundraiser.status.toLowerCase(),
+      goal_money: selectedFundraiser.goalType === "money" ? selectedFundraiser.goalMoney : null,
+      goal_date: selectedFundraiser.goalType === "date" ? selectedFundraiser.goalDate : null,
+    };
+
+    console.log("=== SAVE DEBUG ===");
+    console.log("Fundraiser ID:", selectedFundraiser.id);
+    console.log("Payload being sent:", payload);
+    
+    const response = await updateFundraiser(selectedFundraiser.id, payload);
+    console.log("Backend response:", response);
+
+    // Verify the update by fetching it back
+    const verifyFundraiser = await getFundraiser(selectedFundraiser.id);
+    console.log("Verified fundraiser after update:", verifyFundraiser);
+
+    // Create properly formatted fundraiser for the UI
+    const updatedFundraiser: FundraiserUI = {
+      ...selectedFundraiser,
+      goal: selectedFundraiser.goalType === "money" && selectedFundraiser.goalMoney
+        ? `PHP ${selectedFundraiser.goalMoney.toLocaleString()}`
+        : selectedFundraiser.goalDate || "-",
+      endDate: selectedFundraiser.goalDate || "",
+    };
+
+    // Update the fundraisers array with the properly formatted fundraiser
+    setFundraisers(prev => {
+      const updated = prev.map(f => (f.id === selectedFundraiser.id ? updatedFundraiser : f));
+      console.log("Updated fundraisers list:", updated);
+      return updated;
+    });
+
+    setSelectedFundraiser(updatedFundraiser);
+    setEditSnapshot(null);
+    setIsEditMode(false);
+
+    alert("Fundraiser updated successfully!");
+  } catch (err: unknown) {
+    console.error("Failed to update fundraiser:", err);
   
+    if (err instanceof Error) {
+      alert(`Failed to update fundraiser: ${err.message}`);
+    } else {
+      alert("Failed to update fundraiser: unknown error");
+    }
+  }
+};
+  // Handle update save
+  const handleUpdateSave = (num: number) => {
+    setEditingUpdateId(null);
+    console.log(`Saved: ${updateTitles[num]}`);
+    // 🔹 You can later add your API call here to save the updated title
+  };
 
   // This is for the Goal-Based and Time-Based Radio Buttons
   const handleGoalTypeChange = (type: "money" | "date") => {
@@ -360,6 +402,54 @@ const UserDashboard: React.FC = () => {
                 </div>
               </div>
 
+              {/* Updates - INTEGRATED EDITABLE VERSION */}
+              <div className="space-y-[15px]">
+                {[3, 2, 1].map(num => {
+                  const isEditing = editingUpdateId === num;
+
+                  return (
+                    <div
+                      key={num}
+                      className="border rounded-lg p-3 flex justify-between items-center bg-white hover:bg-gray-50 w-[1451px] h-[61px]"
+                    >
+                      <div>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={updateTitles[num]}
+                            onChange={(e) => setUpdateTitles(prev => ({ ...prev, [num]: e.target.value }))}
+                            className="font-semibold text-gray-800 border-b border-gray-300 focus:outline-none focus:border-[#911515]"
+                            autoFocus
+                          />
+                        ) : (
+                          <p className="font-semibold text-gray-800">{updateTitles[num]}</p>
+                        )}
+                        <p className="text-sm text-gray-500">September {20 + num}, 2025</p>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        {isEditing ? (
+                          <button
+                            onClick={() => handleUpdateSave(num)}
+                            className="bg-white p-2 text-green-600 hover:text-green-800 cursor-pointer"
+                            title="Save"
+                          >
+                            <img src={Save} alt="Save" className="w-[20px] h-[20px]" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setEditingUpdateId(num)}
+                            className="bg-white p-2 text-gray-600 hover:text-black cursor-pointer"
+                            title="Edit"
+                          >
+                            <img src={Edit} alt="Edit Update" className="w-[20px] h-[20px]" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
 
               {/* Action Buttons */}
               <div className="flex justify-end gap-[15px]">
