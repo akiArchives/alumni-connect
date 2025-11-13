@@ -1,16 +1,36 @@
-import type { Fundraiser } from "../types/fundraiser";
-import { calculateProgress, formatMoney } from "../utils/fundraiserUtils";
+import type { Fundraiser } from "../../types/fundraiser";
+import { useNavigate } from "react-router-dom";
+import {
+  calculateProgress,
+  formatMoney,
+  formatDate,
+} from "../../utils/fundraiserUtils";
 interface Props {
   fundraiser: Fundraiser;
   isLarge: boolean;
 }
 const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
+  const navigate = useNavigate();
+
+  const handleCardClick = () => {
+    // Navigate to fundraiser details page with the fundraiser ID
+    navigate(`/fundraiser/${fundraiser.fundraiser_id}`);
+  };
+
   return (
     <div
       className={
         " featured-card flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] g-[11px]  " +
         (isLarge ? "md:row-span-2" : "")
       }
+      onClick={handleCardClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          handleCardClick();
+        }
+      }}
     >
       <div
         className={
@@ -35,14 +55,13 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
 
         <div className="grid grid-cols-2">
           <div>
-            <h6 className="text-left">{fundraiser.money_raised} raised</h6>
+            <h6 className="text-left">{formatMoney(fundraiser.money_raised)} raised</h6>
           </div>
           <div>
             <h6 className="text-right text-[#7C7C7C]">
-              goal of{" "}
               {fundraiser.goal_money
-                ? formatMoney(fundraiser.goal_money)
-                : fundraiser.goal_date}
+                ? `${formatMoney(fundraiser.goal_money)} goal`
+                : formatDate(fundraiser.goal_date)}
             </h6>
           </div>
         </div>

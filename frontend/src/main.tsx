@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.tsx";
 import LogIn from "./Auth/Login.tsx";
 import SignUp from "./Auth/Signup.tsx";
 import Success from "./Auth/Success.tsx";
@@ -12,9 +11,10 @@ import Fail from "./Auth/404.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
-
+import FundraisersPage from "./pages/FundraisersPage.tsx";
 const router = createBrowserRouter([
   { path: "/herosection", element: <HeroSection /> },
+
   {
     path: "/fundraiserform",
     element: (
@@ -23,19 +23,13 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-  {
-    path: "/",
-    element: (
-      <ProtectedRoute>
-        <App />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/",
-    element: <App />,
-  },
 
+  {
+    path: "/",
+    element: <HomePage />,
+  },
+  { path: "/fundraisers", element: <FundraisersPage /> },
+  { path: "/Home", element: <HomePage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
   {

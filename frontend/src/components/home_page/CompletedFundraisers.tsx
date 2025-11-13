@@ -1,5 +1,5 @@
 import CompleteFundCard from "./CompleteFundCard";
-import type { Fundraiser } from "../types/fundraiser";
+import type { Fundraiser } from "../../types/fundraiser";
 
 interface CompletedProp {
   fundraiser: Fundraiser[];
@@ -18,7 +18,7 @@ const CompletedFundraisers = ({ fundraiser }: CompletedProp) => {
   if (filteredFundraisers.length === 0) {
     return (
       <div className="flex flex-col">
-        <h3>CompletedFundraisers</h3>
+        <h3 className="text-left">Completed Fundraisers</h3>
         <p className="text-gray-500 text-center py-8">
           No active fundraisers at the moment.
         </p>
