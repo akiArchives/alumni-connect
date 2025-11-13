@@ -13,6 +13,17 @@ import {
 } from "../../utils/formValidation";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context";
 
+// Helper function to get CSRF token from cookie
+function getCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) {
+    return parts.pop()?.split(";").shift();
+  }
+  return undefined;
+}
+
 const FundraiserForm = () => {
   const navigate = useNavigate();
   const { user, loading, refreshToken } = useAuth();
@@ -173,11 +184,17 @@ const FundraiserForm = () => {
 
         console.log("Submitting form data...");
 
+        // Get CSRF token from cookie
+        const csrfToken = getCookie('csrf_access_token');
+
         // Send to backend API (requires authentication)
         const response = await fetch("/api/fundraisers", {
           method: "POST",
           body: formDataToSend,
           credentials: "include", // Important! Send JWT cookies
+          headers: {
+            'X-CSRF-TOKEN': csrfToken || ''
+          }
           // Don't set Content-Type header - browser will set it automatically with boundary
         });
 
@@ -186,11 +203,17 @@ const FundraiserForm = () => {
           console.log("Token expired, attempting refresh...");
           try {
             await refreshToken();
+            // Get new CSRF token after refresh
+            const newCsrfToken = getCookie('csrf_access_token');
+            
             // Retry the request after refreshing token
             const retryResponse = await fetch("/api/fundraisers", {
               method: "POST",
               body: formDataToSend,
               credentials: "include",
+              headers: {
+                'X-CSRF-TOKEN': newCsrfToken || ''
+              }
             });
 
             // If retry also fails with 401, redirect to login
