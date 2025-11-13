@@ -10,9 +10,20 @@ import { AuthProvider } from "./Auth/auth_lib/context/auth_context.tsx";
 import Fail from "./Auth/404.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
+import FormPage from "./pages/FormPage.tsx";
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 const router = createBrowserRouter([
   { path: "/herosection", element: <HeroSection /> },
+
+  {
+    path: "/fundraiserform",
+    element: (
+      <ProtectedRoute>
+        <FormPage />
+      </ProtectedRoute>
+    ),
+  },
+
   {
     path: "/",
     element: <HomePage />,

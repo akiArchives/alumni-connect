@@ -20,6 +20,10 @@ DROP SEQUENCE IF EXISTS update_images_id_seq;
 
 DROP SEQUENCE IF EXISTS donor_id_seq;
 
+DROP SEQUENCE IF EXISTS fundraiser_images_id_seq CASCADE;
+
+CREATE SEQUENCE fundraiser_images_id_seq START 1 MAXVALUE 999;
+
 CREATE SEQUENCE user_id_seq START 1 INCREMENT 1 NO MINVALUE MAXVALUE 9999;
 
 CREATE SEQUENCE donor_id_seq START 1 MAXVALUE 999;
@@ -29,6 +33,13 @@ CREATE SEQUENCE update_images_id_seq START 1 MAXVALUE 999;
 CREATE SEQUENCE fundraiser_id_seq START 1 MAXVALUE 999;
 
 CREATE SEQUENCE updates_id_seq START 1 MAXVALUE 999;
+
+CREATE OR REPLACE FUNCTION generate_fundraiser_image_id()
+RETURNS TEXT AS $$
+BEGIN
+    RETURN 'fimg_' || LPAD(nextval('fundraiser_images_id_seq')::TEXT, 4, '0');
+END;
+$$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION generate_donor_id()
 RETURNS TEXT AS $$
@@ -146,6 +157,24 @@ CREATE TABLE IF NOT EXISTS donor (
     donation_status BOOLEAN DEFAULT FALSE,
     donated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS fundraiser_images (
+    image_id VARCHAR(9) PRIMARY KEY DEFAULT generate_fundraiser_image_id (),
+    fundraiser_id VARCHAR(9) NOT NULL REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    filename VARCHAR(255) NOT NULL,
+    file_path VARCHAR(500) NOT NULL,
+    original_filename VARCHAR(255),
+    file_size INTEGER,
+    mime_type VARCHAR(100),
+    display_order INTEGER DEFAULT 0,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create index for faster queries`
+
+CREATE INDEX idx_fundraiser_images_fundraiser_id ON fundraiser_images (fundraiser_id);
+
+CREATE INDEX idx_fundraiser_images_order ON fundraiser_images (display_order);
 
 CREATE INDEX idx_token_blocklist_jti ON token_blocklist (jti);
 
