@@ -1,6 +1,8 @@
 from flask import jsonify, request, current_app, send_from_directory
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.models.fundraiser import Fundraiser  # <-- Import your model
 from app.models.fundraiser_images import FundraiserImage  # <-- Import image model
+from app.models.model import User  # <-- Import User model to check verification
 from app.utils.file_handler import handle_file_upload, handle_multiple_files
 from . import fundraisers_bp
 import traceback
@@ -54,10 +56,31 @@ def get_fundraiser(fundraiser_id):
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
 # Updated to handle file uploads from the multi-step form
+# Requires authentication and verified account
 @fundraisers_bp.route('/fundraisers', methods=['POST'])
+@jwt_required()  # Require valid JWT token
 def create_fundraiser():
-    """Create a new fundraiser with file uploads"""
+    """Create a new fundraiser with file uploads (authenticated users only)"""
     try:
+        # Get current user from JWT token
+        current_user_id = get_jwt_identity()
+        
+        # Check if user exists and is verified
+        user = User.get_specific_userID(current_user_id)
+        if not user:
+            return jsonify({
+                'error': 'User not found',
+                'status': 'error'
+            }), 404
+        
+        if not user.verified:
+            return jsonify({
+                'error': 'Account not verified',
+                'message': "Sorry, your account isn't verified yet. Please wait for an account verification email before creating a fundraiser.",
+                'verified': False,
+                'status': 'error'
+            }), 403  # 403 Forbidden
+        
         # Get form data (not JSON since we're uploading files)
         form_data = request.form
         files = request.files
@@ -134,9 +157,8 @@ def create_fundraiser():
         goal_money = float(form_data.get('targetAmount')) if fundraiser_type == 'goal' else None
         goal_date = form_data.get('targetDate') if fundraiser_type == 'duration' else None
         
-        # TODO: Get actual organizer_id from authenticated user session
-        # For now, you'll need to pass it from frontend or get from JWT token
-        organizer_id = form_data.get('organizerId') or 'temp-organizer-id'
+        # Get organizer_id from authenticated user (JWT token)
+        organizer_id = current_user_id  # Already extracted at the beginning
 
         # Create fundraiser using the model
         fundraiser = Fundraiser.create(
