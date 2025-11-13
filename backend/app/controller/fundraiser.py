@@ -1,7 +1,10 @@
-from flask import jsonify, request
+from flask import jsonify, request, current_app, send_from_directory
 from app.models.fundraiser import Fundraiser  # <-- Import your model
+from app.models.fundraiser_images import FundraiserImage  # <-- Import image model
+from app.utils.file_handler import handle_file_upload, handle_multiple_files
 from . import fundraisers_bp
 import traceback
+import os
 
 @fundraisers_bp.route('/fundraisers', methods=['GET'])
 def get_fundraisers():
@@ -31,59 +34,169 @@ def get_fundraisers():
 
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['GET'])
 def get_fundraiser(fundraiser_id):
-    """Get a specific fundraiser by ID"""
+    """Get a specific fundraiser by ID with its images"""
     try:
         fundraiser = Fundraiser.find_by_id(fundraiser_id)
         if not fundraiser:
             return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
         
-        return jsonify({'fundraiser': fundraiser.to_dict(), 'status': 'success'}), 200
+        # Get album images
+        album_images = FundraiserImage.find_by_fundraiser(fundraiser_id)
+        
+        response_data = fundraiser.to_dict()
+        response_data['album_images'] = [img.to_dict() for img in album_images]
+        
+        return jsonify({'fundraiser': response_data, 'status': 'success'}), 200
     except Exception as e:
         print(f"ERROR in get_fundraiser:")
         print(f"Error: {e}")
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
-# might update this when implementing forms
+# Updated to handle file uploads from the multi-step form
 @fundraisers_bp.route('/fundraisers', methods=['POST'])
 def create_fundraiser():
-    """Create a new fundraiser"""
+    """Create a new fundraiser with file uploads"""
     try:
-        data = request.get_json() or {}
+        # Get form data (not JSON since we're uploading files)
+        form_data = request.form
+        files = request.files
+
+        print("Received form data:", dict(form_data))
+        print("Received files:", list(files.keys()))
 
         # Validate required fields
-        required_fields = ['title', 'organizer']
-        for field in required_fields:
-            if field not in data or not data[field]:
-                return jsonify({
-                    'error': f'Missing required field: {field}',
-                    'status': 'error'
-                }), 400
-
-        # Must provide either goal_money or goal_date (but not both)
-        if not (bool(data.get('goal_money')) ^ bool(data.get('goal_date'))):
+        required_fields = ['firstName', 'lastName', 'email', 'fundraiserTitle', 'fundraiserType']
+        missing_fields = [field for field in required_fields if not form_data.get(field)]
+        
+        if missing_fields:
             return jsonify({
-                'error': 'Must provide either goal_money or goal_date, not both',
+                'error': f'Missing required fields: {", ".join(missing_fields)}',
                 'status': 'error'
             }), 400
 
+        # Validate fundraiser type specific fields
+        fundraiser_type = form_data.get('fundraiserType')
+        if fundraiser_type == 'goal':
+            if not form_data.get('targetAmount'):
+                return jsonify({
+                    'error': 'Target amount is required for goal-based fundraisers',
+                    'status': 'error'
+                }), 400
+        elif fundraiser_type == 'duration':
+            if not form_data.get('targetDate'):
+                return jsonify({
+                    'error': 'Target date is required for duration-based fundraisers',
+                    'status': 'error'
+                }), 400
+
+        # Handle fundraiser icon upload
+        icon_url = None
+        if 'fundraiserIcon' in files:
+            icon_file = files['fundraiserIcon']
+            use_cloudinary = current_app.config.get('USE_CLOUDINARY', False)
+            icon_info, error = handle_file_upload(icon_file, use_cloudinary, folder="fundraiser_icons")
+            
+            if error:
+                return jsonify({
+                    'error': f'Icon upload failed: {error}',
+                    'status': 'error'
+                }), 400
+            
+            icon_url = icon_info['file_path']  # Get the file path/URL
+
+        # Handle image album uploads
+        album_image_data = []
+        if 'imageAlbum' in files:
+            image_files = request.files.getlist('imageAlbum')
+            use_cloudinary = current_app.config.get('USE_CLOUDINARY', False)
+            
+            for idx, image_file in enumerate(image_files):
+                result, error = handle_file_upload(image_file, use_cloudinary, folder="fundraiser_albums")
+                
+                if error:
+                    return jsonify({
+                        'error': f'Image {idx + 1} failed to upload: {error}',
+                        'status': 'error'
+                    }), 400
+                
+                # Prepare data for database (with metadata)
+                album_image_data.append({
+                    'filename': result['filename'],
+                    'file_path': result['file_path'],
+                    'original_filename': image_file.filename,
+                    'file_size': result.get('file_size'),
+                    'mime_type': image_file.content_type,
+                    'display_order': idx
+                })
+
+        # Prepare data for database
+        goal_money = float(form_data.get('targetAmount')) if fundraiser_type == 'goal' else None
+        goal_date = form_data.get('targetDate') if fundraiser_type == 'duration' else None
+        
+        # TODO: Get actual organizer_id from authenticated user session
+        # For now, you'll need to pass it from frontend or get from JWT token
+        organizer_id = form_data.get('organizerId') or 'temp-organizer-id'
+
         # Create fundraiser using the model
         fundraiser = Fundraiser.create(
-            title=data['title'],
-            organizer_id=data['organizer_id'],
-            goal_money=data.get('goal_money'),
-            goal_date=data.get('goal_date'),
-            description=data.get('description'),
-            image=data.get('image')
+            title=form_data.get('fundraiserTitle'),
+            organizer_id=organizer_id,
+            goal_money=goal_money,
+            goal_date=goal_date,
+            description=form_data.get('description'),
+            image=icon_url  # Store main icon URL/path
         )
 
+        # Store image album in fundraiser_images table
+        album_images = []
+        if album_image_data:
+            album_images = FundraiserImage.create_multiple(
+                fundraiser_id=fundraiser.fundraiser_id,
+                image_data=album_image_data
+            )
+        
         return jsonify({
             'fundraiser': fundraiser.to_dict(),
+            'icon_url': icon_url,
+            'album_images': [img.to_dict() for img in album_images],
+            'album_count': len(album_images),
             'message': 'Fundraiser created successfully',
             'status': 'success'
         }), 201
+
     except Exception as e:
         print(f"ERROR in create_fundraiser:")
+        print(f"Error: {e}")
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
+
+# Route to serve uploaded files (for local storage)
+@fundraisers_bp.route('/uploads/<path:filename>', methods=['GET'])
+def serve_uploaded_file(filename):
+    """Serve uploaded files from the uploads folder"""
+    try:
+        upload_folder = current_app.config.get('UPLOAD_FOLDER')
+        return send_from_directory(upload_folder, filename)
+    except Exception as e:
+        return jsonify({'error': 'File not found', 'status': 'error'}), 404
+
+
+# Get images for a specific fundraiser
+@fundraisers_bp.route('/fundraisers/<fundraiser_id>/images', methods=['GET'])
+def get_fundraiser_images(fundraiser_id):
+    """Get all images for a specific fundraiser"""
+    try:
+        images = FundraiserImage.find_by_fundraiser(fundraiser_id)
+        
+        return jsonify({
+            'images': [img.to_dict() for img in images],
+            'count': len(images),
+            'status': 'success'
+        }), 200
+    except Exception as e:
+        print(f"ERROR in get_fundraiser_images:")
         print(f"Error: {e}")
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
