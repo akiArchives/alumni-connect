@@ -10,6 +10,7 @@ import { getFundraisers, updateFundraiser, deleteFundraiser } from "../../servic
 
 
 // NO HANDLECREATE FUNDRAISER YET, IF YOU WANT TO ADD IT, JUST REROUTE TO CREATE FUNDRAISER PAGE
+// IF EVER YOU WANT TO PUT CLOUDINARY FOR IMAGE UPLOAD, JUST UPLOAD IT HERE OR AT THE TOP PART OF THIS CODE
 
 interface FundraiserUI {
   id: string;
@@ -332,7 +333,7 @@ const UserDashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Image + Description */}
+              {/* Image + Description (CLOUDINARY PUT HERE) */}
               <div className="flex gap-6">
                 <div className="w-[593px] h-[236px] border rounded-lg bg-gray-100 flex items-center justify-between px-4">
                   <button className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2">
