@@ -1,7 +1,7 @@
 from flask import jsonify, request, current_app, send_from_directory
 from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
-from app.models.fundraiser import Fundraiser  # <-- Import your model
-from app.models.fundraiser_images import FundraiserImage  # <-- Import image model
+from app.models.fundraiser import Fundraiser  # <-- Import fundraisers
+from app.models.fundraiser_images import FundraiserImage  # <-- Import Image model for fundraiser albums
 from app.models.model import User  # <-- Import User model to check verification
 from app.utils.file_handler import handle_file_upload, handle_multiple_files
 from . import fundraisers_bp
@@ -11,7 +11,7 @@ import os
 @fundraisers_bp.route('/fundraisers', methods=['GET'])
 def get_fundraisers():
     """Get all fundraisers, optionally filtered by status"""
-    try:
+    try:    
         status = request.args.get('status')  # ?status=active or ?status=completed
         approval = request.args.get('approval')  # ?approval=approved
 
@@ -22,13 +22,22 @@ def get_fundraisers():
         else:
             fundraisers = Fundraiser.find_all()  # ← returns ALL fundraisers
 
+        # Add album images to each fundraiser
+        fundraisers_with_images = []
+        for f in fundraisers:
+            fundraiser_dict = f.to_dict()
+            # Get album images for this fundraiser
+            album_images = FundraiserImage.find_by_fundraiser(f.fundraiser_id)
+            fundraiser_dict['album_images'] = [img.to_dict() for img in album_images]
+            fundraisers_with_images.append(fundraiser_dict)
+
         return jsonify({
-            'fundraisers': [f.to_dict() for f in fundraisers],
-            'count': len(fundraisers),
+            'fundraisers': fundraisers_with_images,
+            'count': len(fundraisers_with_images),
             'status': 'success'
         }), 200
     except Exception as e:
-        print("ERROR in get_fundraisers:", e)
+        print("ERROR in     get_fundraisers:", e)
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
