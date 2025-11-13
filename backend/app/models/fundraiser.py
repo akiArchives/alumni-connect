@@ -26,7 +26,7 @@ class Fundraiser:
         return cls(
             fundraiser_id=data.get('fundraiser_id'),
             organizer_id=data.get('organizer_id'),
-            organizer_name=data.get('organizer_name'),  # ADD THIS
+            organizer_name=data.get('organizer_name'),      
             title=data.get('title'),
             goal_money=data.get('goal_money'),
             goal_date=data.get('goal_date'),
