@@ -48,6 +48,7 @@ const FundraiserForm = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [notVerified, setNotVerified] = useState(false);
   const [notVerifiedMessage, setNotVerifiedMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     // Step 1
     firstName: "",
@@ -152,138 +153,88 @@ const FundraiserForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validateCurrentStep()) {
-      try {
-        // Create FormData object for file upload
-        const formDataToSend = new FormData();
 
-        // Add all text fields
-        formDataToSend.append("firstName", formData.firstName);
-        formDataToSend.append("lastName", formData.lastName);
-        formDataToSend.append("organization", formData.organization);
-        formDataToSend.append("idNumber", formData.idNumber);
-        formDataToSend.append("program", formData.program);
-        formDataToSend.append("yearGraduated", formData.yearGraduated);
-        formDataToSend.append("email", formData.email);
-        formDataToSend.append("contactNo", formData.contactNo);
-        formDataToSend.append("fundraiserTitle", formData.fundraiserTitle);
-        formDataToSend.append("fundraiserType", formData.fundraiserType);
-        formDataToSend.append("targetAmount", formData.targetAmount);
-        formDataToSend.append("targetDate", formData.targetDate);
-        formDataToSend.append("description", formData.description);
+    if (isSubmitting) return; // Prevent duplicate clicks
+    if (!validateCurrentStep()) return;
 
-        // Add fundraiser icon file
-        if (formData.fundraiserIcon) {
-          formDataToSend.append("fundraiserIcon", formData.fundraiserIcon);
-        }
+    setIsSubmitting(true);
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append("firstName", formData.firstName);
+      formDataToSend.append("lastName", formData.lastName);
+      formDataToSend.append("organization", formData.organization);
+      formDataToSend.append("idNumber", formData.idNumber);
+      formDataToSend.append("program", formData.program);
+      formDataToSend.append("yearGraduated", formData.yearGraduated);
+      formDataToSend.append("email", formData.email);
+      formDataToSend.append("contactNo", formData.contactNo);
+      formDataToSend.append("fundraiserTitle", formData.fundraiserTitle);
+      formDataToSend.append("fundraiserType", formData.fundraiserType);
+      formDataToSend.append("targetAmount", formData.targetAmount);
+      formDataToSend.append("targetDate", formData.targetDate);
+      formDataToSend.append("description", formData.description);
 
-        // Add image album files
-        formData.imageAlbum.forEach((file) => {
-          formDataToSend.append(`imageAlbum`, file);
-        });
+      if (formData.fundraiserIcon) {
+        formDataToSend.append("fundraiserIcon", formData.fundraiserIcon);
+      }
+      formData.imageAlbum.forEach((file) => {
+        formDataToSend.append("imageAlbum", file);
+      });
 
-        console.log("Submitting form data...");
+      const csrfToken = getCookie("csrf_access_token");
 
-        // Get CSRF token from cookie
-        const csrfToken = getCookie('csrf_access_token');
-
-        // Send to backend API (requires authentication)
-        const response = await fetch("/api/fundraisers", {
+      const doPost = async (csrf: string | undefined | null) => {
+        return fetch("/api/fundraisers", {
           method: "POST",
           body: formDataToSend,
-          credentials: "include", // Important! Send JWT cookies
-          headers: {
-            'X-CSRF-TOKEN': csrfToken || ''
-          }
-          // Don't set Content-Type header - browser will set it automatically with boundary
+          credentials: "include",
+          headers: { "X-CSRF-TOKEN": csrf || "" },
         });
+      };
 
-        // Handle authentication error - token might be expired
-        if (response.status === 401) {
-          console.log("Token expired, attempting refresh...");
-          try {
-            await refreshToken();
-            // Get new CSRF token after refresh
-            const newCsrfToken = getCookie('csrf_access_token');
-            
-            // Retry the request after refreshing token
-            const retryResponse = await fetch("/api/fundraisers", {
-              method: "POST",
-              body: formDataToSend,
-              credentials: "include",
-              headers: {
-                'X-CSRF-TOKEN': newCsrfToken || ''
-              }
-            });
+      let response = await doPost(csrfToken);
 
-            // If retry also fails with 401, redirect to login
-            if (retryResponse.status === 401) {
-              console.error(
-                "Authentication failed after refresh - redirecting to login"
-              );
-              navigate("/login");
-              return;
-            }
+      if (response.status === 401) {
+        try {
+          await refreshToken();
+          const newCsrfToken = getCookie("csrf_access_token");
+          response = await doPost(newCsrfToken);
 
-            // Handle verification error on retry
-            if (retryResponse.status === 403) {
-              const errorData = await retryResponse.json();
-              if (errorData.verified === false) {
-                setNotVerified(true);
-                setNotVerifiedMessage(
-                  errorData.message || "Account not verified"
-                );
-                return;
-              }
-            }
-
-            // Success on retry
-            if (retryResponse.ok) {
-              const result = await retryResponse.json();
-              console.log("Form submitted successfully:", result);
-              setIsSubmitted(true);
-              return;
-            }
-
-            // Other error on retry
-            const errorData = await retryResponse.json();
-            throw new Error(
-              errorData.error || `HTTP error! status: ${retryResponse.status}`
-            );
-          } catch (refreshError) {
-            console.error("Token refresh failed:", refreshError);
+          if (response.status === 401) {
             navigate("/login");
             return;
           }
+        } catch {
+          navigate("/login");
+          return;
         }
-
-        // Handle verification error
-        if (response.status === 403) {
-          const errorData = await response.json();
-          if (errorData.verified === false) {
-            // User is not verified - show verification page
-            setNotVerified(true);
-            setNotVerifiedMessage(errorData.message || "Account not verified");
-            return;
-          }
-        }
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(
-            errorData.error || `HTTP error! status: ${response.status}`
-          );
-        }
-
-        const result = await response.json();
-        console.log("Form submitted successfully:", result);
-
-        // Show success screen
-        setIsSubmitted(true);
-      } catch (error) {
-        console.error("Error submitting form:", error);
-        alert("Failed to submit form. Please try again.");
       }
+
+      if (response.status === 403) {
+        const errorData = await response.json();
+        if (errorData.verified === false) {
+          setNotVerified(true);
+          setNotVerifiedMessage(errorData.message || "Account not verified");
+          return;
+        }
+      }
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.error || `HTTP error! status: ${response.status}`
+        );
+      }
+
+      const result = await response.json();
+      console.log("Form submitted successfully:", result);
+      setIsSubmitted(true); // keep disabled if you want
+    } catch (err) {
+      console.error("Error submitting form:", err);
+      alert("Failed to submit form. Please try again.");
+    } finally {
+      // Re-enable if not final-submitted; or leave disabled if you prefer
+      if (!isSubmitted) setIsSubmitting(false);
     }
   };
 
@@ -401,9 +352,11 @@ const FundraiserForm = () => {
                       ) : (
                         <button
                           type="submit"
+                          disabled={isSubmitting || isSubmitted}
                           className="px-6 py-2 bg-[#9E2A2B] text-white rounded-lg text-base hover:bg-[#6c1b1c] transition-colors"
+                          aria-busy={isSubmitting}
                         >
-                          Submit
+                          {isSubmitting ? "Submitting..." : "Submit"}
                         </button>
                       )}
                     </div>

@@ -170,14 +170,11 @@ CREATE TABLE IF NOT EXISTS fundraiser_images (
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create index for faster queries
+-- Create index for faster queries`
+
 CREATE INDEX idx_fundraiser_images_fundraiser_id ON fundraiser_images (fundraiser_id);
 
 CREATE INDEX idx_fundraiser_images_order ON fundraiser_images (display_order);
-
-CREATE INDEX idx_fundraiser_images_fundraiser_id ON fundraiser_images (fundraiser_id);
-
-CREATE INDEX idx_fundraiser_images_order ON fundraiser_images (image_order);
 
 CREATE INDEX idx_token_blocklist_jti ON token_blocklist (jti);
 
