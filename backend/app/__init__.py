@@ -29,6 +29,15 @@ def create_app(config_name='development'):
     except OSError:
         pass
     
+    # Ensure upload folder exists
+    try:
+        upload_folder = app.config.get('UPLOAD_FOLDER')
+        if upload_folder:
+            os.makedirs(upload_folder, exist_ok=True)
+            print(f"Upload folder created/verified at: {upload_folder}")
+    except OSError as e:
+        print(f"Warning: Could not create upload folder: {e}")
+    
     # add CORS in case changing the approach of connecting frontend and backend
     if config_name == 'production':
         from flask_cors import CORS

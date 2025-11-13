@@ -1,4 +1,16 @@
 
+export interface FundraiserImage {
+  image_id: string;
+  fundraiser_id: string;
+  filename: string;
+  file_path: string;
+  original_filename: string;
+  file_size: number | null;
+  mime_type: string;
+  display_order: number;
+  uploaded_at: string;
+}
+
 export interface Fundraiser {
   fundraiser_id: string;
   organizer_id: string;
@@ -12,6 +24,7 @@ export interface Fundraiser {
   description: string;
   image: string | null;
   time_created: string;
+  album_images?: FundraiserImage[];
 
   completed?: boolean;
   formattedGoal?: string;

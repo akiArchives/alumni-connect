@@ -70,24 +70,44 @@ const FundraisersPageContents = () => {
     );
   }
 
+  // Check if database is empty
+  if (fundraiserData.length === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center font-sans">
+        <div className="text-center px-4">
+          <h2 className="text-2xl font-bold mb-4">No Fundraisers Yet</h2>
+          <p className="text-gray-600">
+            There are currently no fundraisers available. Check back later!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="w-full">
         <h1 className="px-4 text-3xl font-bold mb-4 text-left">Fundraisers</h1>
       </div>
       <div className="w-full flex flex-col gap-1rem">
-        <div className="w-full">
-          <LargeCard>
-            <FundraiserCard fundraiser={fundraiserData[0]} />
-          </LargeCard>
-        </div>{" "}
-        <div className="flex w-full p-2.5 flex-row gap-1">
-          {fundraiserData.slice(1, 4).map((fundraiser) => (
-            <ScrollSection key={fundraiser.fundraiser_id}>
-              <FundraiserCard fundraiser={fundraiser} />
-            </ScrollSection>
-          ))}
-        </div>
+        {/* Only show featured section if there's at least one fundraiser */}
+        {fundraiserData.length > 0 && (
+          <div className="w-full">
+            <LargeCard>
+              <FundraiserCard fundraiser={fundraiserData[0]} />
+            </LargeCard>
+          </div>
+        )}
+        {/* Only show scroll section if there are more than 1 fundraiser */}
+        {fundraiserData.length > 1 && (
+          <div className="flex w-full p-2.5 flex-row gap-1">
+            {fundraiserData.slice(1, 4).map((fundraiser) => (
+              <ScrollSection key={fundraiser.fundraiser_id}>
+                <FundraiserCard fundraiser={fundraiser} />
+              </ScrollSection>
+            ))}
+          </div>
+        )}
       </div>
       <hr className="border-t"></hr>
       <div
