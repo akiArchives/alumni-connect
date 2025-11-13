@@ -147,6 +147,26 @@ CREATE TABLE IF NOT EXISTS donor (
     donated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS fundraiser_images (
+    image_id SERIAL PRIMARY KEY,
+    fundraiser_id VARCHAR(50) NOT NULL,
+    image_url TEXT NOT NULL,
+    image_order INT DEFAULT 0,
+    image_type VARCHAR(20) DEFAULT 'album', -- 'album' or 'icon'
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+-- Foreign key constraint
+CONSTRAINT fk_fundraiser
+        FOREIGN KEY (fundraiser_id)
+        REFERENCES fundraiser(fundraiser_id)
+        ON DELETE CASCADE
+);
+
+-- Create index for faster queries
+CREATE INDEX idx_fundraiser_images_fundraiser_id ON fundraiser_images (fundraiser_id);
+
+CREATE INDEX idx_fundraiser_images_order ON fundraiser_images (image_order);
+
 CREATE INDEX idx_token_blocklist_jti ON token_blocklist (jti);
 
 CREATE INDEX idx_updates_fundraiser ON updates (fundraiser_id);
