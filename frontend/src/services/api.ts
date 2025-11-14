@@ -1,5 +1,6 @@
 import type { Fundraiser, FundraisersResponse, FundraiserResponse } from '../types/fundraiser';
 import type { Update, UpdatesResponse, UpdateResponse, UpdateImage, UpdateImagesResponse } from '../types/update';
+import { addCSRFHeader, createJSONHeadersWithCSRF } from '../utils/csrf';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -40,7 +41,7 @@ export const getFundraiser = async (id: string): Promise<Fundraiser> => {
 export const createFundraiser = async (fundraiserData: Partial<Fundraiser>) => {
   const response = await fetch(`${API_URL}/api/fundraisers`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: createJSONHeadersWithCSRF(),
     credentials: 'include', // 👈 send cookies
     body: JSON.stringify(fundraiserData),
   });
@@ -55,7 +56,7 @@ export const createFundraiser = async (fundraiserData: Partial<Fundraiser>) => {
 export const updateFundraiser = async (id: string, updates: Partial<Fundraiser>) => {
   const response = await fetch(`${API_URL}/api/fundraisers/${id}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: createJSONHeadersWithCSRF(),
     credentials: 'include',
     body: JSON.stringify(updates),
   });
@@ -70,6 +71,7 @@ export const updateFundraiser = async (id: string, updates: Partial<Fundraiser>)
 export const deleteFundraiser = async (id: string) => {
   const response = await fetch(`${API_URL}/api/fundraisers/${id}`, {
     method: 'DELETE',
+    headers: addCSRFHeader(),
     credentials: 'include',
   });
 
@@ -118,9 +120,8 @@ export const getUpdate = async (updateId: string): Promise<Update> => {
 export const createUpdate = async (fundraiserId: string, updateData: { title: string; content: string }): Promise<Update> => {
   const response = await fetch(`${API_URL}/api/fundraisers/${fundraiserId}/updates`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
     body: JSON.stringify(updateData),
   });
   
@@ -135,9 +136,8 @@ export const createUpdate = async (fundraiserId: string, updateData: { title: st
 export const updateUpdate = async (updateId: string, updateData: { title?: string; content?: string }): Promise<Update> => {
   const response = await fetch(`${API_URL}/api/updates/${updateId}`, {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
     body: JSON.stringify(updateData),
   });
   
@@ -152,6 +152,8 @@ export const updateUpdate = async (updateId: string, updateData: { title?: strin
 export const deleteUpdate = async (updateId: string): Promise<void> => {
   const response = await fetch(`${API_URL}/api/updates/${updateId}`, {
     method: 'DELETE',
+    headers: addCSRFHeader(),
+    credentials: 'include',
   });
   
   if (!response.ok) {
@@ -182,9 +184,8 @@ export const addUpdateImage = async (updateId: string, imageData: {
 }): Promise<UpdateImage> => {
   const response = await fetch(`${API_URL}/api/updates/${updateId}/images`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
     body: JSON.stringify(imageData),
   });
   
@@ -199,8 +200,44 @@ export const addUpdateImage = async (updateId: string, imageData: {
 export const deleteUpdateImage = async (imageId: string): Promise<void> => {
   const response = await fetch(`${API_URL}/api/images/${imageId}`, {
     method: 'DELETE',
+    headers: addCSRFHeader(),
+    credentials: 'include',
   });
   
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+};
+
+// ============= FUNDRAISER IMAGES API =============
+
+export const uploadFundraiserImages = async (fundraiserId: string, files: File[]) => {
+  const formData = new FormData();
+  files.forEach((file) => {
+    formData.append('images', file);
+  });
+
+  const response = await fetch(`${API_URL}/api/fundraisers/${fundraiserId}/images`, {
+    method: 'POST',
+    headers: addCSRFHeader(), // Add CSRF token for FormData
+    credentials: 'include',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  return response.json();
+};
+
+export const deleteFundraiserImage = async (imageId: string): Promise<void> => {
+  const response = await fetch(`${API_URL}/api/fundraiser-images/${imageId}`, {
+    method: 'DELETE',
+    headers: addCSRFHeader(), // Add CSRF token
+    credentials: 'include',
+  });
+
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
