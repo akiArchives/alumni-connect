@@ -27,7 +27,7 @@ class Config:
     JWT_TOKEN_LOCATION = ["cookies"]
     JWT_COOKIE_SAMESITE = "Lax"
     JWT_COOKIE_HTTPONLY = True
-    JWT_COOKIE_CSRF_PROTECT = True
+    JWT_COOKIE_CSRF_PROTECT = True  # CSRF protection enabled
 
     # File Upload Configuration
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB max request size
