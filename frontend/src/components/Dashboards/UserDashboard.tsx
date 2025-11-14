@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Navbar from "../Header";
 import Photo from "../../assets/User-Photo.svg";
 import Edit from "../../assets/Edit.svg";
@@ -17,9 +17,7 @@ import {
   uploadFundraiserImages,
   deleteFundraiserImage,
 } from "../../services/api";
-
-// NO HANDLECREATE FUNDRAISER YET, IF YOU WANT TO ADD IT, JUST REROUTE TO CREATE FUNDRAISER PAGE
-// IF EVER YOU WANT TO PUT CLOUDINARY FOR IMAGE UPLOAD, JUST UPLOAD IT HERE OR AT THE TOP PART OF THIS CODE
+import { useNavigate } from "react-router-dom";
 
 interface FundraiserUI {
   id: string;
@@ -37,7 +35,6 @@ interface FundraiserUI {
   albumImages: FundraiserImage[];
 }
 
-// Mapping function from API to UI
 const mapApiFundraiserToUI = (f: ApiFundraiser): FundraiserUI => ({
   id: String(f.fundraiser_id),
   title: f.title,
@@ -46,7 +43,7 @@ const mapApiFundraiserToUI = (f: ApiFundraiser): FundraiserUI => ({
     ? `PHP ${f.goal_money.toLocaleString()}`
     : f.goal_date || "-",
   raised: `PHP ${f.money_raised.toLocaleString()}`,
-  donors: 0, // Add if backend supports donors later
+  donors: 0,
   endDate: f.goal_date || "",
   description: f.description,
   goalType: f.goal_money ? "money" : "date",
@@ -63,7 +60,16 @@ const UserDashboard: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editSnapshot, setEditSnapshot] = useState<FundraiserUI | null>(null);
 
-  // State for managing editable updates
+  const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Ref to block overlapping submissions even if state lag or React Strict Mode double invokes effects
+  const inFlightRef = useRef(false);
+
+  // Optional: if you want to cancel network requests when user navigates away mid-save
+  // const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Editable "updates" mock
   const [editingUpdateId, setEditingUpdateId] = useState<number | null>(null);
   const [updateTitles, setUpdateTitles] = useState<{ [key: number]: string }>({
     1: "Update Title 1",
@@ -71,28 +77,18 @@ const UserDashboard: React.FC = () => {
     3: "Update Title 3",
   });
 
-  // State for carousel
+  // Carousel state
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // State for image upload
+  // Image management
   const [newImages, setNewImages] = useState<File[]>([]);
-  const [imagesToDelete, setImagesToDelete] = useState<string[]>([]); // Store image IDs to delete
+  const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
 
-  // Fetching fundraisers
   useEffect(() => {
     const fetchFundraisers = async () => {
       try {
-        console.log("=== FETCHING FUNDRAISERS ===");
         const apiFundraisers = await getFundraisers();
-        console.log(
-          "Fundraisers from API:",
-          JSON.stringify(apiFundraisers, null, 2)
-        );
-        console.log("Number of fundraisers:", apiFundraisers.length);
-
         const mapped = apiFundraisers.map(mapApiFundraiserToUI);
-        console.log("Mapped fundraisers:", JSON.stringify(mapped, null, 2));
-
         setFundraisers(mapped);
       } catch (err) {
         console.error("Failed to fetch fundraisers:", err);
@@ -101,28 +97,29 @@ const UserDashboard: React.FC = () => {
     fetchFundraisers();
   }, []);
 
-  // Viewing
   const handleView = (f: FundraiserUI) => {
+    if (isSubmitting) return; // Prevent switching while saving
     setSelectedFundraiser(f);
     setIsEditMode(false);
-    setCurrentImageIndex(0); // Reset carousel to first image
-    setNewImages([]); // Clear any pending uploads
-    setImagesToDelete([]); // Clear deletion list
-  };
-  // Editing
-  const handleEdit = (f: FundraiserUI) => {
-    setSelectedFundraiser(f);
-    setEditSnapshot(f); // Save snapshot for potential cancel
-    setIsEditMode(true);
-    setCurrentImageIndex(0); // Reset carousel to first image
-    setNewImages([]); // Clear any pending uploads
-    setImagesToDelete([]); // Clear deletion list
+    setCurrentImageIndex(0);
+    setNewImages([]);
+    setImagesToDelete([]);
+    setEditSnapshot(null);
   };
 
-  // Deleting
+  const handleEdit = (f: FundraiserUI) => {
+    if (isSubmitting) return;
+    setSelectedFundraiser(f);
+    setEditSnapshot(f);
+    setIsEditMode(true);
+    setCurrentImageIndex(0);
+    setNewImages([]);
+    setImagesToDelete([]);
+  };
+
   const handleDelete = async (f: FundraiserUI) => {
-    if (!window.confirm(`Are you sure you want to delete "${f.title}"?`))
-      return;
+    if (isSubmitting) return; // Block deletion during a save
+    if (!window.confirm(`Are you sure you want to delete "${f.title}"?`)) return;
     try {
       await deleteFundraiser(f.id);
       setFundraisers((prev) => prev.filter((item) => item.id !== f.id));
@@ -133,123 +130,91 @@ const UserDashboard: React.FC = () => {
       alert("Failed to delete fundraiser");
     }
   };
-  // Saving
-  // Saving
-  // Saving
+
+  const validateSelected = (f: FundraiserUI): string | null => {
+    const title = f.title?.trim();
+    const description = f.description?.trim();
+    if (!title) return "Title is required.";
+    if (!description) return "Description is required.";
+    if (f.goalType === "money" && (!f.goalMoney || f.goalMoney <= 0))
+      return "Goal amount must be a positive number.";
+    if (f.goalType === "date" && !f.goalDate)
+      return "Goal date is required for duration-based fundraisers.";
+    return null;
+  };
+
   const handleSave = async () => {
     if (!selectedFundraiser) return;
+    if (isSubmitting || inFlightRef.current) {
+      // Already in progress
+      return;
+    }
+
+    // 1. Run validation BEFORE setting submission flags
+    const validationError = validateSelected(selectedFundraiser);
+    if (validationError) {
+      alert(validationError);
+      return;
+    }
+
+    setIsSubmitting(true);
+    inFlightRef.current = true;
+    // abortControllerRef.current = new AbortController();
 
     try {
-      const title = selectedFundraiser.title?.trim() || "";
-      const description = selectedFundraiser.description?.trim() || "";
-
-      if (!title || !description) {
-        alert("Title and description are required.");
-        return;
-      }
-
-      // Validate that we have a valid goal
-      if (
-        selectedFundraiser.goalType === "money" &&
-        !selectedFundraiser.goalMoney
-      ) {
-        alert("Goal amount is required for money-based fundraisers.");
-        return;
-      }
-
-      if (
-        selectedFundraiser.goalType === "date" &&
-        !selectedFundraiser.goalDate
-      ) {
-        alert("Goal date is required for date-based fundraisers.");
-        return;
-      }
-
       const payload: Record<string, unknown> = {
-        title,
-        description,
+        title: selectedFundraiser.title.trim(),
+        description: selectedFundraiser.description.trim(),
         image: selectedFundraiser.image || null,
         fundraiser_status: selectedFundraiser.status.toLowerCase(),
       };
 
-      // Only include the goal field that matches the goal type
       if (selectedFundraiser.goalType === "money") {
         payload.goal_money = selectedFundraiser.goalMoney;
+        payload.goal_date = null;
       } else {
         payload.goal_date = selectedFundraiser.goalDate;
+        payload.goal_money = null;
       }
 
-      console.log("=== SAVE DEBUG ===");
-      console.log("Fundraiser ID:", selectedFundraiser.id);
-      console.log("Payload being sent:", JSON.stringify(payload, null, 2));
+      console.log("Submitting fundraiser update:", payload);
 
-      // Step 1: Update fundraiser basic info
+      // Step 1: Update base fundraiser data
       const response = await updateFundraiser(selectedFundraiser.id, payload);
-      console.log("Backend response:", JSON.stringify(response, null, 2));
+      console.log("Update response:", response);
 
-      // Step 2: Delete marked images
+      // Step 2: Delete images
       if (imagesToDelete.length > 0) {
-        console.log("Deleting images:", imagesToDelete);
-        const deleteErrors = [];
+        const deleteErrors: string[] = [];
         for (const imageId of imagesToDelete) {
           try {
             await deleteFundraiserImage(imageId);
-            console.log(`Deleted image: ${imageId}`);
           } catch (err) {
             console.error(`Failed to delete image ${imageId}:`, err);
-            if (err instanceof Error && err.message.includes("404")) {
-              // Image already deleted or doesn't exist, skip silently
-              console.log(`Image ${imageId} not found, skipping...`);
-            } else if (err instanceof Error && err.message.includes("401")) {
-              // Authentication error
-              deleteErrors.push(imageId);
-              console.error(`Unauthorized to delete image ${imageId}`);
-            } else {
-              deleteErrors.push(imageId);
-            }
+            deleteErrors.push(imageId);
           }
         }
-
         if (deleteErrors.length > 0) {
-          console.warn(`Failed to delete ${deleteErrors.length} image(s)`);
+          console.warn("Some images failed to delete:", deleteErrors);
         }
       }
 
       // Step 3: Upload new images
       if (newImages.length > 0) {
-        console.log("Uploading new images:", newImages.length);
         try {
-          const uploadResult = await uploadFundraiserImages(
-            selectedFundraiser.id,
-            newImages
-          );
-          console.log("Images uploaded successfully:", uploadResult);
+          await uploadFundraiserImages(selectedFundraiser.id, newImages);
         } catch (err) {
-          console.error("Failed to upload images:", err);
-          if (err instanceof Error && err.message.includes("405")) {
-            alert(
-              "Image upload failed: Server endpoint not available. Please restart the backend server."
-            );
-            return; // Don't continue if endpoint doesn't exist
-          } else if (err instanceof Error && err.message.includes("401")) {
-            alert(
-              "Authentication error: Please log out and log back in, then try again."
-            );
-            return; // Don't continue if not authenticated
-          } else {
-            alert("Fundraiser updated, but some images failed to upload.");
-          }
+          console.error("Image upload error:", err);
+          alert(
+            "Fundraiser updated, but one or more images failed to upload."
+          );
         }
       }
 
-      // Step 4: Fetch the updated fundraiser with new images
+      // Step 4: Refetch to ensure we have the newest album images
       const verifyFundraiser = await getFundraiser(selectedFundraiser.id);
-      console.log(
-        "Verified fundraiser after update:",
-        JSON.stringify(verifyFundraiser, null, 2)
-      );
+      console.log("Verified fundraiser:", verifyFundraiser);
 
-      // Create properly formatted fundraiser for the UI
       const updatedFundraiser: FundraiserUI = {
         ...selectedFundraiser,
         goal:
@@ -258,59 +223,47 @@ const UserDashboard: React.FC = () => {
             ? `PHP ${selectedFundraiser.goalMoney.toLocaleString()}`
             : selectedFundraiser.goalDate || "-",
         endDate: selectedFundraiser.goalDate || "",
-        // Keep the album images from the verified response if available
-        albumImages:
-          verifyFundraiser.album_images || selectedFundraiser.albumImages,
+        albumImages: verifyFundraiser.album_images || selectedFundraiser.albumImages,
       };
 
-      // Update the fundraisers array with the properly formatted fundraiser
-      setFundraisers((prev) => {
-        const updated = prev.map((f) =>
-          f.id === selectedFundraiser.id ? updatedFundraiser : f
-        );
-        console.log(
-          "Updated fundraisers list:",
-          JSON.stringify(updated, null, 2)
-        );
-        return updated;
-      });
-
+      setFundraisers((prev) =>
+        prev.map((f) => (f.id === updatedFundraiser.id ? updatedFundraiser : f))
+      );
       setSelectedFundraiser(updatedFundraiser);
-      setEditSnapshot(null);
+
+      // Cleanup only after successful save
       setIsEditMode(false);
-      setNewImages([]); // Clear uploaded images
-      setImagesToDelete([]); // Clear deletion list
-      setCurrentImageIndex(0); // Reset carousel
+      setEditSnapshot(null);
+      setNewImages([]);
+      setImagesToDelete([]);
+      setCurrentImageIndex(0);
 
       alert("Fundraiser updated successfully!");
     } catch (err: unknown) {
       console.error("Failed to update fundraiser:", err);
-
       if (err instanceof Error) {
         alert(`Failed to update fundraiser: ${err.message}`);
       } else {
-        alert("Failed to update fundraiser: unknown error");
+        alert("Failed to update fundraiser due to an unknown error.");
       }
+    } finally {
+      // Always release flags
+      inFlightRef.current = false;
+      setIsSubmitting(false);
+      // abortControllerRef.current = null;
     }
   };
-  // Handle update save
+
   const handleUpdateSave = (num: number) => {
     setEditingUpdateId(null);
     console.log(`Saved: ${updateTitles[num]}`);
-    // 🔹 You can later add your API call here to save the updated title
   };
 
-  // This is for the Goal-Based and Time-Based Radio Buttons
   const handleGoalTypeChange = (type: "money" | "date") => {
-    if (!selectedFundraiser) return;
-
-    setSelectedFundraiser((prev) => {
-      if (!prev) return prev;
-      return { ...prev, goalType: type };
-    });
+    if (!selectedFundraiser || isSubmitting) return;
+    setSelectedFundraiser((prev) => (prev ? { ...prev, goalType: type } : prev));
   };
 
-  // Carousel navigation functions
   const handlePrevImage = () => {
     if (!selectedFundraiser || selectedFundraiser.albumImages.length === 0)
       return;
@@ -327,39 +280,33 @@ const UserDashboard: React.FC = () => {
     );
   };
 
-  // Handle file selection for new images
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isEditMode || isSubmitting) return;
     const files = e.target.files;
     if (!files) return;
-
     const fileArray = Array.from(files);
     setNewImages((prev) => [...prev, ...fileArray]);
-
-    // Reset input so same file can be selected again
     e.target.value = "";
   };
 
-  // Remove a newly added image (before save)
   const handleRemoveNewImage = (index: number) => {
+    if (isSubmitting) return;
     setNewImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Mark an existing image for deletion
   const handleDeleteExistingImage = (imageId: string) => {
-    if (!selectedFundraiser) return;
-
+    if (!selectedFundraiser || isSubmitting) return;
     setImagesToDelete((prev) => [...prev, imageId]);
-
-    // Also update the current fundraiser to hide the deleted image from UI
-    setSelectedFundraiser((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        albumImages: prev.albumImages.filter((img) => img.image_id !== imageId),
-      };
-    });
-
-    // Adjust current index if needed
+    setSelectedFundraiser((prev) =>
+      prev
+        ? {
+            ...prev,
+            albumImages: prev.albumImages.filter(
+              (img) => img.image_id !== imageId
+            ),
+          }
+        : prev
+    );
     if (currentImageIndex >= selectedFundraiser.albumImages.length - 1) {
       setCurrentImageIndex(
         Math.max(0, selectedFundraiser.albumImages.length - 2)
@@ -367,22 +314,17 @@ const UserDashboard: React.FC = () => {
     }
   };
 
-  // Statistic Cards
+  // Stats
   const totalRaised = fundraisers.reduce((acc, f) => {
     const num = Number(f.raised.replace(/[^\d]/g, "")) || 0;
     return acc + num;
   }, 0);
-  const activeCampaigns = fundraisers.filter(
-    (f) => f.status === "Active"
-  ).length;
-  const completedCampaigns = fundraisers.filter(
-    (f) => f.status === "Completed"
-  ).length;
+  const activeCampaigns = fundraisers.filter((f) => f.status === "Active").length;
+  const completedCampaigns = fundraisers.filter((f) => f.status === "Completed").length;
 
   return (
     <div className="[all:unset] min-h-screen flex flex-col bg-gray-100">
       <Navbar />
-
       <main className="px-10 py-8 overflow-y-auto">
         {/* Heading */}
         <div className="w-[1511px] mx-auto mb-6">
@@ -409,43 +351,27 @@ const UserDashboard: React.FC = () => {
               {activeCampaigns}
             </p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
-            <h3 className="text-gray-600 text-sm">Completed Campaigns</h3>
-            <p className="text-2xl font-semibold text-gray-900 mt-2">
-              {completedCampaigns}
-            </p>
-          </div>
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex-1">
+              <h3 className="text-gray-600 text-sm">Completed Campaigns</h3>
+              <p className="text-2xl font-semibold text-gray-900 mt-2">
+                {completedCampaigns}
+              </p>
+            </div>
         </div>
 
         {/* Fundraiser Table */}
         <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 w-[1511px] mx-auto mb-8">
-          <h2 className="font-semibold text-gray-700 text-lg mb-4">
-            Fundraisers
-          </h2>
+          <h2 className="font-semibold text-gray-700 text-lg mb-4">Fundraisers</h2>
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b bg-gray-50">
-                <th className="text-left py-3 px-2 font-medium text-gray-600">
-                  Fundraiser Title
-                </th>
-                <th className="text-left py-3 px-2 font-medium text-gray-600">
-                  Status
-                </th>
-                <th className="text-left py-3 px-2 font-medium text-gray-600">
-                  Goal
-                </th>
-                <th className="text-left py-3 px-2 font-medium text-gray-600">
-                  Raised
-                </th>
-                <th className="text-left py-3 px-2 font-medium text-gray-600">
-                  Donors
-                </th>
-                <th className="text-left py-3 px-2 font-medium text-gray-600">
-                  End Date
-                </th>
-                <th className="text-center py-3 px-2 font-medium text-gray-600">
-                  Actions
-                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Fundraiser Title</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Status</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Goal</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Raised</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">Donors</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-600">End Date</th>
+                <th className="text-center py-3 px-2 font-medium text-gray-600">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -456,16 +382,16 @@ const UserDashboard: React.FC = () => {
                     selectedFundraiser?.id === f.id ? "bg-gray-100" : ""
                   }`}
                 >
-                  <td className="py-2 px-2">{f.title}</td>
-                  <td className="py-2 px-2">{f.status}</td>
-                  <td className="py-2 px-2">
+                  <td className="py-2 px-2" onClick={() => handleView(f)}>{f.title}</td>
+                  <td className="py-2 px-2" onClick={() => handleView(f)}>{f.status}</td>
+                  <td className="py-2 px-2" onClick={() => handleView(f)}>
                     {f.goalType === "money" && f.goalMoney
                       ? `PHP ${f.goalMoney.toLocaleString()}`
                       : "-"}
                   </td>
-                  <td className="py-2 px-2">{f.raised}</td>
-                  <td className="py-2 px-2">{f.donors}</td>
-                  <td className="py-2 px-2">
+                  <td className="py-2 px-2" onClick={() => handleView(f)}>{f.raised}</td>
+                  <td className="py-2 px-2" onClick={() => handleView(f)}>{f.donors}</td>
+                  <td className="py-2 px-2" onClick={() => handleView(f)}>
                     {f.goalType === "date" && f.goalDate
                       ? f.goalDate.split("T")[0]
                       : "-"}
@@ -477,7 +403,10 @@ const UserDashboard: React.FC = () => {
                           e.stopPropagation();
                           handleView(f);
                         }}
-                        className="bg-white p-1 rounded hover:bg-gray-100"
+                        disabled={isSubmitting}
+                        className={`bg-white p-1 rounded hover:bg-gray-100 ${
+                          isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                        }`}
                       >
                         <img
                           src={Eye}
@@ -490,7 +419,10 @@ const UserDashboard: React.FC = () => {
                           e.stopPropagation();
                           handleEdit(f);
                         }}
-                        className="bg-white p-1 rounded hover:bg-gray-100"
+                        disabled={isSubmitting}
+                        className={`bg-white p-1 rounded hover:bg-gray-100 ${
+                          isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                        }`}
                       >
                         <img
                           src={Edit}
@@ -507,8 +439,11 @@ const UserDashboard: React.FC = () => {
 
           <div className="flex justify-start mt-4">
             <button
-              onClick={() => alert("Navigate to create fundraiser page")} // Placeholder action (Just reroute this to create fundraiser page)
-              className="bg-[#911515] text-white text-sm px-4 py-2 rounded-lg hover:bg-red-800"
+              onClick={() => navigate("/fundraiserform")}
+              disabled={isSubmitting}
+              className={`bg-[#911515] text-white text-sm px-4 py-2 rounded-lg hover:bg-red-800 ${
+                isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+              }`}
             >
               + Start New Fundraiser
             </button>
@@ -541,7 +476,7 @@ const UserDashboard: React.FC = () => {
                           prev ? { ...prev, title: e.target.value } : prev
                         )
                       }
-                      disabled={!isEditMode}
+                      disabled={!isEditMode || isSubmitting}
                       className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
                     />
                   </div>
@@ -555,7 +490,7 @@ const UserDashboard: React.FC = () => {
                           type="radio"
                           name="fundType"
                           checked={selectedFundraiser.goalType === "money"}
-                          disabled={!isEditMode}
+                          disabled={!isEditMode || isSubmitting}
                           onChange={() => handleGoalTypeChange("money")}
                         />
                         Goal Based
@@ -565,7 +500,7 @@ const UserDashboard: React.FC = () => {
                           type="radio"
                           name="fundType"
                           checked={selectedFundraiser.goalType === "date"}
-                          disabled={!isEditMode}
+                          disabled={!isEditMode || isSubmitting}
                           onChange={() => handleGoalTypeChange("date")}
                         />
                         Duration Based
@@ -583,7 +518,7 @@ const UserDashboard: React.FC = () => {
                             : prev
                         )
                       }
-                      disabled={!isEditMode}
+                      disabled={!isEditMode || isSubmitting}
                       placeholder="Target Amount (₱)"
                       className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
                     />
@@ -596,21 +531,19 @@ const UserDashboard: React.FC = () => {
                           prev ? { ...prev, goalDate: e.target.value } : prev
                         )
                       }
-                      disabled={!isEditMode}
+                      disabled={!isEditMode || isSubmitting}
                       className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
                     />
                   )}
                 </div>
               </div>
 
-              {/* Image + Description (CLOUDINARY PUT HERE) */}
+              {/* Image + Description */}
               <div className="flex gap-6">
                 <div className="w-[593px] h-[236px] border rounded-lg bg-gray-100 flex flex-col">
-                  {/* Carousel Container */}
                   <div className="flex-1 flex items-center justify-between px-4 relative overflow-hidden">
                     {selectedFundraiser.albumImages.length > 0 ? (
                       <>
-                        {/* Display current image */}
                         <img
                           src={
                             selectedFundraiser.albumImages[currentImageIndex]
@@ -622,9 +555,7 @@ const UserDashboard: React.FC = () => {
                           }
                           className="absolute inset-0 w-full h-full object-cover"
                         />
-
-                        {/* Delete button for current image (only in edit mode) */}
-                        {isEditMode && (
+                        {isEditMode && !isSubmitting && (
                           <button
                             onClick={() =>
                               handleDeleteExistingImage(
@@ -639,26 +570,23 @@ const UserDashboard: React.FC = () => {
                             <img src={Trash} alt="Delete" className="w-4 h-4" />
                           </button>
                         )}
-
-                        {/* Navigation buttons - only show if more than 1 image */}
                         {selectedFundraiser.albumImages.length > 1 && (
                           <>
                             <button
                               onClick={handlePrevImage}
-                              className="relative z-10 text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2"
+                              disabled={isSubmitting}
+                              className="relative z-10 text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2 disabled:opacity-50"
                             >
                               ‹
                             </button>
-
-                            {/* Image counter */}
                             <div className="absolute bottom-2 right-2 z-10 bg-black bg-opacity-50 text-white px-3 py-1 rounded-lg text-sm">
                               {currentImageIndex + 1} /{" "}
                               {selectedFundraiser.albumImages.length}
                             </div>
-
                             <button
                               onClick={handleNextImage}
-                              className="relative z-10 text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2"
+                              disabled={isSubmitting}
+                              className="relative z-10 text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2 disabled:opacity-50"
                             >
                               ›
                             </button>
@@ -667,9 +595,8 @@ const UserDashboard: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        {/* No images placeholder */}
                         <button
-                          className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2 opacity-50"
+                          className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm px-4 py-2 opacity-50"
                           disabled
                         >
                           ‹
@@ -681,7 +608,7 @@ const UserDashboard: React.FC = () => {
                           <p className="text-sm">No images</p>
                         </div>
                         <button
-                          className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-all px-4 py-2 opacity-50"
+                          className="text-2xl text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm px-4 py-2 opacity-50"
                           disabled
                         >
                           ›
@@ -690,7 +617,6 @@ const UserDashboard: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Upload/Preview Section (only in edit mode) */}
                   {isEditMode && (
                     <div className="border-t border-gray-300 p-2">
                       <div className="flex items-center gap-2">
@@ -700,14 +626,19 @@ const UserDashboard: React.FC = () => {
                             accept="image/*"
                             multiple
                             onChange={handleImageUpload}
+                            disabled={isSubmitting}
                             className="hidden"
                           />
-                          <div className="bg-[#911515] text-white text-xs px-3 py-2 rounded-lg hover:bg-red-800 text-center">
+                          <div
+                            className={`bg-[#911515] text-white text-xs px-3 py-2 rounded-lg hover:bg-red-800 text-center ${
+                              isSubmitting
+                                ? "opacity-50 cursor-not-allowed"
+                                : ""
+                            }`}
+                          >
                             + Add Images
                           </div>
                         </label>
-
-                        {/* Show count of new images to upload */}
                         {newImages.length > 0 && (
                           <span className="text-xs text-gray-600">
                             {newImages.length} new image
@@ -716,7 +647,6 @@ const UserDashboard: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Preview new images */}
                       {newImages.length > 0 && (
                         <div className="mt-2 flex gap-2 overflow-x-auto">
                           {newImages.map((file, index) => (
@@ -726,13 +656,15 @@ const UserDashboard: React.FC = () => {
                                 alt={`Preview ${index + 1}`}
                                 className="w-16 h-16 object-cover rounded border"
                               />
-                              <button
-                                onClick={() => handleRemoveNewImage(index)}
-                                className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
-                                title="Remove"
-                              >
-                                ×
-                              </button>
+                              {!isSubmitting && (
+                                <button
+                                  onClick={() => handleRemoveNewImage(index)}
+                                  className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                                  title="Remove"
+                                >
+                                  ×
+                                </button>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -752,24 +684,23 @@ const UserDashboard: React.FC = () => {
                         prev ? { ...prev, description: e.target.value } : prev
                       )
                     }
-                    disabled={!isEditMode}
+                    disabled={!isEditMode || isSubmitting}
                     className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515]"
                   />
                 </div>
               </div>
 
-              {/* Updates - INTEGRATED EDITABLE VERSION */}
+              {/* Updates */}
               <div className="space-y-[15px]">
                 {[3, 2, 1].map((num) => {
-                  const isEditing = editingUpdateId === num;
-
+                  const isEditingUpdate = editingUpdateId === num;
                   return (
                     <div
                       key={num}
                       className="border rounded-lg p-3 flex justify-between items-center bg-white hover:bg-gray-50 w-[1451px] h-[61px]"
                     >
                       <div>
-                        {isEditing ? (
+                        {isEditingUpdate ? (
                           <input
                             type="text"
                             value={updateTitles[num]}
@@ -793,10 +724,13 @@ const UserDashboard: React.FC = () => {
                       </div>
 
                       <div className="flex items-center space-x-2">
-                        {isEditing ? (
+                        {isEditingUpdate ? (
                           <button
                             onClick={() => handleUpdateSave(num)}
-                            className="bg-white p-2 text-green-600 hover:text-green-800 cursor-pointer"
+                            disabled={isSubmitting}
+                            className={`bg-white p-2 text-green-600 hover:text-green-800 cursor-pointer ${
+                              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                            }`}
                             title="Save"
                           >
                             <img
@@ -808,7 +742,10 @@ const UserDashboard: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => setEditingUpdateId(num)}
-                            className="bg-white p-2 text-gray-600 hover:text-black cursor-pointer"
+                            disabled={isSubmitting}
+                            className={`bg-white p-2 text-gray-600 hover:text-black cursor-pointer ${
+                              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                            }`}
                             title="Edit"
                           >
                             <img
@@ -830,17 +767,20 @@ const UserDashboard: React.FC = () => {
                   <>
                     <button
                       onClick={() => {
-                        // Restore the original fundraiser from snapshot
+                        if (isSubmitting) return;
                         if (editSnapshot) {
                           setSelectedFundraiser(editSnapshot);
                         }
                         setIsEditMode(false);
                         setEditSnapshot(null);
-                        setNewImages([]); // Clear any pending uploads
-                        setImagesToDelete([]); // Clear deletion list
-                        setCurrentImageIndex(0); // Reset carousel
+                        setNewImages([]);
+                        setImagesToDelete([]);
+                        setCurrentImageIndex(0);
                       }}
-                      className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
+                      disabled={isSubmitting}
+                      className={`text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2 ${
+                        isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
                     >
                       Cancel
                     </button>
@@ -848,7 +788,10 @@ const UserDashboard: React.FC = () => {
                       onClick={() =>
                         selectedFundraiser && handleDelete(selectedFundraiser)
                       }
-                      className="text-[16px] w-[113px] h-[37px] bg-black text-white rounded-lg hover:bg-gray-800 flex items-center justify-center gap-2"
+                      disabled={isSubmitting}
+                      className={`text-[16px] w-[113px] h-[37px] bg-black text-white rounded-lg hover:bg-gray-800 flex items-center justify-center gap-2 ${
+                        isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
                     >
                       <img
                         src={Trash}
@@ -859,19 +802,39 @@ const UserDashboard: React.FC = () => {
                     </button>
                     <button
                       onClick={handleSave}
-                      className="text-[16px] w-[113px] h-[37px] bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2"
+                      disabled={isSubmitting}
+                      className={`text-[16px] w-[140px] h-[37px] bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2 ${
+                        isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
                     >
-                      <img src={Save} alt="Save Changes" className="w-4 h-4" />{" "}
-                      Save
+                      {isSubmitting ? (
+                        <>
+                          <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <img
+                            src={Save}
+                            alt="Save Changes"
+                            className="w-4 h-4"
+                          />{" "}
+                          Save
+                        </>
+                      )}
                     </button>
                   </>
                 ) : (
                   <button
                     onClick={() => {
+                      if (isSubmitting) return;
                       setSelectedFundraiser(null);
                       setEditSnapshot(null);
                     }}
-                    className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
+                    disabled={isSubmitting}
+                    className={`text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2 ${
+                      isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
                   >
                     Close
                   </button>
