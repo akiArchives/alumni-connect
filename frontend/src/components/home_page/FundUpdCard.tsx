@@ -14,10 +14,28 @@ const FundUpdCard = ({ update }: UpdCardProp) => {
   };
 
   // Get the first image from the update, or use placeholder
-  const mainImage =
-    update.images && update.images.length > 0
-      ? update.images[0].file_path
-      : "/images/Placeholder.png";
+  const getImageUrl = () => {
+    console.log("Update images:", update.images);
+    if (update.images && update.images.length > 0) {
+      const imagePath = update.images[0].file_path;
+      console.log("Image path:", imagePath);
+      // Check if it's a full URL (Cloudinary) or a relative path (local)
+      if (imagePath.startsWith("http")) {
+        console.log("Using Cloudinary URL:", imagePath);
+        return imagePath;
+      } else {
+        const fullPath = `${
+          import.meta.env.VITE_API_URL || ""
+        }/api/${imagePath}`;
+        console.log("Using local path:", fullPath);
+        return fullPath;
+      }
+    }
+    console.log("No images found, using placeholder");
+    return "/images/Placeholder.png";
+  };
+
+  const mainImage = getImageUrl();
 
   return (
     <div className="updates-card w-full" onClick={handleCardClick}>

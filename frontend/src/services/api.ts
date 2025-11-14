@@ -103,6 +103,7 @@ export const getFundraiserUpdates = async (fundraiserId: string): Promise<Update
   }
   
   const data: UpdatesResponse = await response.json();
+  console.log('Fetched updates with images:', data.updates);
   return data.updates;
 };
 
@@ -174,27 +175,24 @@ export const getUpdateImages = async (updateId: string): Promise<UpdateImage[]> 
   return data.images;
 };
 
-export const addUpdateImage = async (updateId: string, imageData: {
-  filename: string;
-  file_path: string;
-  original_filename?: string;
-  file_size?: number;
-  mime_type?: string;
-  display_order?: number;
-}): Promise<UpdateImage> => {
+export const uploadUpdateImages = async (updateId: string, files: File[]) => {
+  const formData = new FormData();
+  files.forEach((file) => {
+    formData.append('images', file);
+  });
+
   const response = await fetch(`${API_URL}/api/updates/${updateId}/images`, {
     method: 'POST',
-    headers: createJSONHeadersWithCSRF(),
+    headers: addCSRFHeader(), // Add CSRF token for FormData
     credentials: 'include',
-    body: JSON.stringify(imageData),
+    body: formData,
   });
-  
+
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
-  
-  const data = await response.json();
-  return data.image;
+
+  return response.json();
 };
 
 export const deleteUpdateImage = async (imageId: string): Promise<void> => {

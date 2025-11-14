@@ -1,18 +1,30 @@
-from flask import jsonify, request
+from flask import jsonify, request, current_app
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.models.updates import Update
 from app.models.update_images import UpdateImage
+from app.utils.file_handler import handle_file_upload
 from . import updates_bp
 import traceback
 
 
 @updates_bp.route('/updates', methods=['GET'])
 def get_all_updates():
-    """Get all updates across all fundraisers"""
+    """Get all updates across all fundraisers with their images"""
     try:
         updates = Update.get_all()
+        
+        # Fetch images for each update
+        updates_with_images = []
+        for update in updates:
+            update_dict = update.to_dict()
+            # Get images for this update
+            images = UpdateImage.get_by_update(update.update_id)
+            update_dict['images'] = [img.to_dict() for img in images]
+            updates_with_images.append(update_dict)
+        
         return jsonify({
-            'updates': [update.to_dict() for update in updates],
-            'count': len(updates),
+            'updates': updates_with_images,
+            'count': len(updates_with_images),
             'status': 'success'
         }), 200
     except Exception as e:
@@ -23,13 +35,23 @@ def get_all_updates():
 
 @updates_bp.route('/fundraisers/<fundraiser_id>/updates', methods=['GET'])
 def get_fundraiser_updates(fundraiser_id):
-    """Get all updates for a specific fundraiser"""
+    """Get all updates for a specific fundraiser with their images"""
     try:
         updates = Update.get_by_fundraiser(fundraiser_id)
+        
+        # Fetch images for each update
+        updates_with_images = []
+        for update in updates:
+            update_dict = update.to_dict()
+            # Get images for this update
+            images = UpdateImage.get_by_update(update.update_id)
+            update_dict['images'] = [img.to_dict() for img in images]
+            updates_with_images.append(update_dict)
+        
         return jsonify({
-            'updates': [update.to_dict() for update in updates],
+            'updates': updates_with_images,
             'fundraiser_id': fundraiser_id,
-            'count': len(updates),
+            'count': len(updates_with_images),
             'status': 'success'
         }), 200
     except Exception as e:
@@ -167,42 +189,77 @@ def get_update_images(update_id):
 
 
 @updates_bp.route('/updates/<update_id>/images', methods=['POST'])
+@jwt_required()
 def add_update_image(update_id):
-    """Add a new image to an update"""
+    """Upload images for an update (multipart/form-data)"""
     try:
-        # First verify the update exists
+        # Verify the update exists
         update = Update.get_by_id(update_id)
         if not update:
             return jsonify({'error': 'Update not found', 'status': 'error'}), 404
         
-        data = request.get_json()
-        if not data:
-            return jsonify({'error': 'No data provided', 'status': 'error'}), 400
+        # Get uploaded files
+        if 'images' not in request.files:
+            print("No 'images' field in request.files")
+            return jsonify({'error': 'No images provided', 'status': 'error'}), 400
         
-        filename = data.get('filename')
-        file_path = data.get('file_path')
+        image_files = request.files.getlist('images')
+        print(f"Number of images received for update {update_id}: {len(image_files)}")
         
-        if not filename or not file_path:
-            return jsonify({'error': 'Filename and file_path are required', 'status': 'error'}), 400
+        if not image_files:
+            print("Image files list is empty")
+            return jsonify({'error': 'No images provided', 'status': 'error'}), 400
         
-        image = UpdateImage.create(
-            update_id=update_id,
-            filename=filename,
-            file_path=file_path,
-            original_filename=data.get('original_filename'),
-            file_size=data.get('file_size'),
-            mime_type=data.get('mime_type'),
-            display_order=data.get('display_order', 0)
-        )
+        # Upload images
+        use_cloudinary = current_app.config.get('USE_CLOUDINARY', False)
+        uploaded_images = []
         
-        if image:
+        for idx, image_file in enumerate(image_files):
+            result, error = handle_file_upload(image_file, use_cloudinary, folder="update_images")
+            
+            if error:
+                print(f"Failed to upload image {idx + 1}: {error}")
+                continue
+            
+            # Prepare data for database
+            image_data = {
+                'filename': result['filename'],
+                'file_path': result['file_path'],
+                'original_filename': image_file.filename,
+                'file_size': result.get('file_size'),
+                'mime_type': image_file.content_type,
+                'display_order': idx
+            }
+            
+            uploaded_images.append(image_data)
+        
+        # Save to database
+        if uploaded_images:
+            saved_images = []
+            for img_data in uploaded_images:
+                image = UpdateImage.create(
+                    update_id=update_id,
+                    filename=img_data['filename'],
+                    file_path=img_data['file_path'],
+                    original_filename=img_data['original_filename'],
+                    file_size=img_data['file_size'],
+                    mime_type=img_data['mime_type'],
+                    display_order=img_data['display_order']
+                )
+                if image:
+                    saved_images.append(image)
+            
             return jsonify({
-                'image': image.to_dict(),
-                'status': 'success',
-                'message': 'Image added successfully'
+                'images': [img.to_dict() for img in saved_images],
+                'count': len(saved_images),
+                'message': f'{len(saved_images)} image(s) uploaded successfully',
+                'status': 'success'
             }), 201
         else:
-            return jsonify({'error': 'Failed to add image', 'status': 'error'}), 500
+            return jsonify({
+                'error': 'Failed to upload any images',
+                'status': 'error'
+            }), 400
             
     except Exception as e:
         print(f"ERROR in add_update_image for update {update_id}:", e)

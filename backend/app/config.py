@@ -30,7 +30,7 @@ class Config:
     JWT_COOKIE_CSRF_PROTECT = True  # CSRF protection enabled
 
     # File Upload Configuration
-    MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB max request size
+    MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # 100MB max request size
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'uploads')
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
     
