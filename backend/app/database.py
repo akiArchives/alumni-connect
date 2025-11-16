@@ -38,15 +38,30 @@ def execute_query(query, params=None, fetch=True, fetch_one=False):
     cursor = conn.cursor(cursor_factory=RealDictCursor)
     print(f"Connected to database: {conn.info.dbname}")
     print(f"Query: {query}")
+    print(f"Params: {params}")
     try:
         cursor.execute(query, params)
+        
+        # Check if this is a modifying query (INSERT, UPDATE, DELETE)
+        query_upper = query.strip().upper()
+        is_modifying = query_upper.startswith(('INSERT', 'UPDATE', 'DELETE'))
+        print(f"Is modifying query: {is_modifying}, fetch: {fetch}")
+        
         if fetch:
             result = cursor.fetchone() if fetch_one else cursor.fetchall()
+            # Commit if it's a modifying query even when fetching RETURNING data
+            if is_modifying:
+                print(f" COMMITTING modifying query with fetch=True")
+                conn.commit()
+                print(f" COMMIT SUCCESSFUL")
             return result
         else:
+            print(f" COMMITTING query with fetch=False")
             conn.commit()
+            print(f" COMMIT SUCCESSFUL")
             return cursor.rowcount
     except Exception as e:
+        print(f"ERROR - ROLLING BACK: {e}")
         conn.rollback()
         raise e
     finally:

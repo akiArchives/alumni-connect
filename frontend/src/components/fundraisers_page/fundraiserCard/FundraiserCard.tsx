@@ -33,7 +33,7 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
           }
         }}
       >
-        <div className="rounded-t-lg overflow-hidden ">
+        <div className="rounded-t-lg overflow-hidden h-[60%] ">
           <img
             src={fundraiser.image || "/images/Placeholder Alt..png"}
             alt={"image of " + fundraiser.title}
