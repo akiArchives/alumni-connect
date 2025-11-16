@@ -57,6 +57,43 @@ class Fundraiser:
             fetch_one=True
         )
         return cls.from_dict(result)
+    
+    @classmethod
+    def find_by_user(cls, user_id: str) -> List['Fundraiser']:
+        """Get all fundraisers for a specific user"""
+        return cls.find_by_organizer(user_id)
+
+    @classmethod
+    def find_by_user_and_status(cls, user_id: str, fundraiser_status: str, approval_status: Optional[str] = None) -> List['Fundraiser']:
+        """Get fundraisers for a user filtered by status and optionally approval"""
+        if approval_status:
+            query = """
+                SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
+                       f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
+                       f.image, f.time_created,
+                       CONCAT(u.first_name, ' ', u.last_name) as organizer_name
+                FROM fundraiser f
+                JOIN users u ON f.organizer_id = u.userID
+                WHERE f.organizer_id = %s AND f.fundraiser_status = %s AND f.approval_status = %s
+                ORDER BY f.time_created DESC
+            """
+            results = execute_query(query, (user_id, fundraiser_status, approval_status), fetch=True)
+        else:
+            query = """
+                SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
+                       f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
+                       f.image, f.time_created,
+                       CONCAT(u.first_name, ' ', u.last_name) as organizer_name
+                FROM fundraiser f
+                JOIN users u ON f.organizer_id = u.userID
+                WHERE f.organizer_id = %s AND f.fundraiser_status = %s
+                ORDER BY f.time_created DESC
+            """
+            results = execute_query(query, (user_id, fundraiser_status), fetch=True)
+        
+        return [cls.from_dict(row) for row in results]
+    
+
 
     @classmethod
     def find_by_id(cls, fundraiser_id: str) -> Optional['Fundraiser']:
@@ -211,13 +248,21 @@ class Fundraiser:
             'organizer_name': self.organizer_name, # add organizer name for
             'title': self.title,
             'goal_money': float(self.goal_money) if self.goal_money else None,
-            'goal_date': self.goal_date.isoformat() if self.goal_date else None,
+            'goal_date': (
+                self.goal_date.isoformat() 
+                if hasattr (self.goal_date, 'isoformat')
+                else self.goal_date
+            ),
             'money_raised': float(self.money_raised) if self.money_raised else 0,
             'fundraiser_status': self.fundraiser_status,
             'approval_status': self.approval_status,
             'description': self.description,
             'image': self.image,
-            'time_created': self.time_created.isoformat() if self.time_created else None
+            'time_created': (
+                self.time_created.isoformat()
+                if hasattr(self.time_created, "isoformat")
+                else self.time_created
+            ),
         }
 
     def __repr__(self):

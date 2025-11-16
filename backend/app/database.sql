@@ -1,3 +1,17 @@
+-- Drop indexes first (if they exist)
+DROP INDEX IF EXISTS idx_fundraiser_images_fundraiser_id;
+
+DROP INDEX IF EXISTS idx_fundraiser_images_order;
+
+DROP INDEX IF EXISTS idx_token_blocklist_jti;
+
+DROP INDEX IF EXISTS idx_updates_fundraiser;
+
+DROP INDEX IF EXISTS idx_update_images_update;
+
+DROP INDEX IF EXISTS idx_donor_fundraiser;
+
+-- Drop tables
 DROP TABLE IF EXISTS users CASCADE;
 
 DROP TABLE IF EXISTS fundraiser CASCADE;

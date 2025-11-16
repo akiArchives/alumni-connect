@@ -1,3 +1,5 @@
+from flask import jsonify, request
+from app.models.fundraiser import Fundraiser  # <-- Import your model
 from flask import jsonify, request, current_app, send_from_directory
 from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.models.fundraiser import Fundraiser  # <-- Import fundraisers
@@ -7,20 +9,38 @@ from app.utils.file_handler import handle_file_upload, handle_multiple_files
 from . import fundraisers_bp
 import traceback
 import os
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from app.models.model import User
 
 @fundraisers_bp.route('/fundraisers', methods=['GET'])
+@jwt_required()
 def get_fundraisers():
     """Get all fundraisers, optionally filtered by status"""
-    try:    
-        status = request.args.get('status')  # ?status=active or ?status=completed
-        approval = request.args.get('approval')  # ?approval=approved
+    try:
+        status = request.args.get('status')
+        approval = request.args.get('approval')
 
+        # Fetch Fundraiser based on User ID (with Admin)
+        user_id = get_jwt_identity()
+        user = User.get_specific_userID(user_id)
+
+        
         if status and approval:
             fundraisers = Fundraiser.find_by_status(status, approval)
         elif status:
             fundraisers = Fundraiser.find_by_status(status)
         else:
-            fundraisers = Fundraiser.find_all()  # ← returns ALL fundraisers
+            fundraisers = Fundraiser.find_all()
+        
+
+        # Add album images to each fundraiser
+        fundraisers_with_images = []
+        for f in fundraisers:
+            fundraiser_dict = f.to_dict()
+            # Get album images for this fundraiser
+            album_images = FundraiserImage.find_by_fundraiser(f.fundraiser_id)
+            fundraiser_dict['album_images'] = [img.to_dict() for img in album_images]
+            fundraisers_with_images.append(fundraiser_dict)
 
         # Add album images to each fundraiser
         fundraisers_with_images = []
@@ -40,7 +60,6 @@ def get_fundraisers():
         print("ERROR in     get_fundraisers:", e)
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
-
 
 
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['GET'])
@@ -169,7 +188,7 @@ def create_fundraiser():
         # Get organizer_id from authenticated user (JWT token)
         organizer_id = current_user_id  # Already extracted at the beginning
 
-        # Create fundraiser using the model
+        # Create fundraiser linked to the logged-in user
         fundraiser = Fundraiser.create(
             title=form_data.get('fundraiserTitle'),
             organizer_id=organizer_id,
@@ -233,22 +252,212 @@ def get_fundraiser_images(fundraiser_id):
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
 
+# Add images to a fundraiser
+@fundraisers_bp.route('/fundraisers/<fundraiser_id>/images', methods=['POST'])
+@jwt_required()
+def add_fundraiser_images(fundraiser_id):
+    """Add images to a fundraiser's album"""
+    print("=== ADD FUNDRAISER IMAGES ENDPOINT CALLED ===")
+    print(f"Fundraiser ID: {fundraiser_id}")
+    print(f"Request Method: {request.method}")
+    print(f"Request Headers: {dict(request.headers)}")
+    print(f"Request Cookies: {request.cookies}")
+    
+    try:
+        # Get current user
+        current_user_id = get_jwt_identity()
+        print(f"Current User ID from JWT: {current_user_id}")
+        
+        # Verify fundraiser exists
+        fundraiser = Fundraiser.find_by_id(fundraiser_id)
+        if not fundraiser:
+            print(f"Fundraiser {fundraiser_id} not found")
+            return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
+        
+        print(f"Fundraiser found. Organizer ID: {fundraiser.organizer_id}")
+        
+        # Verify user owns this fundraiser
+        if fundraiser.organizer_id != current_user_id:
+            print(f"Authorization failed: {fundraiser.organizer_id} != {current_user_id}")
+            return jsonify({'error': 'Unauthorized: You do not own this fundraiser', 'status': 'error'}), 403
+        
+        print("Authorization successful")
+        
+        # Get uploaded files
+        if 'images' not in request.files:
+            print("No 'images' field in request.files")
+            return jsonify({'error': 'No images provided', 'status': 'error'}), 400
+        
+        image_files = request.files.getlist('images')
+        print(f"Number of images received: {len(image_files)}")
+        
+        if not image_files:
+            print("Image files list is empty")
+            return jsonify({'error': 'No images provided', 'status': 'error'}), 400
+        
+        # Upload images
+        use_cloudinary = current_app.config.get('USE_CLOUDINARY', False)
+        uploaded_images = []
+        
+        for idx, image_file in enumerate(image_files):
+            result, error = handle_file_upload(image_file, use_cloudinary, folder="fundraiser_albums")
+            
+            if error:
+                print(f"Failed to upload image {idx + 1}: {error}")
+                continue
+            
+            # Prepare data for database
+            image_data = {
+                'filename': result['filename'],
+                'file_path': result['file_path'],
+                'original_filename': image_file.filename,
+                'file_size': result.get('file_size'),
+                'mime_type': image_file.content_type,
+                'display_order': idx
+            }
+            
+            uploaded_images.append(image_data)
+        
+        # Save to database
+        if uploaded_images:
+            saved_images = FundraiserImage.create_multiple(
+                fundraiser_id=fundraiser_id,
+                image_data=uploaded_images
+            )
+            
+            return jsonify({
+                'images': [img.to_dict() for img in saved_images],
+                'count': len(saved_images),
+                'message': f'{len(saved_images)} image(s) uploaded successfully',
+                'status': 'success'
+            }), 201
+        else:
+            return jsonify({
+                'error': 'Failed to upload any images',
+                'status': 'error'
+            }), 400
+            
+    except Exception as e:
+        print(f"ERROR in add_fundraiser_images:")
+        print(f"Error: {e}")
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
+
+# Delete a fundraiser image
+@fundraisers_bp.route('/fundraiser-images/<image_id>', methods=['DELETE'])
+@jwt_required()
+def delete_fundraiser_image(image_id):
+    """Delete a specific fundraiser image"""
+    print("=== DELETE FUNDRAISER IMAGE ENDPOINT CALLED ===")
+    print(f"Image ID: {image_id}")
+    print(f"Request Method: {request.method}")
+    print(f"Request Headers: {dict(request.headers)}")
+    print(f"Request Cookies: {request.cookies}")
+    
+    try:
+        # Get current user
+        current_user_id = get_jwt_identity()
+        print(f"Current User ID from JWT: {current_user_id}")
+        
+        # Find the image
+        image = FundraiserImage.find_by_id(image_id)
+        if not image:
+            print(f"Image {image_id} not found")
+            return jsonify({'error': 'Image not found', 'status': 'error'}), 404
+        
+        print(f"Image found. Fundraiser ID: {image.fundraiser_id}")
+        
+        # Verify user owns the fundraiser that this image belongs to
+        fundraiser = Fundraiser.find_by_id(image.fundraiser_id)
+        if not fundraiser:
+            print(f"Fundraiser {image.fundraiser_id} not found")
+            return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
+        
+        print(f"Fundraiser found. Organizer ID: {fundraiser.organizer_id}")
+        
+        if fundraiser.organizer_id != current_user_id:
+            print(f"Authorization failed: {fundraiser.organizer_id} != {current_user_id}")
+            return jsonify({'error': 'Unauthorized: You do not own this fundraiser', 'status': 'error'}), 403
+        
+        print("Authorization successful")
+        
+        # Delete the image
+        if image.delete():
+            print("Image deleted successfully")
+            return jsonify({
+                'message': 'Image deleted successfully',
+                'status': 'success'
+            }), 200
+        else:
+            print("Image delete operation returned False")
+            return jsonify({
+                'error': 'Failed to delete image',
+                'status': 'error'
+            }), 400
+            
+    except Exception as e:
+        print(f"ERROR in delete_fundraiser_image:")
+        print(f"Error: {e}")
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
+
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['PATCH'])
 def update_fundraiser(fundraiser_id):
-    """Update fundraiser fields (status, approval, or money_raised)"""
+    """Update fundraiser fields - supports both partial and full updates"""
     try:
         data = request.get_json() or {}
         fundraiser = Fundraiser.find_by_id(fundraiser_id)
         if not fundraiser:
             return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
 
-        # Handle partial updates
         updated = False
 
+        # Update basic fields (title, description, image)
+        if 'title' in data:
+            fundraiser.title = data['title']
+            updated = True
+        
+        if 'description' in data:
+            fundraiser.description = data['description']
+            updated = True
+        
+        if 'image' in data:
+            fundraiser.image = data['image']
+            updated = True
+
+        # Update goal type - handle switching between goal_money and goal_date
+        # Make sure at least one goal is set to satisfy the one_goal constraint
+        if data.get('goal_money') is not None and data.get('goal_date') is not None:
+            return jsonify({'error': 'Cannot set both goal_money and goal_date'}), 400
+
+        # Only update goal fields if explicitly provided in the request
+        if 'goal_money' in data:
+            if data['goal_money'] is not None:
+                fundraiser.goal_money = float(data['goal_money'])
+                fundraiser.goal_date = None  # Clear goal_date when setting goal_money
+                updated = True
+            elif fundraiser.goal_date is None:
+                # If trying to set goal_money to null, ensure goal_date has a value
+                return jsonify({'error': 'Cannot clear goal_money without setting goal_date'}), 400
+        
+        if 'goal_date' in data:
+            if data['goal_date'] is not None:
+                fundraiser.goal_date = data['goal_date']
+                fundraiser.goal_money = None  # Clear goal_money when setting goal_date
+                updated = True
+            elif fundraiser.goal_money is None:
+                # If trying to set goal_date to null, ensure goal_money has a value
+                return jsonify({'error': 'Cannot clear goal_date without setting goal_money'}), 400
+
+        # Update status fields
         if 'fundraiser_status' in data:
             updated |= fundraiser.update_status(data['fundraiser_status'])
+        
         if 'approval_status' in data:
             updated |= fundraiser.update_approval(data['approval_status'])
+        
         if 'money_raised' in data:
             updated |= fundraiser.update_money_raised(float(data['money_raised']))
 
@@ -258,6 +467,9 @@ def update_fundraiser(fundraiser_id):
                 'status': 'warning'
             }), 400
 
+        # Save changes to database
+        fundraiser.update()
+
         return jsonify({
             'fundraiser': fundraiser.to_dict(),
             'message': 'Fundraiser updated successfully',
@@ -265,6 +477,9 @@ def update_fundraiser(fundraiser_id):
         }), 200
 
     except Exception as e:
+        print(f"ERROR in update_fundraiser:")
+        print(f"Error: {e}")
+        traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
 
@@ -288,5 +503,31 @@ def delete_fundraiser(fundraiser_id):
             }), 400
 
     except Exception as e:
-        print
+        print(f"ERROR in delete_fundraiser:")
+        print(f"Error: {e}")
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+    
+@fundraisers_bp.route('/fundraisers/public', methods=['GET'])
+def get_public_fundraisers():
+    """Return all fundraisers for guests / public view"""
+    try:
+        status = request.args.get('status')
+        approval = request.args.get('approval')
+
+        if status and approval:
+            fundraisers = Fundraiser.find_by_status(status, approval)
+        elif status:
+            fundraisers = Fundraiser.find_by_status(status)
+        else:
+            fundraisers = Fundraiser.find_all()
+
+        return jsonify({
+            'fundraisers': [f.to_dict() for f in fundraisers],
+            'count': len(fundraisers),
+            'status': 'success'
+        }), 200
+    except Exception as e:
+        print("ERROR in get_public_fundraisers:", e)
+        traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
