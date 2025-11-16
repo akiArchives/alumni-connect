@@ -16,7 +16,6 @@ export function LoginForm({form, errors, handleChange, loading}: FormProps) {
 
     return(
         <>
-        <h1 className='sm:col-span-full text-center text-3xl text-gray-500'>LOG IN</h1>
 
         <InputField grid_span='sm:col-span-full' 
             type='text' 

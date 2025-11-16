@@ -14,14 +14,6 @@ function App() {
       console.error(err);
     }
   }
-  // TODO: For user authentication, use the backend API to get the user data
-  const mockUser = {
-    name: "Lebron James",
-    status: "admin" as const,
-  };
-
-  // If the user is logged in, show the header and the main content
-  // Set the user to null to show the logged out state
 
   return (
     <>

@@ -15,7 +15,7 @@ const router = createBrowserRouter([
   { path: "/herosection", element: <HeroSection /> },
   {
     path: "/",
-    element: <HomePage />,
+    element: <HeroSection />,
   },
   { path: "/fundraisers", element: <FundraisersPage /> },
   { path: "/Home", element: <HomePage /> },
