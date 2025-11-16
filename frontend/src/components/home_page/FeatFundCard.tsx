@@ -47,7 +47,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
           }}
         />
       </div>
-      <div className=" flex flex-1 flex-col px-[44px] py-[10px] gap-y-[13px]">
+      <div className="flex-shrink-0 px-[44px] py-[10px]">
         <div className="text-start ">
           <h2 className="leading-[28px]">{fundraiser.title}</h2>
           <p className="leading-[22px]">{fundraiser.organizer_name}</p>
@@ -66,7 +66,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
           </div>
         </div>
       </div>
-      <div className="mt-auto">
+      <div className="flex flex-grow flex-col justify-end">
         <div className="w-full bg-[#D37F7F] overflow-hidden rounded-b-lg h-3">
           <div
             className={"bg-[#800000] h-3 rounded-bl-lg"}

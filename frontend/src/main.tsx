@@ -11,6 +11,7 @@ import Fail from "./Auth/404.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import FundraisersPage from "./pages/FundraisersPage.tsx";
+
 const router = createBrowserRouter([
   { path: "/herosection", element: <HeroSection /> },
   {

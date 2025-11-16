@@ -27,13 +27,16 @@ export interface inputFieldProps {
 export function InputField({grid_span, isLoading, type, pattern, minLength, placeholder, name, value, error, onChange}: inputFieldProps){
     return(
         <div className={`${grid_span} relative`}>
-            <motion.input whileHover={{scale: 1.025}} 
+            <motion.input 
                     animate={error ? { x: [0, -2, 2, -2, 2, 0] } : { x: 0 }}
+                    transition={{ duration: 0.5 }}
                     type={type} pattern={pattern} placeholder={placeholder}  disabled={isLoading}
                     minLength={minLength} name={name} value={value} onChange={onChange} 
-                    className={`peer block w-full h-10 rounded-lg bg-black/5 px-3 py-1.5 text-base hover:bg-sky-200 
-                        text-black placeholder:text-gray-500 outline-2 ${error? 'outline-red-500' : 'outline-black/10'} 
-                        focus:outline-2 disabled:opacity-70 disabled:cursor-not-allowed`} />
+                    className={`peer block w-full h-10 rounded-lg bg-black/5 px-3 py-1.5 text-base 
+                        text-black placeholder:text-gray-500 transition-colors duration-200
+                        ring-1 ring-inset ${error ? 'ring-red-500' : 'ring-black/10'}
+                        hover:ring-red-800 focus:ring-2 focus:ring-red-800
+                        disabled:opacity-70 disabled:cursor-not-allowed outline-none`} />
 
             {error && (
                 <div className="absolute left-0 bottom-full mb-1 w-max max-w-[200px]
