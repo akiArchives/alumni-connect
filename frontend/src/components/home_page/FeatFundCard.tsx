@@ -20,7 +20,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
   return (
     <div
       className={
-        " featured-card flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] g-[11px]  " +
+        " featured-card flex flex-col bg-white rounded-lg shadow-lg overflow-hidden border-[1px] border-[#AAAAAA] " +
         (isLarge ? "md:row-span-2" : "")
       }
       onClick={handleCardClick}
@@ -47,10 +47,10 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
           }}
         />
       </div>
-      <div className="flex-shrink-0 px-[44px] py-[10px]">
-        <div className="text-start ">
-          <h2 className="leading-[28px]">{fundraiser.title}</h2>
-          <p className="leading-[22px]">{fundraiser.organizer_name}</p>
+      <div className="flex flex-grow flex-col p-[24px] gap-y-2">
+        <div className="text-start">
+          <h2>{fundraiser.title}</h2>
+          <p>{fundraiser.organizer_name}</p>
         </div>
 
         <div className="grid grid-cols-2">
@@ -66,14 +66,13 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
           </div>
         </div>
       </div>
-      <div className="flex flex-grow flex-col justify-end">
-        <div className="w-full bg-[#D37F7F] overflow-hidden rounded-b-lg h-3">
-          <div
-            className={"bg-[#800000] h-3 rounded-bl-lg"}
-            style={{ width: `${calculateProgress(fundraiser)}%` }}
-          />
-        </div>
+      <div className="w-full bg-[#D37F7F] overflow-hidden rounded-b-lg h-3">
+        <div
+          className={"bg-[#800000] h-3 rounded-bl-lg"}
+          style={{ width: `${calculateProgress(fundraiser)}%` }}
+        />
       </div>
+
     </div>
   );
 };

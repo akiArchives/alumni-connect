@@ -27,12 +27,10 @@ const FeaturedFundraisers = ({ fundraiser }: FeaturedProp) => {
           <h3 className="text-left">Featured Fundraisers</h3>
         </div>
         <div>
-          <Link to="/fundraisers">
-            <h3 className="text-right ">View All</h3>
-          </Link>
+          <Link to="/fundraisers" className="text-right text-xl font-medium text-red-800 hover:text-red-900 hover:underline transition-colors block">VIEW ALL</Link>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-8 md:max-h-[480px]">
+      <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] md:grid-rows-2 gap-8 md:max-h-[480px]">
         {slicedFundraisers.map((fundraiser, index) => (
           <FeatFundCard
             key={fundraiser.fundraiser_id}
