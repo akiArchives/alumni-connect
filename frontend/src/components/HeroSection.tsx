@@ -3,9 +3,19 @@ import graduates from "../assets/Side-Photo.png";
 import logo from "../assets/iit-logo-stroke-II.webp";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { useAuth } from "../Auth/auth_lib/context/auth_context";
 
 const HeroSection: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleStartFundraiser = () => {
+    if (user) {
+      navigate("/fundraiserform");
+    } else {
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="relative w-full overflow-hidden">
@@ -55,7 +65,7 @@ const HeroSection: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
             <button
-              onClick={() => navigate("/login")}
+              onClick={handleStartFundraiser}
               id="Start Fundraiser Button"
               className="bg-[#911515] text-white text-lg sm:text-xl font-inter font-bold w-full sm:w-[260px] h-[52px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-2"
             >

@@ -53,6 +53,7 @@ function SignUp() {
             
         } catch(err: any){
             console.error(err.message)
+            navigate("/fail")
         } finally {
             setLoading(false)
         }
