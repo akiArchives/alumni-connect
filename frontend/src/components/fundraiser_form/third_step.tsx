@@ -1,39 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 import type { StepProps } from "../../types/formData";
 
-const ThirdStep: React.FC<StepProps> = ({ errors, onFileChange }) => {
-  const [iconPreview, setIconPreview] = useState<string | null>(null);
-  const [albumPreviews, setAlbumPreviews] = useState<string[]>([]);
-
+const ThirdStep: React.FC<StepProps> = ({
+  errors,
+  onFileChange,
+  iconPreview = null,
+  albumPreviews = [],
+}) => {
   const handleIconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setIconPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
     onFileChange(e, "fundraiserIcon");
   };
 
   const handleAlbumChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      const previews: string[] = [];
-      const fileArray = Array.from(files);
-
-      fileArray.forEach((file) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          previews.push(reader.result as string);
-          if (previews.length === fileArray.length) {
-            setAlbumPreviews(previews);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
     onFileChange(e, "imageAlbum");
   };
 

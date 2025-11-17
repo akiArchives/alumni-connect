@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import FirstStep from "./first_step";
 import SecondStep from "./second_step";
@@ -49,6 +49,9 @@ const FundraiserForm = () => {
   const [notVerified, setNotVerified] = useState(false);
   const [notVerifiedMessage, setNotVerifiedMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const lastSubmitTimeRef = useRef(0);
+  const [iconPreview, setIconPreview] = useState<string | null>(null);
+  const [albumPreviews, setAlbumPreviews] = useState<string[]>([]);
   const [formData, setFormData] = useState<FormData>({
     // Step 1
     firstName: "",
@@ -101,12 +104,40 @@ const FundraiserForm = () => {
         ...formData,
         fundraiserIcon: file,
       });
+
+      // Create preview for icon
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setIconPreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setIconPreview(null);
+      }
     } else if (fieldName === "imageAlbum") {
       const files = e.target.files ? Array.from(e.target.files) : [];
       setFormData({
         ...formData,
         imageAlbum: files,
       });
+
+      // Create previews for album images
+      if (files.length > 0) {
+        const previews: string[] = [];
+        files.forEach((file) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            previews.push(reader.result as string);
+            if (previews.length === files.length) {
+              setAlbumPreviews(previews);
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      } else {
+        setAlbumPreviews([]);
+      }
     }
     // Clear error when user selects a file
     if (errors[fieldName]) {
@@ -137,27 +168,93 @@ const FundraiserForm = () => {
   };
 
   const handleNext = () => {
+    console.log("=== handleNext called ===");
+    console.log("Current step before validation:", currentStep);
+    console.log("Total steps:", totalSteps);
+
     if (validateCurrentStep() && currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1);
+      const nextStep = currentStep + 1;
+      console.log("Validation passed - advancing to step:", nextStep);
+      setCurrentStep(nextStep);
+      setIsSubmitting(false); // Reset submitting state when navigating
+
+      // Update the last submit time to prevent immediate submission after navigation
+      lastSubmitTimeRef.current = Date.now();
+
       window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      console.log("Cannot advance - validation failed or already on last step");
     }
   };
 
   const handlePrevious = () => {
+    console.log("=== handlePrevious called ===");
+    console.log("Current step before going back:", currentStep);
+
     if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
+      const prevStep = currentStep - 1;
+      console.log("Going back to step:", prevStep);
+      setCurrentStep(prevStep);
       setErrors({}); // Clear errors when going back
+      setIsSubmitting(false); // Reset submitting state when navigating
+
+      // Update the last submit time to prevent immediate submission after navigation
+      lastSubmitTimeRef.current = Date.now();
+
       window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      console.log("Cannot go back - already on first step");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    // Prevent Enter key from submitting form except on last step
+    if (e.key === "Enter" && currentStep !== totalSteps) {
+      e.preventDefault();
+      // Optionally trigger Next button instead
+      if (currentStep < totalSteps) {
+        handleNext();
+      }
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
 
-    if (isSubmitting) return; // Prevent duplicate clicks
-    if (!validateCurrentStep()) return;
+    // Debounce mechanism: prevent submissions within 500ms
+    const now = Date.now();
+    if (now - lastSubmitTimeRef.current < 500) {
+      console.log(
+        "Form submission blocked - debounced (too soon after last attempt)"
+      );
+      return;
+    }
+    lastSubmitTimeRef.current = now;
+
+    // Only allow submission on the last step
+    if (currentStep !== totalSteps) {
+      console.log(
+        "Form submission blocked - not on final step. Current step:",
+        currentStep
+      );
+      return;
+    }
+
+    console.log("Form submission started on step:", currentStep);
+
+    if (isSubmitting) {
+      console.log("Form submission blocked - already submitting");
+      return; // Prevent duplicate clicks
+    }
+
+    if (!validateCurrentStep()) {
+      console.log("Form submission blocked - validation failed");
+      return;
+    }
 
     setIsSubmitting(true);
+    console.log("isSubmitting set to true");
     try {
       const formDataToSend = new FormData();
       formDataToSend.append("firstName", formData.firstName);
@@ -300,7 +397,7 @@ const FundraiserForm = () => {
                 </div>
 
                 {/* Form Content */}
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
                   {currentStep === 1 && (
                     <FirstStep
                       formData={formData}
@@ -323,6 +420,8 @@ const FundraiserForm = () => {
                       errors={errors}
                       onChange={handleChange}
                       onFileChange={handleFileChange}
+                      iconPreview={iconPreview}
+                      albumPreviews={albumPreviews}
                     />
                   )}
 
