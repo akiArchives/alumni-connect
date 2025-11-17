@@ -25,8 +25,8 @@ import {
   type Donation,
   type AdminStats,
   type GraphDataPoint,
-} from "../../services/api";
-import type { Fundraiser } from "../../types/fundraiser";
+} from "../../services/api.ts";
+import type { Fundraiser } from "../../types/fundraiser.ts";
 
 const AdminDashboard: React.FC = () => {
   const [users, setUsers] = useState<UserAccount[]>([]);

@@ -214,6 +214,8 @@ def create_fundraiser():
         fundraiser = Fundraiser.create(
             title=form_data.get('fundraiserTitle'),
             organizer_id=organizer_id,
+            organizer_first_name=user.first_name,
+            organizer_last_name=user.last_name,
             goal_money=goal_money,
             goal_date=goal_date,
             description=form_data.get('description'),
