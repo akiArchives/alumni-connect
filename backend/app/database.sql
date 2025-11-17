@@ -112,6 +112,8 @@ CREATE TABLE IF NOT EXISTS token_blocklist (
 CREATE TABLE IF NOT EXISTS fundraiser (
     fundraiser_id VARCHAR(9) PRIMARY KEY DEFAULT generate_fund_id (),
     organizer_id VARCHAR(5) REFERENCES users (userID) ON DELETE CASCADE,
+    organizer_first_name VARCHAR(100),
+    organizer_last_name VARCHAR(100),
     title VARCHAR(256) NOT NULL,
     goal_money DECIMAL(10, 2) DEFAULT NULL,
     goal_date TIMESTAMP DEFAULT NULL,
