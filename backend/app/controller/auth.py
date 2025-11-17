@@ -165,4 +165,4 @@ def protected():
     else: 
         status = "unverified"
 
-    return jsonify(logged_in_as=full_name, status=status), 200
+    return jsonify(logged_in_as=full_name, status=status, is_admin=user.admin), 200

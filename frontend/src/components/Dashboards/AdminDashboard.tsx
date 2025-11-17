@@ -9,7 +9,6 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-
 import Navbar from "../Header.tsx";
 import ex from "../../assets/X.svg";
 import check from "../../assets/Check.svg";
@@ -38,6 +37,28 @@ const AdminDashboard: React.FC = () => {
   const [usersGraph, setUsersGraph] = useState<GraphDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showOnlyApproved, setShowOnlyApproved] = useState(false);
+
+  // Pagination states
+  const [usersPage, setUsersPage] = useState(1);
+  const [fundraisersPage, setFundraisersPage] = useState(1);
+  const [donationsPage, setDonationsPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Sorting states
+  const [usersSortField, setUsersSortField] = useState<keyof UserAccount | null>(null);
+  const [usersSortDirection, setUsersSortDirection] = useState<'asc' | 'desc'>('asc');
+
+  // Reset fundraisers page when filter changes
+  const handleFilterChange = (checked: boolean) => {
+    setShowOnlyApproved(checked);
+    setFundraisersPage(1);
+  };
+
+  const [fundraisersSortField, setFundraisersSortField] = useState<keyof Fundraiser | null>(null);
+  const [fundraisersSortDirection, setFundraisersSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [donationsSortField, setDonationsSortField] = useState<keyof Donation | null>(null);
+  const [donationsSortDirection, setDonationsSortDirection] = useState<'asc' | 'desc'>('asc');
 
   useEffect(() => {
     fetchAllData();
@@ -101,6 +122,105 @@ const AdminDashboard: React.FC = () => {
       alert("Failed to update fundraiser approval status");
     }
   };
+
+  // Sorting function
+  const sortData = <T,>(data: T[], field: keyof T | null, direction: 'asc' | 'desc'): T[] => {
+    if (!field) return data;
+    
+    return [...data].sort((a, b) => {
+      const aVal = a[field];
+      const bVal = b[field];
+      
+      if (aVal === null || aVal === undefined) return 1;
+      if (bVal === null || bVal === undefined) return -1;
+      
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
+        return direction === 'asc' 
+          ? aVal.localeCompare(bVal)
+          : bVal.localeCompare(aVal);
+      }
+      
+      if (typeof aVal === 'number' && typeof bVal === 'number') {
+        return direction === 'asc' ? aVal - bVal : bVal - aVal;
+      }
+      
+      return 0;
+    });
+  };
+
+  // Handle sort
+  const handleSort = (
+    table: 'users' | 'fundraisers' | 'donations',
+    field: string
+  ) => {
+    if (table === 'users') {
+      const newDirection = usersSortField === field && usersSortDirection === 'asc' ? 'desc' : 'asc';
+      setUsersSortField(field as keyof UserAccount);
+      setUsersSortDirection(newDirection);
+    } else if (table === 'fundraisers') {
+      const newDirection = fundraisersSortField === field && fundraisersSortDirection === 'asc' ? 'desc' : 'asc';
+      setFundraisersSortField(field as keyof Fundraiser);
+      setFundraisersSortDirection(newDirection);
+    } else if (table === 'donations') {
+      const newDirection = donationsSortField === field && donationsSortDirection === 'asc' ? 'desc' : 'asc';
+      setDonationsSortField(field as keyof Donation);
+      setDonationsSortDirection(newDirection);
+    }
+  };
+
+  // Get paginated data
+  const paginateData = <T,>(data: T[], page: number): T[] => {
+    const startIndex = (page - 1) * itemsPerPage;
+    return data.slice(startIndex, startIndex + itemsPerPage);
+  };
+
+  // Sorted and paginated data
+  const sortedUsers = sortData(users, usersSortField, usersSortDirection);
+  const paginatedUsers = paginateData(sortedUsers, usersPage);
+  const usersTotalPages = Math.ceil(sortedUsers.length / itemsPerPage);
+
+  const filteredFundraisers = fundraisers.filter(f => !showOnlyApproved || f.approval_status === 'approved');
+  const sortedFundraisers = sortData(filteredFundraisers, fundraisersSortField, fundraisersSortDirection);
+  const paginatedFundraisers = paginateData(sortedFundraisers, fundraisersPage);
+  const fundraisersTotalPages = Math.ceil(sortedFundraisers.length / itemsPerPage);
+
+  const sortedDonations = sortData(donations, donationsSortField, donationsSortDirection);
+  const paginatedDonations = paginateData(sortedDonations, donationsPage);
+  const donationsTotalPages = Math.ceil(sortedDonations.length / itemsPerPage);
+
+  // Pagination component
+  const Pagination: React.FC<{
+    currentPage: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+  }> = ({ currentPage, totalPages, onPageChange }) => (
+    <div className="flex justify-center items-center gap-2 mt-4">
+      <button
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage === 1}
+        className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Previous
+      </button>
+      <span className="text-sm text-gray-600">
+        Page {currentPage} of {totalPages}
+      </span>
+      <button
+        onClick={() => onPageChange(currentPage + 1)}
+        disabled={currentPage === totalPages}
+        className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Next
+      </button>
+    </div>
+  );
+
+  // Sort indicator
+  const SortIndicator: React.FC<{ field: string; activeField: string | null; direction: 'asc' | 'desc' }> = 
+    ({ field, activeField, direction }) => {
+      if (activeField !== field) return <span className="ml-1 text-gray-400">↕</span>;
+      return <span className="ml-1">{direction === 'asc' ? '↑' : '↓'}</span>;
+    };
 
   const statsCards = stats ? [
     { title: "Total Verified Users", value: stats.verified_users },
@@ -205,17 +325,53 @@ const AdminDashboard: React.FC = () => {
             <table className="w-full text-sm border-collapse table-fixed text-center">
               <thead>
                 <tr className="border-b">
-                  <th className="py-2">User Name</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">ID Number</th>
-                  <th className="py-2">Email</th>
-                  <th className="py-2">Fundraisers</th>
-                  <th className="py-2">Year Graduated</th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('users', 'first_name')}
+                  >
+                    User Name
+                    <SortIndicator field="first_name" activeField={usersSortField} direction={usersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('users', 'verified')}
+                  >
+                    Status
+                    <SortIndicator field="verified" activeField={usersSortField} direction={usersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('users', 'id_num')}
+                  >
+                    ID Number
+                    <SortIndicator field="id_num" activeField={usersSortField} direction={usersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('users', 'email')}
+                  >
+                    Email
+                    <SortIndicator field="email" activeField={usersSortField} direction={usersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('users', 'fundraiser_count')}
+                  >
+                    Fundraisers
+                    <SortIndicator field="fundraiser_count" activeField={usersSortField} direction={usersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('users', 'year_grad')}
+                  >
+                    Year Graduated
+                    <SortIndicator field="year_grad" activeField={usersSortField} direction={usersSortDirection} />
+                  </th>
                   <th className="py-2">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
+                {paginatedUsers.map((u) => (
                   <tr key={u.userid} className="border-b">
                     <td className="py-2">{u.first_name} {u.last_name}</td>
                     <td className="py-2">
@@ -248,26 +404,80 @@ const AdminDashboard: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <Pagination 
+            currentPage={usersPage} 
+            totalPages={usersTotalPages} 
+            onPageChange={setUsersPage}
+          />
         </section>
 
         {/* Fundraisers Table */}
         <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
-          <h2 className="font-semibold text-gray-700 mb-4">FUNDRAISERS</h2>
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="font-semibold text-gray-700">FUNDRAISERS</h2>
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  checked={showOnlyApproved}
+                  onChange={(e) => handleFilterChange(e.target.checked)}
+                  className="w-4 h-4 cursor-pointer"
+                />
+                Show only approved fundraisers
+              </label>
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse table-fixed text-center">
               <thead>
                 <tr className="border-b">
-                  <th className="py-2">Fundraisers</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">Made by</th>
-                  <th className="py-2">Raised</th>
-                  <th className="py-2">Goal</th>
-                  <th className="py-2">End Date</th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('fundraisers', 'title')}
+                  >
+                    Fundraisers
+                    <SortIndicator field="title" activeField={fundraisersSortField} direction={fundraisersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('fundraisers', 'fundraiser_status')}
+                  >
+                    Status
+                    <SortIndicator field="fundraiser_status" activeField={fundraisersSortField} direction={fundraisersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('fundraisers', 'organizer_name')}
+                  >
+                    Made by
+                    <SortIndicator field="organizer_name" activeField={fundraisersSortField} direction={fundraisersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('fundraisers', 'money_raised')}
+                  >
+                    Raised
+                    <SortIndicator field="money_raised" activeField={fundraisersSortField} direction={fundraisersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('fundraisers', 'goal_money')}
+                  >
+                    Goal
+                    <SortIndicator field="goal_money" activeField={fundraisersSortField} direction={fundraisersSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('fundraisers', 'goal_date')}
+                  >
+                    End Date
+                    <SortIndicator field="goal_date" activeField={fundraisersSortField} direction={fundraisersSortDirection} />
+                  </th>
                   <th className="py-2">Approval</th>
                 </tr>
               </thead>
               <tbody>
-                {fundraisers.map((f) => (
+                {paginatedFundraisers.map((f) => (
                   <tr key={f.fundraiser_id} className="border-b">
                     <td className="py-2">{f.title}</td>
                     <td className="py-2">
@@ -302,6 +512,11 @@ const AdminDashboard: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <Pagination 
+            currentPage={fundraisersPage} 
+            totalPages={fundraisersTotalPages} 
+            onPageChange={setFundraisersPage}
+          />
         </section>
 
         {/* Donation History Table */}
@@ -311,16 +526,40 @@ const AdminDashboard: React.FC = () => {
             <table className="w-full text-sm border-collapse table-fixed text-center">
               <thead>
                 <tr className="border-b">
-                  <th className="py-2">Donor Name</th>
-                  <th className="py-2">Fundraiser Donated To</th>
-                  <th className="py-2">Amount Donated</th>
-                  <th className="py-2">Date</th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('donations', 'first_name')}
+                  >
+                    Donor Name
+                    <SortIndicator field="first_name" activeField={donationsSortField} direction={donationsSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('donations', 'fundraiser_title')}
+                  >
+                    Fundraiser Donated To
+                    <SortIndicator field="fundraiser_title" activeField={donationsSortField} direction={donationsSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('donations', 'donated_amount')}
+                  >
+                    Amount Donated
+                    <SortIndicator field="donated_amount" activeField={donationsSortField} direction={donationsSortDirection} />
+                  </th>
+                  <th 
+                    className="py-2 cursor-pointer hover:bg-gray-50"
+                    onClick={() => handleSort('donations', 'donated_at')}
+                  >
+                    Date
+                    <SortIndicator field="donated_at" activeField={donationsSortField} direction={donationsSortDirection} />
+                  </th>
                   <th className="py-2">Anonymous</th>
                   <th className="py-2">Organization</th>
                 </tr>
               </thead>
               <tbody>
-                {donations.map((d) => (
+                {paginatedDonations.map((d) => (
                   <tr key={d.donor_id} className="border-b">
                     <td className="py-2">
                       {d.hide_name ? 'Anonymous' : `${d.first_name} ${d.last_name}`}
@@ -337,6 +576,11 @@ const AdminDashboard: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <Pagination 
+            currentPage={donationsPage} 
+            totalPages={donationsTotalPages} 
+            onPageChange={setDonationsPage}
+          />
         </section>
       </main>
     </div>

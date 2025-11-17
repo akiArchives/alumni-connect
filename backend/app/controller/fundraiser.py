@@ -24,23 +24,24 @@ def get_fundraisers():
         user_id = get_jwt_identity()
         user = User.get_specific_userID(user_id)
 
-        
-        if status and approval:
-            fundraisers = Fundraiser.find_by_status(status, approval)
-        elif status:
-            fundraisers = Fundraiser.find_by_status(status)
+        # Only show approved fundraisers for non-admin users
+        # Admin can see all fundraisers
+        if user and user.is_admin:
+            # Admin sees all fundraisers
+            if status and approval:
+                fundraisers = Fundraiser.find_by_status(status, approval)
+            elif status:
+                fundraisers = Fundraiser.find_by_status(status)
+            else:
+                fundraisers = Fundraiser.find_all()
         else:
-            fundraisers = Fundraiser.find_all()
-        
-
-        # Add album images to each fundraiser
-        fundraisers_with_images = []
-        for f in fundraisers:
-            fundraiser_dict = f.to_dict()
-            # Get album images for this fundraiser
-            album_images = FundraiserImage.find_by_fundraiser(f.fundraiser_id)
-            fundraiser_dict['album_images'] = [img.to_dict() for img in album_images]
-            fundraisers_with_images.append(fundraiser_dict)
+            # Non-admin users only see approved fundraisers
+            if status and approval:
+                fundraisers = Fundraiser.find_by_status(status, approval)
+            elif status:
+                fundraisers = Fundraiser.find_by_status(status, 'approved')
+            else:
+                fundraisers = Fundraiser.find_by_status(None, 'approved')
 
         # Add album images to each fundraiser
         fundraisers_with_images = []
@@ -57,7 +58,7 @@ def get_fundraisers():
             'status': 'success'
         }), 200
     except Exception as e:
-        print("ERROR in     get_fundraisers:", e)
+        print("ERROR in get_fundraisers:", e)
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
