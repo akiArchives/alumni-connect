@@ -41,11 +41,12 @@ function LogIn() {
             } else {
                 reset();
                 setLoading(false)
-                navigate("/");
+                navigate("/home");
             }
         } catch (err: any) {
             console.error(err.message);
             setLoading(false);
+            navigate("/fail")
         }  
     };
 
