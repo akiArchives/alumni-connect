@@ -30,4 +30,6 @@ export interface StepProps {
   errors: FormErrors;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => void;
+  iconPreview?: string | null;
+  albumPreviews?: string[];
 }
