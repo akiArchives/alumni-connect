@@ -15,7 +15,10 @@ import UserDashboard from "./components/Dashboards/UserDashboard.tsx";
 
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 const router = createBrowserRouter([
-  { path: "/herosection", element: <HeroSection /> },
+  {
+    path: "/",
+    element: <HeroSection />,
+  },
 
   {
     path: "/fundraiserform",
@@ -26,12 +29,8 @@ const router = createBrowserRouter([
     ),
   },
 
-  {
-    path: "/",
-    element: <HomePage />,
-  },
+  { path: "/home", element: <HomePage /> },
   { path: "/fundraisers", element: <FundraisersPage /> },
-  { path: "/Home", element: <HomePage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
   {
