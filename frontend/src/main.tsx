@@ -11,7 +11,7 @@ import Fail from "./Auth/Fail.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
-import UserDashboard from "./components/Dashboards/UserDashboard.tsx";
+import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 
 const router = createBrowserRouter([
