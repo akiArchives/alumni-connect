@@ -24,6 +24,23 @@ export const getFundraisers = async (): Promise<Fundraiser[]> => {
   }));
 };
 
+export const getMyFundraisers = async (): Promise<Fundraiser[]> => {
+  const response = await fetch(`${API_URL}/api/my-fundraisers`, {
+    credentials: 'include', // 👈 sends JWT cookies
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data: FundraisersResponse = await response.json();
+
+  return data.fundraisers.map(fundraiser => ({
+    ...fundraiser,
+    completed: fundraiser.fundraiser_status === 'completed',
+  }));
+};
+
 export const getFundraiser = async (id: string): Promise<Fundraiser> => {
   const response = await fetch(`${API_URL}/api/fundraisers/${id}`, {
     credentials: 'include',

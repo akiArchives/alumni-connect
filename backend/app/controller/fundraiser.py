@@ -63,6 +63,36 @@ def get_fundraisers():
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
 
+@fundraisers_bp.route('/my-fundraisers', methods=['GET'])
+@jwt_required()
+def get_my_fundraisers():
+    """Get all fundraisers created by the current user (regardless of approval status)"""
+    try:
+        user_id = get_jwt_identity()
+        
+        # Get all fundraisers for this user (no approval filter)
+        fundraisers = Fundraiser.find_by_organizer(user_id)
+        
+        # Add album images to each fundraiser
+        fundraisers_with_images = []
+        for f in fundraisers:
+            fundraiser_dict = f.to_dict()
+            # Get album images for this fundraiser
+            album_images = FundraiserImage.find_by_fundraiser(f.fundraiser_id)
+            fundraiser_dict['album_images'] = [img.to_dict() for img in album_images]
+            fundraisers_with_images.append(fundraiser_dict)
+
+        return jsonify({
+            'fundraisers': fundraisers_with_images,
+            'count': len(fundraisers_with_images),
+            'status': 'success'
+        }), 200
+    except Exception as e:
+        print("ERROR in get_my_fundraisers:", e)
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
+
 @fundraisers_bp.route('/fundraisers/<fundraiser_id>', methods=['GET'])
 def get_fundraiser(fundraiser_id):
     """Get a specific fundraiser by ID with its images"""
