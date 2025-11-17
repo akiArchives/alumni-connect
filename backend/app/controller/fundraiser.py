@@ -43,15 +43,6 @@ def get_fundraisers():
             else:
                 fundraisers = Fundraiser.find_by_status(None, 'approved')
 
-        # Add album images to each fundraiser
-        fundraisers_with_images = []
-        for f in fundraisers:
-            fundraiser_dict = f.to_dict()
-            # Get album images for this fundraiser
-            album_images = FundraiserImage.find_by_fundraiser(f.fundraiser_id)
-            fundraiser_dict['album_images'] = [img.to_dict() for img in album_images]
-            fundraisers_with_images.append(fundraiser_dict)
-
         return jsonify({
             'fundraisers': fundraisers_with_images,
             'count': len(fundraisers_with_images),
@@ -541,17 +532,43 @@ def delete_fundraiser(fundraiser_id):
     
 @fundraisers_bp.route('/fundraisers/public', methods=['GET'])
 def get_public_fundraisers():
-    """Return all fundraisers for guests / public view"""
+    """Return fundraisers for public view - approved only for non-admins, all for admins"""
     try:
+        # Check if user is authenticated and is an admin
+        is_admin = False
+        try:
+            # Try to get JWT identity (will fail if no token)
+            from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+            verify_jwt_in_request(optional=True)  # Don't throw error if no token
+            user_id = get_jwt_identity()
+            
+            if user_id:
+                user = User.get_specific_userID(user_id)
+                if user and user.admin:
+                    is_admin = True
+        except:
+            # No valid JWT token - user is not authenticated
+            pass
+        
         status = request.args.get('status')
         approval = request.args.get('approval')
 
+        # If not admin, force approval to 'approved'
+        if not is_admin:
+            approval = 'approved'
+        
         if status and approval:
             fundraisers = Fundraiser.find_by_status(status, approval)
         elif status:
             fundraisers = Fundraiser.find_by_status(status)
+        elif approval:
+            fundraisers = Fundraiser.find_by_status('active', approval)
         else:
-            fundraisers = Fundraiser.find_all()
+            if is_admin:
+                fundraisers = Fundraiser.find_all()
+            else:
+                # Non-admins see only approved fundraisers
+                fundraisers = Fundraiser.find_by_status('active', 'approved')
 
         return jsonify({
             'fundraisers': [f.to_dict() for f in fundraisers],

@@ -12,10 +12,9 @@ import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
 import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
-import AdminDashboard from "./components/Dashboards/AdminDashboard.tsx";
+
 
 import FundraisersPage from "./pages/FundraisersPage.tsx";
-
 
 const router = createBrowserRouter([
   { path: "/", element: <HeroSection /> },
@@ -27,7 +26,11 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-  { path: "/home", element: <HomePage />},
+
+  {
+    path: "/home",
+    element: <HomePage />,
+  },
   { path: "/fundraisers", element: <FundraisersPage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
@@ -40,22 +43,13 @@ const router = createBrowserRouter([
     ),
   },
   { path: "/fail", element: <Fail /> },
-  { path: "/home", element: <HomePage />},
-  { 
-    path: "/UserDashboard", 
+  {
+    path: "/UserDashboard",
     element: (
       <ProtectedRoute>
         <UserDashboard />
       </ProtectedRoute>
-    )
-  },
-  { 
-    path: "/AdminDashboard", 
-    element: (
-      <ProtectedRoute>
-        <AdminDashboard />
-      </ProtectedRoute>
-    )
+    ),
   },
 ]);
 

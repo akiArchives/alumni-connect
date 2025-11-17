@@ -6,10 +6,13 @@ class Fundraiser:
     def __init__(self, fundraiser_id=None, organizer_id=None, title=None, 
                  goal_money=None, goal_date=None, money_raised=0.0, fundraiser_status='active',
                  approval_status='unapproved', description=None, image=None,
-                 time_created=None, organizer_name=None):  
+                 time_created=None, organizer_first_name=None, organizer_last_name=None):  
         self.fundraiser_id = fundraiser_id
         self.organizer_id = organizer_id
-        self.organizer_name = organizer_name 
+        self.organizer_first_name = organizer_first_name
+        self.organizer_last_name = organizer_last_name
+        # Computed property for backward compatibility
+        self.organizer_name = f"{organizer_first_name} {organizer_last_name}" if organizer_first_name and organizer_last_name else None
         self.title = title
         self.goal_money = goal_money
         self.goal_date = goal_date
@@ -26,7 +29,8 @@ class Fundraiser:
         return cls(
             fundraiser_id=data.get('fundraiser_id'),
             organizer_id=data.get('organizer_id'),
-            organizer_name=data.get('organizer_name'),      
+            organizer_first_name=data.get('organizer_first_name'),
+            organizer_last_name=data.get('organizer_last_name'),
             title=data.get('title'),
             goal_money=data.get('goal_money'),
             goal_date=data.get('goal_date'),
@@ -39,20 +43,21 @@ class Fundraiser:
         )
 
     @classmethod
-    def create(cls, title: str, organizer_id: str, goal_money: Optional[float] = None,
-               goal_date: Optional[datetime] = None, description: Optional[str] = None,
-               image: Optional[str] = None) -> 'Fundraiser':
+    def create(cls, title: str, organizer_id: str, organizer_first_name: str, organizer_last_name: str,
+               goal_money: Optional[float] = None, goal_date: Optional[datetime] = None, 
+               description: Optional[str] = None, image: Optional[str] = None) -> 'Fundraiser':
         """Create a new fundraiser"""
         query = """
             INSERT INTO fundraiser 
-            (title, organizer_id, goal_money, goal_date, description, image)
-            VALUES (%s, %s, %s, %s, %s, %s)
-            RETURNING fundraiser_id, title, organizer_id, goal_money, goal_date, money_raised,
-                      fundraiser_status, approval_status, description, image, time_created
+            (title, organizer_id, organizer_first_name, organizer_last_name, goal_money, goal_date, description, image)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                      goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                      description, image, time_created
         """
         result = execute_query(
             query, 
-            (title, organizer_id, goal_money, goal_date, description, image),
+            (title, organizer_id, organizer_first_name, organizer_last_name, goal_money, goal_date, description, image),
             fetch=True,
             fetch_one=True
         )
@@ -68,26 +73,22 @@ class Fundraiser:
         """Get fundraisers for a user filtered by status and optionally approval"""
         if approval_status:
             query = """
-                SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                       f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                       f.image, f.time_created,
-                       CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-                FROM fundraiser f
-                JOIN users u ON f.organizer_id = u.userID
-                WHERE f.organizer_id = %s AND f.fundraiser_status = %s AND f.approval_status = %s
-                ORDER BY f.time_created DESC
+                SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                       goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                       description, image, time_created
+                FROM fundraiser
+                WHERE organizer_id = %s AND fundraiser_status = %s AND approval_status = %s
+                ORDER BY time_created DESC
             """
             results = execute_query(query, (user_id, fundraiser_status, approval_status), fetch=True)
         else:
             query = """
-                SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                       f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                       f.image, f.time_created,
-                       CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-                FROM fundraiser f
-                JOIN users u ON f.organizer_id = u.userID
-                WHERE f.organizer_id = %s AND f.fundraiser_status = %s
-                ORDER BY f.time_created DESC
+                SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                       goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                       description, image, time_created
+                FROM fundraiser
+                WHERE organizer_id = %s AND fundraiser_status = %s
+                ORDER BY time_created DESC
             """
             results = execute_query(query, (user_id, fundraiser_status), fetch=True)
         
@@ -97,30 +98,26 @@ class Fundraiser:
 
     @classmethod
     def find_by_id(cls, fundraiser_id: str) -> Optional['Fundraiser']:
-        """Find fundraiser by ID with organizer name"""
+        """Find fundraiser by ID"""
         query = """
-            SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                   f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                   f.image, f.time_created,
-                   CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-            FROM fundraiser f
-            JOIN users u ON f.organizer_id = u.userID
-            WHERE f.fundraiser_id = %s
+            SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                   goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                   description, image, time_created
+            FROM fundraiser
+            WHERE fundraiser_id = %s
         """
         result = execute_query(query, (fundraiser_id,), fetch=True, fetch_one=True)
         return cls.from_dict(result) if result else None
 
     @classmethod
     def find_all(cls, limit: int = 20, offset: int = 0) -> List['Fundraiser']:
-        """Get all fundraisers with pagination and organizer names"""
+        """Get all fundraisers with pagination"""
         query = """
-            SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                   f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                   f.image, f.time_created,
-                   CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-            FROM fundraiser f
-            JOIN users u ON f.organizer_id = u.userID
-            ORDER BY f.time_created DESC
+            SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                   goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                   description, image, time_created
+            FROM fundraiser
+            ORDER BY time_created DESC
             LIMIT %s OFFSET %s
         """
         
@@ -129,45 +126,39 @@ class Fundraiser:
 
     @classmethod
     def find_by_organizer(cls, organizer_id: str) -> List['Fundraiser']:
-        """Find all fundraisers by organizer ID with organizer name"""
+        """Find all fundraisers by organizer ID"""
         query = """
-            SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                   f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                   f.image, f.time_created,
-                   CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-            FROM fundraiser f
-            JOIN users u ON f.organizer_id = u.userID
-            WHERE f.organizer_id = %s
-            ORDER BY f.time_created DESC
+            SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                   goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                   description, image, time_created
+            FROM fundraiser
+            WHERE organizer_id = %s
+            ORDER BY time_created DESC
         """
         results = execute_query(query, (organizer_id,), fetch=True)
         return [cls.from_dict(row) for row in results]
 
     @classmethod
     def find_by_status(cls, fundraiser_status: str, approval_status: Optional[str] = None) -> List['Fundraiser']:
-        """Find fundraisers by status with organizer names"""
+        """Find fundraisers by status"""
         if approval_status:
             query = """
-                SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                       f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                       f.image, f.time_created,
-                       CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-                FROM fundraiser f
-                JOIN users u ON f.organizer_id = u.userID
-                WHERE f.fundraiser_status = %s AND f.approval_status = %s
-                ORDER BY f.time_created DESC
+                SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                       goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                       description, image, time_created
+                FROM fundraiser
+                WHERE fundraiser_status = %s AND approval_status = %s
+                ORDER BY time_created DESC
             """
             results = execute_query(query, (fundraiser_status, approval_status), fetch=True)
         else:
             query = """
-                SELECT f.fundraiser_id, f.title, f.organizer_id, f.goal_money, f.goal_date, 
-                       f.money_raised, f.fundraiser_status, f.approval_status, f.description, 
-                       f.image, f.time_created,
-                       CONCAT(u.first_name, ' ', u.last_name) as organizer_name
-                FROM fundraiser f
-                JOIN users u ON f.organizer_id = u.userID
-                WHERE f.fundraiser_status = %s
-                ORDER BY f.time_created DESC
+                SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
+                       goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
+                       description, image, time_created
+                FROM fundraiser
+                WHERE fundraiser_status = %s
+                ORDER BY time_created DESC
             """
             results = execute_query(query, (fundraiser_status,), fetch=True)
         
@@ -182,15 +173,16 @@ class Fundraiser:
         """Update fundraiser"""
         query = """
             UPDATE fundraiser
-            SET title = %s, organizer_id = %s, goal_money = %s, goal_date = %s,
-                fundraiser_status = %s, approval_status = %s, description = %s, image = %s
+            SET title = %s, organizer_id = %s, organizer_first_name = %s, organizer_last_name = %s,
+                goal_money = %s, goal_date = %s, fundraiser_status = %s, approval_status = %s, 
+                description = %s, image = %s
             WHERE fundraiser_id = %s
         """
         rowcount = execute_query(
             query,
-            (self.title, self.organizer_id, self.goal_money, self.goal_date,
-             self.fundraiser_status, self.approval_status, self.description,
-             self.image, self.fundraiser_id),
+            (self.title, self.organizer_id, self.organizer_first_name, self.organizer_last_name,
+             self.goal_money, self.goal_date, self.fundraiser_status, self.approval_status, 
+             self.description, self.image, self.fundraiser_id),
             fetch=False
         )
         return rowcount > 0
