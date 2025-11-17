@@ -47,7 +47,7 @@ export const validateStep1 = (formData: FormData): FormErrors => {
     const year = parseInt(formData.yearGraduated);
     const currentYear = new Date().getFullYear();
     if (isNaN(year) || year < 1900 || year > currentYear) {
-      errors.yearGraduated = `Year must be between 1900 and ${currentYear + 10}`;
+      errors.yearGraduated = `Year must be between 1900 and ${currentYear}`;
     }
   }
 
