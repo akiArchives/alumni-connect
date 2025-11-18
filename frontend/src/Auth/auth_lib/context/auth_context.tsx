@@ -15,6 +15,7 @@ import { RefreshToken } from "../api/refreshTokens";
 interface User {
   name: string;
   status: "unverified" | "verified" | "admin";
+  is_admin: boolean;
 }
 
 interface AuthContextType {

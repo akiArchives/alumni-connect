@@ -24,6 +24,23 @@ export const getFundraisers = async (): Promise<Fundraiser[]> => {
   }));
 };
 
+export const getMyFundraisers = async (): Promise<Fundraiser[]> => {
+  const response = await fetch(`${API_URL}/api/my-fundraisers`, {
+    credentials: 'include', // 👈 sends JWT cookies
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data: FundraisersResponse = await response.json();
+
+  return data.fundraisers.map(fundraiser => ({
+    ...fundraiser,
+    completed: fundraiser.fundraiser_status === 'completed',
+  }));
+};
+
 export const getFundraiser = async (id: string): Promise<Fundraiser> => {
   const response = await fetch(`${API_URL}/api/fundraisers/${id}`, {
     credentials: 'include',
@@ -252,4 +269,156 @@ export const getPublicFundraisers = async () => {
     console.error(err);
     return [];
   }
+};
+
+// ============= ADMIN API =============
+
+export interface UserAccount {
+  userid: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  id_num: string;
+  year_grad: number;
+  verified: boolean;
+  admin: boolean;
+  date_created: string;
+  fundraiser_count: number;
+}
+
+export interface Donation {
+  donor_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  organization: string;
+  donated_amount: number;
+  hide_name: boolean;
+  hide_donation_amount: boolean;
+  message: string;
+  donation_status: boolean;
+  donated_at: string;
+  fundraiser_id: string;
+  fundraiser_title: string;
+}
+
+export interface AdminStats {
+  verified_users: number;
+  unverified_users: number;
+  ongoing_fundraisers: number;
+  completed_fundraisers: number;
+  pending_fundraisers: number;
+}
+
+export interface GraphDataPoint {
+  month: string;
+  sort_key: string;
+  completed?: number;
+  pending?: number;
+  verified?: number;
+  unverified?: number;
+}
+
+export const getAllUsers = async (): Promise<UserAccount[]> => {
+  const response = await fetch(`${API_URL}/api/admin/users`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.users;
+};
+
+export const verifyUser = async (userId: string, verified: boolean): Promise<void> => {
+  const response = await fetch(`${API_URL}/api/admin/users/${userId}/verify`, {
+    method: 'PATCH',
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
+    body: JSON.stringify({ verified }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+};
+
+export const getAllFundraisers = async (): Promise<Fundraiser[]> => {
+  const response = await fetch(`${API_URL}/api/admin/fundraisers`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.fundraisers;
+};
+
+export const approveFundraiser = async (fundraiserId: string, approvalStatus: 'approved' | 'unapproved'): Promise<void> => {
+  const response = await fetch(`${API_URL}/api/admin/fundraisers/${fundraiserId}/approve`, {
+    method: 'PATCH',
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
+    body: JSON.stringify({ approval_status: approvalStatus }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+};
+
+export const getAllDonations = async (): Promise<Donation[]> => {
+  const response = await fetch(`${API_URL}/api/admin/donations`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.donations;
+};
+
+export const getAdminStats = async (): Promise<AdminStats> => {
+  const response = await fetch(`${API_URL}/api/admin/stats`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.stats;
+};
+
+export const getFundraisersGraphData = async (): Promise<GraphDataPoint[]> => {
+  const response = await fetch(`${API_URL}/api/admin/graphs/fundraisers`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.data;
+};
+
+export const getUsersGraphData = async (): Promise<GraphDataPoint[]> => {
+  const response = await fetch(`${API_URL}/api/admin/graphs/users`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.data;
 };

@@ -34,7 +34,7 @@ function Header() {
 
         {user ? (
           <div className="profile-section">
-            <Link to="/userdashboard" className="profile-link">
+            <Link to={user.is_admin ? "/admindashboard" : "/userdashboard"} className="profile-link">
               <div className="avatar-block">
                 <div className="avatar">
                   <span className="initials">{getInitial(user.name)}</span>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Navbar from "../Header";
 import type { FundraiserUI } from "./types";
 import { mapApiFundraiserToUI } from "./types";
-import { getFundraisers, deleteFundraiser } from "../../services/api";
+import { getMyFundraisers, deleteFundraiser } from "../../services/api";
 import StatisticsCards from "./StatisticsCards";
 import FundraiserTable from "./FundraiserTable";
 import FundraiserDetail from "./FundraiserDetail";
@@ -17,7 +17,7 @@ const UserDashboard: React.FC = () => {
   useEffect(() => {
     const fetchFundraisers = async () => {
       try {
-        const apiFundraisers = await getFundraisers();
+        const apiFundraisers = await getMyFundraisers();
         const mapped = apiFundraisers.map(mapApiFundraiserToUI);
         setFundraisers(mapped);
       } catch (err) {

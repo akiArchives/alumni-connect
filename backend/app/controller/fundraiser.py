@@ -24,15 +24,46 @@ def get_fundraisers():
         user_id = get_jwt_identity()
         user = User.get_specific_userID(user_id)
 
-        
-        if status and approval:
-            fundraisers = Fundraiser.find_by_status(status, approval)
-        elif status:
-            fundraisers = Fundraiser.find_by_status(status)
+        # Only show approved fundraisers for non-admin users
+        # Admin can see all fundraisers
+        if user and user.is_admin:
+            # Admin sees all fundraisers
+            if status and approval:
+                fundraisers = Fundraiser.find_by_status(status, approval)
+            elif status:
+                fundraisers = Fundraiser.find_by_status(status)
+            else:
+                fundraisers = Fundraiser.find_all()
         else:
-            fundraisers = Fundraiser.find_all()
-        
+            # Non-admin users only see approved fundraisers
+            if status and approval:
+                fundraisers = Fundraiser.find_by_status(status, approval)
+            elif status:
+                fundraisers = Fundraiser.find_by_status(status, 'approved')
+            else:
+                fundraisers = Fundraiser.find_by_status(None, 'approved')
 
+        return jsonify({
+            'fundraisers': fundraisers_with_images,
+            'count': len(fundraisers_with_images),
+            'status': 'success'
+        }), 200
+    except Exception as e:
+        print("ERROR in get_fundraisers:", e)
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
+
+@fundraisers_bp.route('/my-fundraisers', methods=['GET'])
+@jwt_required()
+def get_my_fundraisers():
+    """Get all fundraisers created by the current user (regardless of approval status)"""
+    try:
+        user_id = get_jwt_identity()
+        
+        # Get all fundraisers for this user (no approval filter)
+        fundraisers = Fundraiser.find_by_organizer(user_id)
+        
         # Add album images to each fundraiser
         fundraisers_with_images = []
         for f in fundraisers:
@@ -48,7 +79,7 @@ def get_fundraisers():
             'status': 'success'
         }), 200
     except Exception as e:
-        print("ERROR in     get_fundraisers:", e)
+        print("ERROR in get_my_fundraisers:", e)
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
@@ -183,6 +214,8 @@ def create_fundraiser():
         fundraiser = Fundraiser.create(
             title=form_data.get('fundraiserTitle'),
             organizer_id=organizer_id,
+            organizer_first_name=user.first_name,
+            organizer_last_name=user.last_name,
             goal_money=goal_money,
             goal_date=goal_date,
             description=form_data.get('description'),
