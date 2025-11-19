@@ -17,6 +17,22 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
     navigate(`/fundraiser/${fundraiser.fundraiser_id}`);
   };
 
+  // Get the proper image URL
+  const getImageUrl = () => {
+    if (!fundraiser.image) {
+      return "/images/Placeholder Alt..png";
+    }
+
+    // Check if it's a full URL (Cloudinary) or a relative path (local)
+    if (fundraiser.image.startsWith("http")) {
+      return fundraiser.image;
+    } else {
+      return `${import.meta.env.VITE_API_URL || ""}/api/${fundraiser.image}`;
+    }
+  };
+
+  const imageUrl = getImageUrl();
+
   return (
     <div
       className={
@@ -39,7 +55,7 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
         }
       >
         <img
-          src={fundraiser.image || "/images/Placeholder Alt..png"}
+          src={imageUrl}
           alt={"image of " + fundraiser.title}
           className="w-full h-full object-cover "
           onError={(e) => {
@@ -55,13 +71,17 @@ const FeatFundCard = ({ fundraiser, isLarge }: Props) => {
 
         <div className="grid grid-cols-2">
           <div>
-            <h6 className="text-left">{formatMoney(fundraiser.money_raised)} raised</h6>
+            <h6 className="text-left">
+              {formatMoney(fundraiser.money_raised)} raised
+            </h6>
           </div>
           <div>
             <h6 className="text-right text-[#7C7C7C]">
               {fundraiser.goal_money
                 ? `${formatMoney(fundraiser.goal_money)} goal`
-                : formatDate(fundraiser.goal_date)}
+                : fundraiser.goal_date
+                ? formatDate(fundraiser.goal_date)
+                : "No goal set"}
             </h6>
           </div>
         </div>

@@ -1,6 +1,7 @@
 from app.database import execute_query
 from typing import List, Optional, Dict
 from datetime import datetime
+import psycopg2
 
 
 class FundraiserImage:
@@ -52,7 +53,7 @@ class FundraiserImage:
     def create(cls, fundraiser_id: str, filename: str, file_path: str,
                original_filename: str = None, file_size: int = None,
                mime_type: str = None, display_order: int = 0) -> 'FundraiserImage':
-        """Create a new fundraiser image"""
+        """Create a new fundraiser image with retry logic for duplicate key errors"""
         query = """
             INSERT INTO fundraiser_images 
             (fundraiser_id, filename, file_path, original_filename, 
@@ -61,14 +62,30 @@ class FundraiserImage:
             RETURNING image_id, fundraiser_id, filename, file_path, 
                       original_filename, file_size, mime_type, display_order, uploaded_at
         """
-        result = execute_query(
-            query,
-            (fundraiser_id, filename, file_path, original_filename, 
-             file_size, mime_type, display_order),
-            fetch=True,
-            fetch_one=True
-        )
-        return cls.from_dict(result)
+        
+        # Retry up to 3 times in case of duplicate key errors
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                result = execute_query(
+                    query,
+                    (fundraiser_id, filename, file_path, original_filename, 
+                     file_size, mime_type, display_order),
+                    fetch=True,
+                    fetch_one=True
+                )
+                return cls.from_dict(result)
+            except psycopg2.errors.UniqueViolation as e:
+                if attempt < max_retries - 1:
+                    print(f"Duplicate key error on attempt {attempt + 1}, retrying...")
+                    # The sequence will auto-increment on next attempt
+                    continue
+                else:
+                    print(f"Failed after {max_retries} attempts due to duplicate key")
+                    raise
+            except Exception as e:
+                # Re-raise any other exceptions immediately
+                raise
 
     @classmethod
     def create_multiple(cls, fundraiser_id: str, image_data: List[Dict]) -> List['FundraiserImage']:
@@ -133,8 +150,8 @@ class FundraiserImage:
     def delete(self) -> bool:
         """Delete an image"""
         query = "DELETE FROM fundraiser_images WHERE image_id = %s"
-        execute_query(query, (self.image_id,))
-        return True
+        rowcount = execute_query(query, (self.image_id,), fetch=False)
+        return rowcount > 0
 
     @classmethod
     def delete_by_fundraiser(cls, fundraiser_id: str) -> bool:

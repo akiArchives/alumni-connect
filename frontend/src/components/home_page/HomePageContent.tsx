@@ -3,8 +3,9 @@ import FundraiserUpdates from "./FundraiserUpdates";
 import CompletedFundraisers from "./CompletedFundraisers";
 import type { Fundraiser } from "../../types/fundraiser";
 import React, { useEffect, useState } from "react";
-import { getFundraisers } from "../../services/api";
+import { getPublicFundraisers } from "../../services/api";
 import "../../pages/style/HomePage.css";
+import { checkLogin } from "../../services/auth";
 
 const SkeletonCard = () => (
   <div className="border border-gray-200 shadow rounded-lg p-4 w-full mx-auto">
@@ -25,24 +26,39 @@ const SkeletonCard = () => (
 
 const HomePageContent = () => {
   const [fundraiserData, setFundraisers] = useState<Fundraiser[]>([]);
+  const [user, setUser] = useState<{ logged_in_as: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
-    const loadFundraisers = async () => {
+    const loadData = async () => {
       try {
-        const data = await getFundraisers();
-        setFundraisers(data);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load fundraisers"
+        // Fetch fundraisers and optional login at the same time
+        const [fundraisersResponse, userData] = await Promise.all([
+          getPublicFundraisers(),
+          checkLogin(),
+        ]);
+  
+        // Normalize fundraisers: add `completed` boolean
+        const normalizedFundraisers = (fundraisersResponse.fundraisers || []).map(
+          (f: Fundraiser) => ({
+            ...f,
+            completed: f.fundraiser_status === "completed",
+          })
         );
+  
+        setFundraisers(normalizedFundraisers);
+        setUser(userData || null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load data");
       } finally {
         setLoading(false);
       }
     };
-
-    loadFundraisers();
+  
+    loadData();
   }, []);
+  
 
   if (loading) {
     return (
@@ -67,6 +83,15 @@ const HomePageContent = () => {
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div>
         <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
+        {user ? (
+          <p className="text-center text-lg mt-2">
+            Welcome back, {user.logged_in_as}! Explore the latest fundraisers
+          </p>
+        ) : (
+          <p className="text-center text-lg mt-2">
+            Join us today to start making a difference!
+          </p>
+        )}  
       </div>
       <div>
         <FeaturedFundraisers fundraiser={fundraiserData} />

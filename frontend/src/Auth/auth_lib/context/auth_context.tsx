@@ -15,6 +15,7 @@ import { RefreshToken } from "../api/refreshTokens";
 interface User {
   name: string;
   status: "unverified" | "verified" | "admin";
+  is_admin: boolean;
 }
 
 interface AuthContextType {
@@ -81,10 +82,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }
 
   async function logout() {
-    const res = await fetchUser(refreshToken);
-    if (res !== null) {
-      await Logout();
-    }
+    await Logout();
     setUser(null);
   }
 

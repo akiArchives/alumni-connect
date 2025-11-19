@@ -7,7 +7,15 @@ import { useAuth } from "../Auth/auth_lib/context/auth_context";
 
 const HeroSection: React.FC = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
+
+  const handleStartFundraiser = () => {
+    if (user) {
+      navigate("/fundraiserform");
+    } else {
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="relative w-full overflow-hidden">
@@ -57,14 +65,7 @@ const HeroSection: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
             <button
-              onClick={() => {
-                if (loading) return; // still resolving auth; no-op until known
-                if (user) {
-                  navigate("/fundraiserform");
-                } else {
-                  navigate("/login", { state: { from: "/fundraiserform" } });
-                }
-              }}
+              onClick={handleStartFundraiser}
               id="Start Fundraiser Button"
               className="bg-[#911515] border-3 border-[#911515] text-white text-lg sm:text-xl lg:text-[18px] font-inter font-bold h-[44px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-3 cursor-pointer"
             >

@@ -46,10 +46,9 @@ class Update:
         query = """
             SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
                    f.title as fundraiser_title,
-                   CONCAT(usr.first_name, ' ', usr.last_name) as organizer_name
+                   CONCAT(f.organizer_first_name, ' ', f.organizer_last_name) as organizer_name
             FROM updates u
             LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
-            LEFT JOIN users usr ON f.organizer_id = usr.userID
             WHERE u.update_id = %s
         """
         result = execute_query(query, (update_id,), fetch=True, fetch_one=True)
@@ -58,34 +57,58 @@ class Update:
         return None
 
     @classmethod
-    def get_by_fundraiser(cls, fundraiser_id: str) -> List['Update']:
+    def get_by_fundraiser(cls, fundraiser_id: str, only_approved: bool = False) -> List['Update']:
         """Get all updates for a specific fundraiser"""
-        query = """
-            SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
-                   f.title as fundraiser_title,
-                   CONCAT(usr.first_name, ' ', usr.last_name) as organizer_name
-            FROM updates u
-            LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
-            LEFT JOIN users usr ON f.organizer_id = usr.userID
-            WHERE u.fundraiser_id = %s
-            ORDER BY u.created_at DESC
-        """
+        if only_approved:
+            query = """
+                SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
+                       f.title as fundraiser_title,
+                       CONCAT(f.organizer_first_name, ' ', f.organizer_last_name) as organizer_name
+                FROM updates u
+                LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
+                WHERE u.fundraiser_id = %s AND f.approval_status = 'approved'
+                ORDER BY u.created_at DESC
+            """
+        else:
+            query = """
+                SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
+                       f.title as fundraiser_title,
+                       CONCAT(f.organizer_first_name, ' ', f.organizer_last_name) as organizer_name
+                FROM updates u
+                LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
+                WHERE u.fundraiser_id = %s
+                ORDER BY u.created_at DESC
+            """
         results = execute_query(query, (fundraiser_id,), fetch=True, fetch_one=False)
         return [cls.from_dict(row) for row in results] if results else []
 
     @classmethod
-    def get_all(cls) -> List['Update']:
+    def get_all(cls, only_approved: bool = False) -> List['Update']:
         """Get all updates"""
-        query = """
-            SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
-                   f.title as fundraiser_title,
-                   CONCAT(usr.first_name, ' ', usr.last_name) as organizer_name
-            FROM updates u
-            LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
-            LEFT JOIN users usr ON f.organizer_id = usr.userID
-            ORDER BY u.created_at DESC
-        """
+        print(f"[Update.get_all] only_approved={only_approved}")
+        if only_approved:
+            query = """
+                SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
+                       f.title as fundraiser_title,
+                       CONCAT(f.organizer_first_name, ' ', f.organizer_last_name) as organizer_name
+                FROM updates u
+                LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
+                WHERE f.approval_status = 'approved'
+                ORDER BY u.created_at DESC
+            """
+            print("[Update.get_all] Using APPROVED ONLY query")
+        else:
+            query = """
+                SELECT u.update_id, u.fundraiser_id, u.title, u.content, u.created_at,
+                       f.title as fundraiser_title,
+                       CONCAT(f.organizer_first_name, ' ', f.organizer_last_name) as organizer_name
+                FROM updates u
+                LEFT JOIN fundraiser f ON u.fundraiser_id = f.fundraiser_id
+                ORDER BY u.created_at DESC
+            """
+            print("[Update.get_all] Using ALL updates query")
         results = execute_query(query, fetch=True, fetch_one=False)
+        print(f"[Update.get_all] Returned {len(results) if results else 0} updates")
         return [cls.from_dict(row) for row in results] if results else []
 
     def update(self, title: Optional[str] = None, content: Optional[str] = None) -> bool:

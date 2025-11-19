@@ -59,9 +59,11 @@ def create_app(config_name='development'):
     from app.controller.fundraiser import fundraisers_bp
     from app.controller.auth import auth_bp
     from app.controller.updates import updates_bp
+    from app.controller.admin import admin_bp
     app.register_blueprint(fundraisers_bp, url_prefix='/api')
     app.register_blueprint(auth_bp,url_prefix='/api')
     app.register_blueprint(updates_bp, url_prefix='/api')
+    app.register_blueprint(admin_bp, url_prefix='/api')
     
     @app.route('/hello')
     def hello():

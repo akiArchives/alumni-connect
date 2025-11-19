@@ -1,39 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 import type { StepProps } from "../../types/formData";
 
-const ThirdStep: React.FC<StepProps> = ({ errors, onFileChange }) => {
-  const [iconPreview, setIconPreview] = useState<string | null>(null);
-  const [albumPreviews, setAlbumPreviews] = useState<string[]>([]);
-
+const ThirdStep: React.FC<StepProps> = ({
+  errors,
+  onFileChange,
+  iconPreview = null,
+  albumPreviews = [],
+}) => {
   const handleIconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setIconPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
     onFileChange(e, "fundraiserIcon");
   };
 
   const handleAlbumChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      const previews: string[] = [];
-      const fileArray = Array.from(files);
-
-      fileArray.forEach((file) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          previews.push(reader.result as string);
-          if (previews.length === fileArray.length) {
-            setAlbumPreviews(previews);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
     onFileChange(e, "imageAlbum");
   };
 
@@ -50,13 +28,13 @@ const ThirdStep: React.FC<StepProps> = ({ errors, onFileChange }) => {
 
           {/* Custom Upload Box */}
           <div
-            className={`flex flex-1 relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 transition-colors ${
+            className={`relative border-2 border-dashed rounded-lg text-center cursor-pointer hover:bg-gray-50 transition-colors ${
               errors.fundraiserIcon ? "border-red-500" : "border-gray-300"
-            }`}
+            } ${iconPreview ? "p-0" : "p-6 min-h-[250px]"}`}
             onClick={() => document.getElementById("fundraiserIcon")?.click()}
           >
             {!iconPreview ? (
-              <div className="flex flex-1 flex-col items-center justify-center space-y-3">
+              <div className="flex flex-col items-center justify-center space-y-3">
                 {/* Image Icon Placeholder */}
                 <svg
                   className="w-16 h-16 text-gray-400"
@@ -82,17 +60,20 @@ const ThirdStep: React.FC<StepProps> = ({ errors, onFileChange }) => {
                 </div>
               </div>
             ) : (
-              <div className="relative">
+              <div className="relative w-full p-4">
                 <img
                   src={iconPreview}
                   alt="Fundraiser icon preview"
-                  className="w-full h-48 object-cover rounded"
+                  className="w-full h-auto rounded-lg"
+                  style={{ maxHeight: "300px", objectFit: "contain" }}
+                  onError={(e) => {
+                    console.error("Image failed to load:", iconPreview);
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded">
-                  <p className="text-white opacity-0 hover:opacity-100 font-medium">
-                    Click to change
-                  </p>
-                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Click to change image
+                </p>
               </div>
             )}
             <input

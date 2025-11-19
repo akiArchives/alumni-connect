@@ -6,7 +6,7 @@ interface FeaturedProp {
   fundraiser: Fundraiser[];
 }
 const FeaturedFundraisers = ({ fundraiser }: FeaturedProp) => {
-  const slicedFundraisers = fundraiser
+  const slicedFundraisers = (fundraiser || [])
     .filter((fundraiser) => fundraiser.completed === false)
     .slice(0, 3);
 

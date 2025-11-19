@@ -55,7 +55,10 @@ function Header({ user }: HeaderProps) {
   return (
     <header className="header">
       <div className="logo-container">
-        <img className="logo-image" src={iitLogo} alt="IIT Logo" />
+        <Link to="/home">
+          <img className="logo-image" src={iitLogo} alt="IIT Logo" />
+        </Link>
+        
       </div>
       <nav className="nav-section">
         <Link to="/home" className="nav-link">
@@ -73,7 +76,7 @@ function Header({ user }: HeaderProps) {
 
         {user ? (
           <div className="profile-section">
-            <Link to="#dashboard" className="profile-link">
+            <Link to={user.is_admin ? "/admindashboard" : "/userdashboard"} className="profile-link">
               <div className="avatar-block">
                 <div className="avatar">
                   <span className="initials">{getInitial(user.name)}</span>

@@ -7,15 +7,18 @@ import Success from "./Auth/Success.tsx";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import ProtectedRoute from "./Auth/ProtectedRoute.tsx";
 import { AuthProvider } from "./Auth/auth_lib/context/auth_context.tsx";
-import Fail from "./Auth/404.tsx";
+import Fail from "./Auth/Fail.tsx";
 import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
+import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
+import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
+
+
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 
 const router = createBrowserRouter([
-  { path: "/herosection", element: <HeroSection /> },
-
+  { path: "/", element: <HeroSection /> },
   {
     path: "/fundraiserform",
     element: (
@@ -26,11 +29,10 @@ const router = createBrowserRouter([
   },
 
   {
-    path: "/",
-    element: <HeroSection />,
+    path: "/home",
+    element: <HomePage />,
   },
   { path: "/fundraisers", element: <FundraisersPage /> },
-  { path: "/Home", element: <HomePage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
   {
@@ -42,7 +44,22 @@ const router = createBrowserRouter([
     ),
   },
   { path: "/fail", element: <Fail /> },
-  { path: "/home", element: <HomePage /> },
+  {
+    path: "/UserDashboard",
+    element: (
+      <ProtectedRoute>
+        <UserDashboard />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/admindashboard",
+    element: (
+      <ProtectedRoute>
+        <AdminDashboard />
+      </ProtectedRoute>
+    ),
+  },
 ]);
 
 createRoot(document.getElementById("root")!).render(

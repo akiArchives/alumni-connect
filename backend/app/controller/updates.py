@@ -1,15 +1,41 @@
 from flask import jsonify, request
 from app.models.updates import Update
 from app.models.update_images import UpdateImage
+from app.models.model import User
 from . import updates_bp
 import traceback
 
 
 @updates_bp.route('/updates', methods=['GET'])
 def get_all_updates():
-    """Get all updates across all fundraisers"""
+    """Get all updates across all fundraisers - only from approved fundraisers for non-admins"""
     try:
-        updates = Update.get_all()
+        # Check if user is authenticated and is an admin
+        is_admin = False
+        try:
+            from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+            verify_jwt_in_request(optional=True)
+            user_id = get_jwt_identity()
+            
+            if user_id:
+                user = User.get_specific_userID(user_id)
+                if user and user.admin:
+                    is_admin = True
+                    print(f"User {user_id} is an admin")
+                else:
+                    print(f"User {user_id} is NOT an admin")
+            else:
+                print("No user authenticated (guest)")
+        except Exception as e:
+            print(f"JWT verification error (likely guest): {e}")
+            pass
+        
+        # If not admin, only get updates from approved fundraisers
+        only_approved = not is_admin
+        print(f"Fetching updates with only_approved={only_approved}")
+        updates = Update.get_all(only_approved=only_approved)
+        print(f"Found {len(updates)} updates")
+        
         return jsonify({
             'updates': [update.to_dict() for update in updates],
             'count': len(updates),
@@ -23,9 +49,26 @@ def get_all_updates():
 
 @updates_bp.route('/fundraisers/<fundraiser_id>/updates', methods=['GET'])
 def get_fundraiser_updates(fundraiser_id):
-    """Get all updates for a specific fundraiser"""
+    """Get all updates for a specific fundraiser - only if approved for non-admins"""
     try:
-        updates = Update.get_by_fundraiser(fundraiser_id)
+        # Check if user is authenticated and is an admin
+        is_admin = False
+        try:
+            from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+            verify_jwt_in_request(optional=True)
+            user_id = get_jwt_identity()
+            
+            if user_id:
+                user = User.get_specific_userID(user_id)
+                if user and user.admin:
+                    is_admin = True
+        except:
+            pass
+        
+        # If not admin, only get updates from approved fundraisers
+        only_approved = not is_admin
+        updates = Update.get_by_fundraiser(fundraiser_id, only_approved=only_approved)
+        
         return jsonify({
             'updates': [update.to_dict() for update in updates],
             'fundraiser_id': fundraiser_id,

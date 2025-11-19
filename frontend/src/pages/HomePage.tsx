@@ -6,7 +6,7 @@ const HomePage = () => {
   const { user } = useAuth();
   return (
     <>
-      <div className="w-screen min-h-screen flex flex-col items-center gap-[10px]">
+      <div className="w-full min-h-screen flex flex-col items-center gap-[10px] overflow-x-hidden">
         <Header user={user} />
         <div className="w-[80%] mx-auto flex flex-col flex-grow">
           <HomePageContents />
