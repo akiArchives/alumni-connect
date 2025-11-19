@@ -1,0 +1,292 @@
+import { useEffect, useState, useCallback } from 'react'
+import { useParams } from 'react-router-dom'
+import './FundraiserDetails.css'
+import { getFundraiser, getFundraiserUpdates } from '../services/api'
+import type { Fundraiser, Donation } from '../types/fundraiser'
+import type { Update } from '../types/update'
+import Header from '../components/Header'
+import { useAuth } from '../Auth/auth_lib/context/auth_context'
+
+function FundraiserDetailPage() {
+  const params = useParams()
+  const id = params.id
+  const { user } = useAuth()
+
+  const [activeTab, setActiveTab] = useState('about')
+  const [currentImage, setCurrentImage] = useState(0)
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [fundraiser, setFundraiser] = useState<Fundraiser | null>(null)
+  const [updates, setUpdates] = useState<Update[]>([])
+
+  useEffect(() => {
+    const fetchFundraiserData = async () => {
+      if (!id) return
+
+      setLoading(true)
+      setError(null)
+      try {
+        const fundraiserData = await getFundraiser(id)
+        setFundraiser(fundraiserData)
+        const updatesData = await getFundraiserUpdates(id)
+        setUpdates(updatesData)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err))
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchFundraiserData()
+  }, [id])
+
+  // derive values from fetched fundraiser
+  const title = fundraiser?.title ?? ''
+  const description = fundraiser?.description ?? ''
+  const raised = fundraiser?.money_raised ?? 0
+  const goal = fundraiser?.goal_money ?? 1
+  const donatorCount = fundraiser?.donator_count ?? 0
+  const createdBy = fundraiser?.organizer_name ?? 'Unknown'
+  const anonymousDonations = fundraiser?.anonymous_donations_count ?? 0
+  const anonymousAmount = fundraiser?.anonymous_donations_amount ?? 0
+  
+  // Build topDonations array from fundraiser API data
+  const displayDonations: Donation[] = [
+    fundraiser?.top_donation,
+    fundraiser?.first_donation,
+    fundraiser?.recent_donation,
+  ].filter((donation): donation is Donation => !!donation)
+  
+  const progressPercent = goal ? (raised / goal) * 100 : 0
+  
+  const albumImages = fundraiser?.album_images ?? []
+
+  const handleNextImage = useCallback(() => {
+    if (albumImages.length === 0) return
+    setCurrentImage((prev) => (prev + 1) % albumImages.length)
+  }, [albumImages.length])
+
+  const handlePrevImage = useCallback(() => {
+    if (albumImages.length === 0) return
+    setCurrentImage((prev) => (prev - 1 + albumImages.length) % albumImages.length)
+  }, [albumImages.length])
+
+  return (
+    <>
+      <Header user={user} />
+      {loading ? (
+        <div className="min-h-screen flex items-center justify-center">Loading fundraiser...</div>
+      ) : error ? (
+        <div className="min-h-screen flex items-center justify-center text-red-600">Error: {error}</div>
+      ) : (
+      <div className="fundraiser-page">
+        <div className="fundraiser-header-section">
+          <h1 className="fundraiser-title">{title}</h1>
+          <p className="fundraiser-subtitle">{description}</p>
+        </div>
+
+        <div className="fundraiser-content">
+          <div className="fundraiser-left">
+            <div className="image-carousel">
+              <button className="carousel-btn carousel-prev" onClick={handlePrevImage}>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M14.25 9H3.75" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M9 14.25L3.75 9L9 3.75" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              <div className="carousel-content">
+                {albumImages.length > 0 ? (
+                  <img
+                    src={albumImages[currentImage].file_path}
+                    alt={`Fundraiser image ${currentImage + 1}`}
+                    className="carousel-image"
+                  />
+                ) : (
+                  <svg className="carousel-placeholder" width="55" height="50" viewBox="0 0 55 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M34.9527 2L35.8188 1.5L34.9527 0L34.0867 1.5L34.9527 2ZM53.0642 33.37V34.37H54.7963L53.9303 32.87L53.0642 33.37ZM16.8412 33.37L15.9752 32.87L15.1092 34.37H16.8412V33.37ZM34.9527 2L34.0867 2.5L52.1982 33.87L53.0642 33.37L53.9303 32.87L35.8188 1.5L34.9527 2ZM24.8214 19.548L25.6874 20.048L35.8188 2.5L34.9527 2L34.0867 1.5L23.9553 19.048L24.8214 19.548ZM16.685 17.2754V18.2754C19.4757 18.2754 22.0818 19.0529 24.3019 20.4025L24.8214 19.548L25.3408 18.6936C22.8165 17.1589 19.8524 16.2754 16.685 16.2754V17.2754ZM1 32.9604H2C2 24.8501 8.57471 18.2754 16.685 18.2754V17.2754V16.2754C7.47014 16.2754 0 23.7455 0 32.9604H1ZM16.685 48.6454V47.6454C8.57471 47.6454 2 41.0707 2 32.9604H1H0C0 42.1753 7.47014 49.6454 16.685 49.6454V48.6454ZM32.3648 33.37L31.3651 33.3444C31.1618 41.277 24.667 47.6454 16.685 47.6454V48.6454V49.6454C25.7544 49.6454 33.1334 42.4097 33.3645 33.3957L32.3648 33.37ZM53.0642 33.37V32.37H32.3648V33.37V34.37H53.0642V33.37ZM32.3648 33.37V32.37H16.8412V33.37V34.37H32.3648V33.37ZM16.8412 33.37L17.7073 33.87L25.6874 20.048L24.8214 19.548L23.9553 19.048L15.9752 32.87L16.8412 33.37ZM24.8214 19.548L24.3019 20.4025C28.5417 22.98 31.3701 27.6404 31.3701 32.9604H32.3701H33.37C33.37 26.9134 30.1525 21.6187 25.3408 18.6936L24.8214 19.548ZM32.3701 32.9604H31.3701C31.3701 33.0888 31.3684 33.2168 31.3651 33.3444L32.3648 33.37L33.3645 33.3957C33.3682 33.251 33.37 33.1059 33.37 32.9604H32.3701Z" fill="#AAAAAA"/>
+                  </svg>
+                )}
+              </div>
+              <button className="carousel-btn carousel-next" onClick={handleNextImage}>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3.75 9H14.25" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M9 3.75L14.25 9L9 14.25" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              <div className="carousel-indicators">
+                {albumImages.map((_, index) => (
+                  <span
+                    key={index}
+                    className={`indicator ${currentImage === index ? 'active' : ''}`}
+                    onClick={() => setCurrentImage(index)}
+                  ></span>
+                ))}
+              </div>
+            </div>
+
+            <div className="fundraiser-metadata">
+              <div className="metadata-item1">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="#282828"/>
+                </svg>
+                <p>Created by <span className="creator-name">{createdBy}</span></p>
+              </div>
+              <div className="metadata-item2">
+                <p className="metadata-value">{anonymousDonations}</p>
+                <p>Anonymous Donations</p>
+              </div>
+              <div className="metadata-item3">
+                <p className="metadata-value">PHP {anonymousAmount.toLocaleString()}</p>
+                <p>Raised Anonymously</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="fundraiser-right">
+            <div className="amount-raised">
+              <h2 className="amount">PHP {raised.toLocaleString()}</h2>
+              {fundraiser?.goal_money ? (
+                <p className="amount-subtitle">Total raised out of PHP {goal.toLocaleString()} goal</p>
+              ) : fundraiser?.goal_date ? (
+                <p className="amount-subtitle">Fundraiser ends on {new Date(fundraiser.goal_date).toLocaleDateString()}</p>
+              ) : (
+                <p className="amount-subtitle">Total amount raised so far</p>
+              )}
+            </div>
+
+            <div className="donator-count">
+              <h2 className="count">{donatorCount}</h2>
+              <p className="count-subtitle">Donators</p>
+            </div>
+
+            <div className="donation-history">
+              {displayDonations.length > 0 ? (
+                displayDonations.map((donation, index) => {
+                  const uniqueKey = `${donation.name}-${donation.amount}-${donation.label}-${index}`;
+                  return (
+                    <div key={uniqueKey} className="donation-item">
+                      <svg width="37" height="37" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M30.25 23.3749C35.915 18.2233 41.25 13.4016 41.25 9.25825C41.25 5.86659 38.5917 3.20825 35.2 3.20825C33.2933 3.20825 31.4417 4.10659 30.25 5.49992C29.04 4.10659 27.2067 3.20825 25.3 3.20825C21.9083 3.20825 19.25 5.86659 19.25 9.25825C19.25 13.4016 24.585 18.2233 30.25 23.3749ZM25.3 6.87492C26.1067 6.87492 26.9317 7.25992 27.4633 7.88325L30.25 11.1649L33.0367 7.88325C33.5683 7.25992 34.3933 6.87492 35.2 6.87492C36.5567 6.87492 37.5833 7.90159 37.5833 9.25825C37.5833 11.3116 33.8433 15.0699 30.25 18.4066C26.6567 15.0699 22.9167 11.2933 22.9167 9.25825C22.9167 7.90159 23.9433 6.87492 25.3 6.87492Z" fill="#282828"/>
+                        <path d="M35.75 28.8749H32.0833C32.0833 26.6749 30.7083 24.6949 28.655 23.9249L17.3617 19.7083H2.75V39.8749H13.75V37.2349L26.5833 40.7916L41.25 36.2083V34.3749C41.25 31.3316 38.7933 28.8749 35.75 28.8749ZM6.41667 36.2083V23.3749H10.0833V36.2083H6.41667ZM26.5283 36.9599L13.75 33.4216V23.3749H16.7017L27.3717 27.3533C27.995 27.5916 28.4167 28.1966 28.4167 28.8749C28.4167 28.8749 24.7683 28.7833 24.2 28.5999L19.8367 27.1516L18.6817 30.6349L23.045 32.0833C23.98 32.3949 24.9517 32.5599 25.9417 32.5599H35.75C36.465 32.5599 37.1067 32.9816 37.4 33.5866L26.5283 36.9599Z" fill="#282828"/>
+                      </svg>
+                      <div className="donation-info">
+                        <p className="donor-name">{donation.name}</p>
+                        <p className="donation-amount">
+                          <span className="amount-bold">PHP {donation.amount.toLocaleString()}</span> {donation.label}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })
+              ) : (
+                <p className="no-donations-message">Be the first to donate!</p>
+              )}
+            </div>
+
+            <div className="donate-section">
+              <div className="progress-bar-container">
+                <div className="progress-bar" style={{ width: `${progressPercent}%` }}></div>
+              </div>
+              <button className="donate-button">Donate Now</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="fundraiser-nav">
+          <button 
+            className={`nav-tab ${activeTab === 'about' ? 'active' : ''}`}
+            onClick={() => setActiveTab('about')}
+          >
+            About
+          </button>
+          <button 
+            className={`nav-tab ${activeTab === 'creator' ? 'active' : ''}`}
+            onClick={() => setActiveTab('creator')}
+          >
+            Creator
+          </button>
+          <button 
+            className={`nav-tab ${activeTab === 'updates' ? 'active' : ''}`}
+            onClick={() => setActiveTab('updates')}
+          >
+            Updates
+          </button>
+          <button 
+            className={`nav-tab ${activeTab === 'donators' ? 'active' : ''}`}
+            onClick={() => setActiveTab('donators')}
+          >
+            Donators
+          </button>
+        </div>
+
+        <div className="fundraiser-description">
+          {activeTab === 'about' && (
+            <>
+              <div className="description-section">
+                <h3 className="description-heading">DESCRIPTION</h3>
+                <p className="description-text">{description}</p>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'creator' && (
+            <div className="creator-content">
+              <h3 className="creator-heading">ABOUT THE CREATOR</h3>
+
+              <div className="creator-info-section">
+                <div className="creator-profile">
+                  <div className="creator-avatar">
+                    <span className="avatar-initial">J</span>
+                  </div>
+                  <div className="creator-details">
+                    <h4 className="creator-fullname">John Doe</h4>
+                    <p className="creator-status">Graduated 2020</p>
+                  </div>
+                </div>
+
+                <div className="creator-stats">
+                  <div className="stat-item">
+                    <p className="stat-primary">4 created fundraisers</p>
+                    <p className="stat-secondary">2 completed fundraisers</p>
+                  </div>
+                  <div className="stat-item">
+                    <p className="stat-primary">September 2025</p>
+                    <p className="stat-secondary">account created</p>
+                  </div>
+                  <div className="stat-item">
+                    <p className="stat-primary">johndoe@gmail.com</p>
+                    <p className="stat-secondary">email address</p>
+                  </div>
+                </div>
+              </div>
+
+              <p className="creator-bio">{description}</p>            </div>
+          )}
+
+          {activeTab === 'updates' && (
+                    <div className="updates-content">
+                      {updates.length > 0 ? (
+                        updates.map((update) => (
+                          <div key={update.update_id} className="update-card">
+                            <div className="update-header">
+                              <h3 className="update-title">{update.title}</h3>
+                              <p className="update-date">{new Date(update.created_at).toLocaleDateString()}</p>
+                            </div>
+                            <div className="update-divider"></div>
+                            <p className="update-text">{update.content}</p>
+                          </div>
+                        ))
+                      ) : (
+                        <p>No updates for this fundraiser yet.</p>
+                      )}
+                    </div>
+                  )}
+        </div>
+      </div>
+      )}
+    </>
+  )
+}
+
+export default FundraiserDetailPage
