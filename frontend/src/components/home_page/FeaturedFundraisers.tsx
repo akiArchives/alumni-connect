@@ -24,10 +24,10 @@ const FeaturedFundraisers = ({ fundraiser }: FeaturedProp) => {
     <div className="md:max-h-[550px]">
       <div className="grid grid-cols-2 mb-8">
         <div>
-          <h3 className="text-left">Featured Fundraisers</h3>
+          <h3 className="text-lg text-left font-bold">FEATURED FUNDRAISERS</h3>
         </div>
         <div>
-          <Link to="/fundraisers" className="text-right text-xl font-medium text-red-800 hover:text-red-900 hover:underline transition-colors block">VIEW ALL</Link>
+          <Link to="/fundraisers" className="text-right text-lg font-bold text-red-800 hover:text-red-900 hover:underline transition-colors block">VIEW ALL</Link>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] md:grid-rows-2 gap-8 md:max-h-[480px]">

@@ -81,8 +81,8 @@ const HomePageContent = () => {
 
   return (
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
-      <div>
-        <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
+      <div className="mb-4">
+        <h1 className="text-center text-3xl font-bold ">Be Part of the Impact</h1>
         {user ? (
           <p className="text-center text-lg mt-2">
             Welcome back, {user.logged_in_as}! Explore the latest fundraisers

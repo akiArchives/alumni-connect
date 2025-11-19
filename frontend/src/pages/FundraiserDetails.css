@@ -14,6 +14,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
+  margin-bottom: 15px;
 }
 
 .fundraiser-title {
@@ -39,7 +40,7 @@
 .fundraiser-content {
   display: flex;
   justify-content: center;
-  gap: 50px;
+  gap: 25px;
 }
 
 .fundraiser-left {
@@ -148,7 +149,7 @@
 .fundraiser-metadata {
   display: flex;
   justify-content: center;
-  padding: 10px 0;
+  padding: 20px 0;
 
 }
 
@@ -241,7 +242,7 @@
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
   font-size: 14px;
   font-style: italic;
-  text-align: center;
+  text-align: left;
   padding: 20px 0;
   margin: 0;
 }
@@ -295,7 +296,7 @@
 
 .progress-bar-container {
   height: 10px;
-  background: #FEB6B7;
+  background: #E0E0E0; /* Neutral gray background */
   border-radius: 2px;
   overflow: hidden;
 }
@@ -304,6 +305,10 @@
   height: 100%;
   background: #CA4A4A;
   transition: width 0.3s ease;
+}
+
+.progress-bar.duration {
+  background: #F9A825; /* Darker yellow for contrast */
 }
 
 .donate-button {

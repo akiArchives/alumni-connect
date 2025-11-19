@@ -58,7 +58,25 @@ function FundraiserDetailPage() {
     fundraiser?.recent_donation,
   ].filter((donation): donation is Donation => !!donation)
   
-  const progressPercent = goal ? (raised / goal) * 100 : 0
+  const isGoalBased = !!fundraiser?.goal_money;
+  const isDurationBased = !isGoalBased && !!fundraiser?.goal_date;
+
+  let progressPercent = 0;
+  if (isDurationBased && fundraiser?.created_at && fundraiser?.goal_date) {
+    const startDate = new Date(fundraiser.created_at).getTime()
+    const endDate = new Date(fundraiser.goal_date).getTime()
+    const now = new Date().getTime();
+
+    if (now >= endDate) {
+      progressPercent = 100
+    } else if (now > startDate) {
+      const totalDuration = endDate - startDate
+      const elapsed = now - startDate
+      progressPercent = (elapsed / totalDuration) * 100
+    }
+  } else if (isGoalBased) {
+    progressPercent = goal ? (raised / goal) * 100 : 0
+  }
   
   const albumImages = fundraiser?.album_images ?? []
 
@@ -83,7 +101,6 @@ function FundraiserDetailPage() {
       <div className="fundraiser-page">
         <div className="fundraiser-header-section">
           <h1 className="fundraiser-title">{title}</h1>
-          <p className="fundraiser-subtitle">{description}</p>
         </div>
 
         <div className="fundraiser-content">
@@ -146,9 +163,9 @@ function FundraiserDetailPage() {
           <div className="fundraiser-right">
             <div className="amount-raised">
               <h2 className="amount">PHP {raised.toLocaleString()}</h2>
-              {fundraiser?.goal_money ? (
+              {isGoalBased ? (
                 <p className="amount-subtitle">Total raised out of PHP {goal.toLocaleString()} goal</p>
-              ) : fundraiser?.goal_date ? (
+              ) : isDurationBased && fundraiser.goal_date ? (
                 <p className="amount-subtitle">Fundraiser ends on {new Date(fundraiser.goal_date).toLocaleDateString()}</p>
               ) : (
                 <p className="amount-subtitle">Total amount raised so far</p>
@@ -186,7 +203,10 @@ function FundraiserDetailPage() {
 
             <div className="donate-section">
               <div className="progress-bar-container">
-                <div className="progress-bar" style={{ width: `${progressPercent}%` }}></div>
+                <div 
+                  className={`progress-bar ${isDurationBased ? 'duration' : ''}`} 
+                  style={{ width: `${progressPercent}%` }}
+                ></div>
               </div>
               <button className="donate-button">Donate Now</button>
             </div>
