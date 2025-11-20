@@ -7,6 +7,23 @@ import { getPublicFundraisers } from "../../services/api";
 import "../../pages/style/HomePage.css";
 import { checkLogin } from "../../services/auth";
 
+const SkeletonCard = () => (
+  <div className="border border-gray-200 shadow rounded-lg p-4 w-full mx-auto">
+    <div className="animate-pulse flex flex-col space-y-4">
+      <div className="rounded bg-gray-300 h-40 w-full"></div>
+      <div className="flex-1 space-y-3 py-1">
+        <div className="h-4 bg-gray-300 rounded"></div>
+        <div className="space-y-2">
+          <div className="grid grid-cols-3 gap-4">
+            <div className="h-3 bg-gray-300 rounded col-span-2"></div>
+          </div>
+          <div className="h-3 bg-gray-300 rounded"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const HomePageContent = () => {
   const [fundraiserData, setFundraisers] = useState<Fundraiser[]>([]);
   const [user, setUser] = useState<{ logged_in_as: string } | null>(null);
@@ -45,8 +62,11 @@ const HomePageContent = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Loading fundraisers...</div>
+      <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
+        <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 3 }).map((_, index) => <SkeletonCard key={index} />)}
+        </div>
       </div>
     );
   }
@@ -61,8 +81,8 @@ const HomePageContent = () => {
 
   return (
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
-      <div>
-        <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
+      <div className="mb-4">
+        <h1 className="text-center text-3xl font-bold ">Be Part of the Impact</h1>
         {user ? (
           <p className="text-center text-lg mt-2">
             Welcome back, {user.logged_in_as}! Explore the latest fundraisers

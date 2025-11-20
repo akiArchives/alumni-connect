@@ -16,7 +16,6 @@ export function LoginForm({form, errors, handleChange, loading}: FormProps) {
 
     return(
         <>
-        <h1 className='sm:col-span-full text-center text-3xl text-gray-500'>LOG IN</h1>
 
         <InputField grid_span='sm:col-span-full' 
             type='text' 
@@ -38,7 +37,8 @@ export function LoginForm({form, errors, handleChange, loading}: FormProps) {
 
         <div className='sm:col-span-full group flex items-center ps-2'>
             <motion.input whileTap={{scale: .99}} whileHover={{scale: 1.025}} disabled={loading}
-                type="checkbox" name='remember' id='remember'checked={form.remember} onChange={handleChange} className='mr-3 size-5' />
+                type="checkbox" name='remember' id='remember'checked={form.remember} onChange={handleChange} 
+                className='mr-3 size-5 accent-red-800 focus:ring-red-800' />
                 <label htmlFor='remember' className='text-md'>Remember Me</label>
         </div>
 

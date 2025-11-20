@@ -1,14 +1,56 @@
 import iitLogo from "../assets/iit-logo-stroke-II.webp";
 import loginIcon from "../assets/login-icon.svg";
+import hamburgerIcon from "../assets/hamburger-icon.svg";
+import closeIcon from "../assets/close-icon.svg";
+import fundraiserIcon from "../assets/fundraiser-icon.svg";
+import logoutIcon from "../assets/logout-icon.svg";
 import "./Header.css";
-import { useAuth } from "../Auth/auth_lib/context/auth_context";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../Auth/auth_lib/context/auth_context";
+import { useState, useRef, useEffect } from "react";
+interface User {
+  name: string;
+  status: "unverified" | "verified" | "admin";
+}
 
-function Header() {
-  const { user } = useAuth(); // get current user
+interface HeaderProps {
+  user?: User | null;
+}
+
+function Header({ user }: HeaderProps) {
+  const { logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const getInitial = (name: string) => name.charAt(0).toUpperCase();
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [menuOpen]);
+
+  const getInitial = (name: string) => {
+    return name.charAt(0).toUpperCase();
+  };
+
+  const handleCreateFundraiser = () => {
+    navigate("/fundraiserform");
+    setMenuOpen(false);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setMenuOpen(false);
+  };
 
   return (
     <header className="header">
@@ -47,16 +89,50 @@ function Header() {
                 </div>
               </div>
             </Link>
+
+            <div className="menu-container" ref={menuRef}>
+              <button
+                className="login-button hamburger-button"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Menu"
+                title="Menu"
+              >
+                <img 
+                  src={menuOpen ? closeIcon : hamburgerIcon} 
+                  alt={menuOpen ? "Close" : "Menu"} 
+                  className={`hamburger-icon ${menuOpen ? 'rotate-open' : ''}`} 
+                />
+              </button>
+
+              {menuOpen && (
+                <div className="dropdown-menu">
+                  <button
+                    className="dropdown-item create-fundraiser-item"
+                    onClick={handleCreateFundraiser}
+                  >
+                    <img src={fundraiserIcon} alt="Create" className="dropdown-icon" />
+                    <span className="dropdown-item-text">Create Fundraiser</span>
+                  </button>
+                  <button
+                    className="dropdown-item logout-item"
+                    onClick={handleLogout}
+                  >
+                    <img src={logoutIcon} alt="Logout" className="dropdown-icon" />
+                    <span className="dropdown-item-text">Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
           <div className="auth-section">
             <Link to="/signup" className="signup-link">
               Sign up
             </Link>
-            <button className="login-button" onClick={() => navigate("/login")}>
+            <Link to="/login" className="login-button login-link">
               <img src={loginIcon} alt="Login" className="login-icon" />
               <span className="login-text">Login</span>
-            </button>
+            </Link>
           </div>
         )}
       </nav>
