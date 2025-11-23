@@ -50,6 +50,14 @@ function FundraiserDetailPage() {
   const createdBy = fundraiser?.organizer_name ?? 'Unknown'
   const anonymousDonations = fundraiser?.anonymous_donations_count ?? 0
   const anonymousAmount = fundraiser?.anonymous_donations_amount ?? 0
+
+  // Creator tab details
+  const creatorInitial = createdBy.charAt(0).toUpperCase();
+  const creatorGradYear = fundraiser?.organizer_year_grad ?? 'N/A';
+  const creatorFundraisersCreated = fundraiser?.organizer_fundraisers_created ?? 0;
+  const creatorFundraisersCompleted = fundraiser?.organizer_fundraisers_completed ?? 0;
+  const creatorAccountCreated = fundraiser?.organizer_account_created ? new Date(fundraiser.organizer_account_created).toLocaleString('en-US', { month: 'long', year: 'numeric' }) : 'N/A';
+  const creatorEmail = fundraiser?.organizer_email ?? 'Not available';
   
   // Build topDonations array from fundraiser API data
   const displayDonations: Donation[] = [
@@ -62,8 +70,8 @@ function FundraiserDetailPage() {
   const isDurationBased = !isGoalBased && !!fundraiser?.goal_date;
 
   let progressPercent = 0;
-  if (isDurationBased && fundraiser?.created_at && fundraiser?.goal_date) {
-    const startDate = new Date(fundraiser.created_at).getTime()
+  if (isDurationBased && fundraiser?.time_created && fundraiser?.goal_date) {
+    const startDate = new Date(fundraiser.time_created).getTime()
     const endDate = new Date(fundraiser.goal_date).getTime()
     const now = new Date().getTime();
 
@@ -257,31 +265,31 @@ function FundraiserDetailPage() {
               <div className="creator-info-section">
                 <div className="creator-profile">
                   <div className="creator-avatar">
-                    <span className="avatar-initial">J</span>
+                    <span className="avatar-initial">{creatorInitial}</span>
                   </div>
                   <div className="creator-details">
-                    <h4 className="creator-fullname">John Doe</h4>
-                    <p className="creator-status">Graduated 2020</p>
+                    <h4 className="creator-fullname">{createdBy}</h4>
+                    <p className="creator-status">Graduated {creatorGradYear}</p>
                   </div>
                 </div>
 
                 <div className="creator-stats">
                   <div className="stat-item">
-                    <p className="stat-primary">4 created fundraisers</p>
-                    <p className="stat-secondary">2 completed fundraisers</p>
+                    <p className="stat-primary">{creatorFundraisersCreated} created fundraisers</p>
+                    <p className="stat-secondary">{creatorFundraisersCompleted} completed fundraisers</p>
                   </div>
                   <div className="stat-item">
-                    <p className="stat-primary">September 2025</p>
+                    <p className="stat-primary">{creatorAccountCreated}</p>
                     <p className="stat-secondary">account created</p>
                   </div>
                   <div className="stat-item">
-                    <p className="stat-primary">johndoe@gmail.com</p>
+                    <p className="stat-primary">{creatorEmail}</p>
                     <p className="stat-secondary">email address</p>
                   </div>
                 </div>
               </div>
 
-              <p className="creator-bio">{description}</p>            </div>
+              <p className="creator-bio">Information about the creator is based on their public profile.</p>            </div>
           )}
 
           {activeTab === 'updates' && (
