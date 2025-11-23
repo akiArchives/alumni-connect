@@ -11,6 +11,13 @@ export interface FundraiserImage {
   uploaded_at: string;
 }
 
+export interface Donation {
+  name: string;
+  amount: number;
+  label: string;
+  donated_at: string;
+}
+
 export interface Fundraiser {
   fundraiser_id: string;
   organizer_id: string;
@@ -25,6 +32,17 @@ export interface Fundraiser {
   image: string | null;
   time_created: string;
   album_images?: FundraiserImage[];
+  organizer_email?: string;
+  organizer_account_created?: string;
+  organizer_year_grad?: number;
+  organizer_fundraisers_created?: number;
+  organizer_fundraisers_completed?: number;
+  donator_count?: number;
+  anonymous_donations_count?: number;
+  anonymous_donations_amount?: number;
+  top_donation?: Donation;
+  first_donation?: Donation;
+  recent_donation?: Donation;
 
   completed?: boolean;
   formattedGoal?: string;

@@ -11,6 +11,7 @@ import { useState, useRef, useEffect } from "react";
 interface User {
   name: string;
   status: "unverified" | "verified" | "admin";
+  is_admin: boolean;
 }
 
 interface HeaderProps {

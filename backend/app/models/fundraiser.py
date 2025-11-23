@@ -1,12 +1,16 @@
 from app.database import execute_query
 from datetime import datetime
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 # included the organizer name since in displaying the components we need the organizer name
 class Fundraiser:
     def __init__(self, fundraiser_id=None, organizer_id=None, title=None, 
                  goal_money=None, goal_date=None, money_raised=0.0, fundraiser_status='active',
                  approval_status='unapproved', description=None, image=None,
-                 time_created=None, organizer_first_name=None, organizer_last_name=None):  
+                 time_created=None, organizer_first_name=None, organizer_last_name=None,
+                 donator_count=None, anonymous_donations_count=None, anonymous_donations_amount=None,
+                 top_donation=None, first_donation=None, recent_donation=None,
+                 organizer_email=None, organizer_account_created=None, organizer_year_grad=None,
+                 organizer_fundraisers_created=None, organizer_fundraisers_completed=None):  
         self.fundraiser_id = fundraiser_id
         self.organizer_id = organizer_id
         self.organizer_first_name = organizer_first_name
@@ -22,6 +26,17 @@ class Fundraiser:
         self.description = description
         self.image = image
         self.time_created = time_created
+        self.organizer_email = organizer_email
+        self.organizer_account_created = organizer_account_created
+        self.organizer_year_grad = organizer_year_grad
+        self.organizer_fundraisers_created = organizer_fundraisers_created
+        self.organizer_fundraisers_completed = organizer_fundraisers_completed
+        self.donator_count = donator_count
+        self.anonymous_donations_count = anonymous_donations_count
+        self.anonymous_donations_amount = anonymous_donations_amount
+        self.top_donation = top_donation
+        self.first_donation = first_donation
+        self.recent_donation = recent_donation
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'Fundraiser':
@@ -39,7 +54,12 @@ class Fundraiser:
             approval_status=data.get('approval_status'),
             description=data.get('description'),
             image=data.get('image'),
-            time_created=data.get('time_created')
+            time_created=data.get('time_created'),
+            organizer_email=data.get('organizer_email'),
+            organizer_account_created=data.get('organizer_account_created'),
+            organizer_year_grad=data.get('organizer_year_grad'),
+            organizer_fundraisers_created=data.get('organizer_fundraisers_created'),
+            organizer_fundraisers_completed=data.get('organizer_fundraisers_completed')
         )
 
     @classmethod
@@ -100,15 +120,79 @@ class Fundraiser:
     def find_by_id(cls, fundraiser_id: str) -> Optional['Fundraiser']:
         """Find fundraiser by ID"""
         query = """
-            SELECT fundraiser_id, title, organizer_id, organizer_first_name, organizer_last_name,
-                   goal_money, goal_date, money_raised, fundraiser_status, approval_status, 
-                   description, image, time_created
-            FROM fundraiser
-            WHERE fundraiser_id = %s
+            SELECT 
+                f.fundraiser_id, f.title, f.organizer_id, 
+                f.goal_money, f.goal_date, f.money_raised, f.fundraiser_status, f.approval_status, 
+                f.description, f.image, f.time_created,
+                u.first_name AS organizer_first_name,
+                u.last_name AS organizer_last_name,
+                u.email AS organizer_email,
+                u.date_created AS organizer_account_created,
+                u.year_grad AS organizer_year_grad,
+                (SELECT COUNT(*) FROM fundraiser WHERE organizer_id = f.organizer_id) AS organizer_fundraisers_created,
+                (SELECT COUNT(*) FROM fundraiser WHERE organizer_id = f.organizer_id AND fundraiser_status = 'completed') AS organizer_fundraisers_completed
+            FROM fundraiser f
+            JOIN users u ON f.organizer_id = u.userID
+            WHERE f.fundraiser_id = %s
         """
         result = execute_query(query, (fundraiser_id,), fetch=True, fetch_one=True)
-        return cls.from_dict(result) if result else None
+        
+        if not result:
+            return None
 
+        fundraiser = cls.from_dict(result)
+
+        # --- Begin fetching donation stats ---
+
+        # Query for general donation stats
+        stats_query = """
+            SELECT
+                COUNT(*) AS donator_count,
+                SUM(CASE WHEN hide_name = TRUE THEN 1 ELSE 0 END) AS anonymous_donations_count,
+                SUM(CASE WHEN hide_name = TRUE THEN donated_amount ELSE 0 END) AS anonymous_donations_amount
+            FROM donor
+            WHERE fundraiser_id = %s AND donation_status = TRUE;
+        """
+        stats_result = execute_query(stats_query, (fundraiser_id,), fetch=True, fetch_one=True)
+
+        if stats_result:
+            fundraiser.donator_count = stats_result['donator_count']
+            fundraiser.anonymous_donations_count = stats_result['anonymous_donations_count']
+            fundraiser.anonymous_donations_amount = float(stats_result['anonymous_donations_amount'] or 0)
+
+        # Base query for specific donations (not anonymous)
+        donation_base_query = """
+            SELECT first_name, last_name, donated_amount, donated_at
+            FROM donor
+            WHERE fundraiser_id = %s AND hide_name = FALSE AND donation_status = TRUE
+        """
+
+        # Find top donation
+        top_donation_query = f"{donation_base_query} ORDER BY donated_amount DESC, donated_at DESC LIMIT 1;"
+        top_donation_result = execute_query(top_donation_query, (fundraiser_id,), fetch=True, fetch_one=True)
+        fundraiser.top_donation = cls._format_donation(top_donation_result, "Top Donation")
+
+        # Find first donation
+        first_donation_query = f"{donation_base_query} ORDER BY donated_at ASC, donated_amount DESC LIMIT 1;"
+        first_donation_result = execute_query(first_donation_query, (fundraiser_id,), fetch=True, fetch_one=True)
+        fundraiser.first_donation = cls._format_donation(first_donation_result, "First Donation")
+
+        # Find recent donation
+        recent_donation_query = f"{donation_base_query} ORDER BY donated_at DESC, donated_amount DESC LIMIT 1;"
+        recent_donation_result = execute_query(recent_donation_query, (fundraiser_id,), fetch=True, fetch_one=True)
+        fundraiser.recent_donation = cls._format_donation(recent_donation_result, "Recent Donation")
+
+        return fundraiser
+
+    @staticmethod
+    def _format_donation(donation_row: Dict, label: str) -> Optional[Dict[str, Any]]:
+        """Helper to format a donation row from the DB."""
+        if not donation_row:
+            return None
+        first_name = donation_row.get('first_name', '') or ''
+        last_name = donation_row.get('last_name', '') or ''
+        name = f"{first_name} {last_name}".strip()
+        return {"name": name, "amount": float(donation_row['donated_amount']), "label": label, "donated_at": donation_row['donated_at'].isoformat()}
     @classmethod
     def find_all(cls, limit: int = 20, offset: int = 0) -> List['Fundraiser']:
         """Get all fundraisers with pagination"""
@@ -234,7 +318,7 @@ class Fundraiser:
 
     def to_dict(self) -> Dict:
         """Convert to dictionary for JSON serialization"""
-        return {
+        data = {
             'fundraiser_id': self.fundraiser_id,
             'organizer_id': self.organizer_id,
             'organizer_name': self.organizer_name, # add organizer name for
@@ -256,6 +340,29 @@ class Fundraiser:
                 else self.time_created
             ),
         }
+        # Add creator details if they exist
+        if self.organizer_email is not None:
+            data['organizer_email'] = self.organizer_email
+            data['organizer_account_created'] = (
+                self.organizer_account_created.isoformat()
+                if hasattr(self.organizer_account_created, 'isoformat')
+                else self.organizer_account_created
+            )
+            data['organizer_year_grad'] = self.organizer_year_grad
+            data['organizer_fundraisers_created'] = self.organizer_fundraisers_created
+            data['organizer_fundraisers_completed'] = self.organizer_fundraisers_completed
+
+        # Add donation details if they exist
+        if self.donator_count is not None:
+            data['donator_count'] = self.donator_count
+            data['anonymous_donations_count'] = self.anonymous_donations_count
+            data['anonymous_donations_amount'] = self.anonymous_donations_amount
+            data['top_donation'] = self.top_donation
+            data['first_donation'] = self.first_donation
+            data['recent_donation'] = self.recent_donation
+        
+        return data
+
 
     def __repr__(self):
         return f"<Fundraiser {self.fundraiser_id}: {self.title}>"

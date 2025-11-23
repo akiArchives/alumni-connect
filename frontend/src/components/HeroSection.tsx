@@ -20,7 +20,7 @@ const HeroSection: React.FC = () => {
   return (
     <div className="relative w-full overflow-hidden">
       {/* Navbar */}
-      <nav className="absolute top-0 left-0 w-full flex items-center px-4 md:px-16 py-4 md:py-6 z-20">
+      <nav className="absolute top-0 left-0 w-full flex items-center px-4 md:px-16 py-4 md:py-6 z-20 sm:bg-white/50 lg:bg-white/0">
         <div className="flex items-center gap-6 md:gap-12">
           {/* Logo */}
           <img
