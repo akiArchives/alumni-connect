@@ -251,7 +251,56 @@ class Fundraiser:
     @classmethod
     def find_approved_active(cls) -> List['Fundraiser']:
         """Find all approved and active fundraisers (common use case)"""
+        # First, auto-complete any fundraisers that have met their goals
+        cls.auto_complete_fundraisers()
         return cls.find_by_status('active', 'approved')
+
+    @classmethod
+    def auto_complete_fundraisers(cls) -> int:
+        """
+        Automatically mark fundraisers as completed if they have:
+        1. Reached their monetary goal (money_raised >= goal_money)
+        2. Passed their deadline date (goal_date < NOW())
+        Returns the number of fundraisers updated.
+        """
+        query = """
+            UPDATE fundraiser
+            SET fundraiser_status = 'completed'
+            WHERE fundraiser_status = 'active'
+            AND (
+                (goal_money IS NOT NULL AND money_raised >= goal_money)
+                OR (goal_date IS NOT NULL AND goal_date < NOW())
+            )
+        """
+        rowcount = execute_query(query, fetch=False)
+        if rowcount and rowcount > 0:
+            print(f"Auto-completed {rowcount} fundraiser(s)")
+        return rowcount if rowcount else 0
+
+    def check_and_complete(self) -> bool:
+        """
+        Check if this fundraiser should be marked as completed and update if so.
+        Returns True if the fundraiser was marked as completed.
+        """
+        if self.fundraiser_status == 'completed':
+            return False
+        
+        should_complete = False
+        
+        # Check monetary goal
+        if self.goal_money is not None and self.money_raised >= self.goal_money:
+            should_complete = True
+        
+        # Check deadline
+        if self.goal_date is not None:
+            goal_datetime = self.goal_date if isinstance(self.goal_date, datetime) else datetime.fromisoformat(str(self.goal_date))
+            if goal_datetime < datetime.now():
+                should_complete = True
+        
+        if should_complete:
+            return self.update_status('completed')
+        
+        return False
 
     def update(self) -> bool:
         """Update fundraiser"""

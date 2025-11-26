@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import FundraiserCard from "../fundraiserCard/FundraiserCard";
 import type { Fundraiser } from "../../../types/fundraiser";
 import { getPublicFundraisers } from "../../../services/api";
@@ -36,10 +36,12 @@ const FundraisersPageContents = () => {
         const data = await getPublicFundraisers();
 
         // Normalize 'completed' field so it’s always a boolean
-        const normalizedData = (data.fundraisers || []).map((f: Fundraiser) => ({
-          ...f,
-          completed: f.fundraiser_status === "completed",
-        }));
+        const normalizedData = (data.fundraisers || []).map(
+          (f: Fundraiser) => ({
+            ...f,
+            completed: f.fundraiser_status === "completed",
+          })
+        );
 
         setFundraisers(normalizedData);
       } catch (err) {

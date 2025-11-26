@@ -13,7 +13,8 @@ const HeroSection: React.FC = () => {
     if (user) {
       navigate("/fundraiserform");
     } else {
-      navigate("/login");
+      // Pass redirect URL so user is redirected to fundraiser form after login
+      navigate("/login?redirect=/fundraiserform");
     }
   };
 
