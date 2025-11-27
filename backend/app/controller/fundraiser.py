@@ -17,6 +17,9 @@ from app.models.model import User
 def get_fundraisers():
     """Get all fundraisers, optionally filtered by status"""
     try:
+        # Auto-complete any fundraisers that have met their goals or passed deadline
+        Fundraiser.auto_complete_fundraisers()
+        
         status = request.args.get('status')
         approval = request.args.get('approval')
 
@@ -43,6 +46,15 @@ def get_fundraisers():
             else:
                 fundraisers = Fundraiser.find_by_status(None, 'approved')
 
+        # Add album images to each fundraiser
+        fundraisers_with_images = []
+        for f in fundraisers:
+            fundraiser_dict = f.to_dict()
+            # Get album images for this fundraiser
+            album_images = FundraiserImage.find_by_fundraiser(f.fundraiser_id)
+            fundraiser_dict['album_images'] = [img.to_dict() for img in album_images]
+            fundraisers_with_images.append(fundraiser_dict)
+
         return jsonify({
             'fundraisers': fundraisers_with_images,
             'count': len(fundraisers_with_images),
@@ -59,6 +71,9 @@ def get_fundraisers():
 def get_my_fundraisers():
     """Get all fundraisers created by the current user (regardless of approval status)"""
     try:
+        # Auto-complete any fundraisers that have met their goals or passed deadline
+        Fundraiser.auto_complete_fundraisers()
+        
         user_id = get_jwt_identity()
         
         # Get all fundraisers for this user (no approval filter)
@@ -91,6 +106,9 @@ def get_fundraiser(fundraiser_id):
         fundraiser = Fundraiser.find_by_id(fundraiser_id)
         if not fundraiser:
             return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
+        
+        # Check and auto-complete if goal is reached or deadline passed
+        fundraiser.check_and_complete()
         
         # Get album images
         album_images = FundraiserImage.find_by_fundraiser(fundraiser_id)

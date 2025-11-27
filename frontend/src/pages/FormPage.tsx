@@ -1,4 +1,3 @@
-import React from "react";
 import Header from "../components/Header";
 import FundraiserForm from "../components/fundraiser_form/FundraiserForm";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";

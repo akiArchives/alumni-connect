@@ -1,4 +1,3 @@
-import React from "react";
 import Header from "../components/Header";
 import HomePageContents from "../components/home_page/HomePageContent";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";

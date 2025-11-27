@@ -56,10 +56,9 @@ function Header({ user }: HeaderProps) {
   return (
     <header className="header">
       <div className="logo-container">
-        <Link to="/home">
+        <Link to="/">
           <img className="logo-image" src={iitLogo} alt="IIT Logo" />
         </Link>
-        
       </div>
       <nav className="nav-section">
         <Link to="/home" className="nav-link">
@@ -77,7 +76,10 @@ function Header({ user }: HeaderProps) {
 
         {user ? (
           <div className="profile-section">
-            <Link to={user.is_admin ? "/admindashboard" : "/userdashboard"} className="profile-link">
+            <Link
+              to={user.is_admin ? "/admindashboard" : "/userdashboard"}
+              className="profile-link"
+            >
               <div className="avatar-block">
                 <div className="avatar">
                   <span className="initials">{getInitial(user.name)}</span>
@@ -98,10 +100,10 @@ function Header({ user }: HeaderProps) {
                 aria-label="Menu"
                 title="Menu"
               >
-                <img 
-                  src={menuOpen ? closeIcon : hamburgerIcon} 
-                  alt={menuOpen ? "Close" : "Menu"} 
-                  className={`hamburger-icon ${menuOpen ? 'rotate-open' : ''}`} 
+                <img
+                  src={menuOpen ? closeIcon : hamburgerIcon}
+                  alt={menuOpen ? "Close" : "Menu"}
+                  className={`hamburger-icon ${menuOpen ? "rotate-open" : ""}`}
                 />
               </button>
 
@@ -111,14 +113,24 @@ function Header({ user }: HeaderProps) {
                     className="dropdown-item create-fundraiser-item"
                     onClick={handleCreateFundraiser}
                   >
-                    <img src={fundraiserIcon} alt="Create" className="dropdown-icon" />
-                    <span className="dropdown-item-text">Create Fundraiser</span>
+                    <img
+                      src={fundraiserIcon}
+                      alt="Create"
+                      className="dropdown-icon"
+                    />
+                    <span className="dropdown-item-text">
+                      Create Fundraiser
+                    </span>
                   </button>
                   <button
                     className="dropdown-item logout-item"
                     onClick={handleLogout}
                   >
-                    <img src={logoutIcon} alt="Logout" className="dropdown-icon" />
+                    <img
+                      src={logoutIcon}
+                      alt="Logout"
+                      className="dropdown-icon"
+                    />
                     <span className="dropdown-item-text">Logout</span>
                   </button>
                 </div>
