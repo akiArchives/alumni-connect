@@ -14,9 +14,9 @@ import FormPage from "./pages/FormPage.tsx";
 import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
 import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
 
-
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
+import DonationFormPage from "./pages/DonationFormPage.tsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <HeroSection /> },
@@ -28,7 +28,10 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-
+  {
+    path: "/donationform",
+    element: <DonationFormPage />,
+  },
   {
     path: "/home",
     element: <HomePage />,
