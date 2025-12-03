@@ -8,13 +8,13 @@ const Card = (props: CardProps) => {
     <div className="bg-white shadow-md rounded-lg flex flex-col gap-[20px] p-8">
       {/* step titles */}
       <div className="flex flex-row-auto">
-        <div className="flex-1 text-center font-semibold text-[#909294] text-2xl">
+        <div className="flex-1 text-center font-semibold text-[#909294] text-xl">
           1. Donor Information
         </div>
-        <div className="flex-1 text-center font-semibold text-[#909294] text-2xl">
+        <div className="flex-1 text-center font-semibold text-[#909294] text-xl">
           2. Donation Summary
         </div>
-        <div className="flex-1 text-center font-semibold text-[#909294] text-2xl">
+        <div className="flex-1 text-center font-semibold text-[#909294] text-xl">
           3. Payment Method
         </div>
       </div>
