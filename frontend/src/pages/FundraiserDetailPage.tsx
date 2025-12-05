@@ -154,7 +154,20 @@ function FundraiserDetailPage() {
       ) : (
         <div className="fundraiser-page">
           <div className="fundraiser-header-section">
-            <h1 className="fundraiser-title">{title}</h1>
+            <div className="flex items-center gap-4">
+              <h1 className="fundraiser-title">{title}</h1>
+              {user?.is_admin && (
+                <span
+                  className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                    fundraiser?.approval_status === "approved"
+                      ? "bg-green-100 text-green-700 border border-green-300"
+                      : "bg-red-100 text-red-700 border border-red-300"
+                  }`}
+                >
+                  {fundraiser?.approval_status === "approved" ? "✓ Approved" : "⚠ Pending Approval"}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="fundraiser-content">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -30,6 +31,7 @@ import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 
 const AdminDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [fundraisers, setFundraisers] = useState<Fundraiser[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
@@ -625,7 +627,14 @@ const AdminDashboard: React.FC = () => {
               <tbody>
                 {paginatedFundraisers.map((f) => (
                   <tr key={f.fundraiser_id} className="border-b">
-                    <td className="py-2">{f.title}</td>
+                    <td className="py-2">
+                      <span
+                        onClick={() => navigate(`/fundraiser/${f.fundraiser_id}`)}
+                        className="text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
+                      >
+                        {f.title}
+                      </span>
+                    </td>
                     <td className="py-2">
                       <span
                         className={
