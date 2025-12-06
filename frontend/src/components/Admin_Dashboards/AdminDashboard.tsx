@@ -135,9 +135,13 @@ const AdminDashboard: React.FC = () => {
     currentStatus: string
   ) => {
     try {
-      const newStatus =
-        currentStatus === "approved" ? "unapproved" : "approved";
-      await approveFundraiser(fundraiserId, newStatus);
+      // Only allow approval, not un-approval
+      if (currentStatus === "approved") {
+        alert("Cannot unapprove an already approved fundraiser");
+        return;
+      }
+      
+      await approveFundraiser(fundraiserId, "approved");
       // Refresh fundraisers data
       const fundraisersData = await getAllFundraisers();
       setFundraisers(fundraisersData);
@@ -662,22 +666,6 @@ const AdminDashboard: React.FC = () => {
                     </td>
                     <td className="py-2 text-gray-500">
                       <div className="flex justify-center gap-2">
-                        <img
-                          src={ex}
-                          alt="Unapprove"
-                          className={`w-4 h-4 ${
-                            f.approval_status === "approved"
-                              ? "cursor-pointer hover:opacity-70"
-                              : "opacity-30 cursor-not-allowed"
-                          }`}
-                          onClick={() =>
-                            f.approval_status === "approved" &&
-                            handleApproveFundraiser(
-                              f.fundraiser_id,
-                              f.approval_status
-                            )
-                          }
-                        />
                         <img
                           src={check}
                           alt="Approve"
