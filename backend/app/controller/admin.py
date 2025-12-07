@@ -6,6 +6,9 @@ from app.database import get_db
 from psycopg2.extras import RealDictCursor
 from datetime import datetime, timedelta
 from . import admin_bp
+from app import mail
+from flask_mail import Message
+from app.controller.auth import refresh
 
 
 def is_admin():
@@ -40,6 +43,7 @@ def get_all_users():
                 COUNT(f.fundraiser_id) as fundraiser_count
             FROM users u
             LEFT JOIN fundraiser f ON u.userid = f.organizer_id
+            WHERE NOT u.admin
             GROUP BY u.userid
             ORDER BY u.date_created DESC
         """
@@ -69,18 +73,45 @@ def verify_user(user_id):
         query = "UPDATE users SET verified = %s WHERE userid = %s RETURNING userid, verified"
         cur.execute(query, (verified, user_id))
         result = cur.fetchone()
-        
         if not result:
             cur.close()
             return jsonify(success=False, error="User not found"), 404
+            
         
         conn.commit()
         cur.close()
         
+        
+
         return jsonify(success=True, user=result, message=f"User {'verified' if verified else 'unverified'} successfully"), 200
     except Exception as e:
         return jsonify(success=False, error=str(e)), 500
+    
+    
+@admin_bp.route("/admin/users/<user_id>/message", methods=["POST"])
+@jwt_required()
+def verification_sg(user_id):
+    recipient = User.get_specific_userID(user_id)
+    print(recipient)
+    if not recipient:
+        return jsonify(success=False, error="User not found"), 404
+    
+    recipient_email = recipient.email
 
+    if recipient.verified:
+        user_message = "congrats for being verified"
+    elif not recipient.verified:
+        user_message = "Your status has been set to unverified"
+        
+    msg = Message(
+                    subject="Message from React App",
+                    sender="no-reply@g.msuiit.edu.ph",
+                    recipients=[recipient_email],
+                    body=f"Your message: {user_message}"
+                )
+    mail.send(msg)
+    
+    return jsonify(success=True)
 
 @admin_bp.route("/admin/fundraisers", methods=["GET"])
 @jwt_required()
@@ -204,10 +235,10 @@ def get_admin_stats():
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
         # Get user stats
-        cur.execute("SELECT COUNT(*) as count FROM users WHERE verified = true")
+        cur.execute("SELECT COUNT(*) as count FROM users WHERE verified = true AND admin = false")
         verified_users = cur.fetchone()['count']
         
-        cur.execute("SELECT COUNT(*) as count FROM users WHERE verified = false")
+        cur.execute("SELECT COUNT(*) as count FROM users WHERE verified = false AND admin = false")
         unverified_users = cur.fetchone()['count']
         
         # Get fundraiser stats
@@ -286,7 +317,7 @@ def get_users_graph_data():
                 COUNT(CASE WHEN verified = true THEN 1 END) as verified,
                 COUNT(CASE WHEN verified = false THEN 1 END) as unverified
             FROM users
-            WHERE date_created >= NOW() - INTERVAL '12 months'
+            WHERE date_created >= NOW() - INTERVAL '12 months' AND admin =false
             GROUP BY TO_CHAR(date_created, 'Mon'), TO_CHAR(date_created, 'YYYY-MM')
             ORDER BY sort_key ASC
         """

@@ -17,6 +17,7 @@ import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
 
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
+import AdminSignUp from "./Auth/AdminSignup.tsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <HeroSection /> },
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
   { path: "/fundraiser/:id", element: <FundraiserDetailPage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
+   { path: "/adminsignup", element: <AdminSignUp /> },
   {
     path: "/signup/success",
     element: (

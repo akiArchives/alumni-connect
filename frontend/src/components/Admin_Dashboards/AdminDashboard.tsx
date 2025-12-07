@@ -19,7 +19,6 @@ import {
   getAdminStats,
   getFundraisersGraphData,
   getUsersGraphData,
-  verifyUser,
   approveFundraiser,
   type UserAccount,
   type Donation,
@@ -28,6 +27,8 @@ import {
 } from "../../services/api.ts";
 import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
+import Verify_alumni_modal from "./verify-alumni.tsx";
+import { ToastContainer } from "react-toastify";
 
 const AdminDashboard: React.FC = () => {
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -113,9 +114,8 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleVerifyUser = async (userId: string, currentStatus: boolean) => {
+  const RefreshUserTable = async () => {
     try {
-      await verifyUser(userId, !currentStatus);
       // Refresh users data
       const usersData = await getAllUsers();
       setUsers(usersData);
@@ -310,6 +310,11 @@ const AdminDashboard: React.FC = () => {
 
   const { user } = useAuth();
 
+  const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
+  const [verifyingUser, setVerifyingUser] = useState<string>('')
+  const [verifyingUserName, setVerifyingUserName] = useState<string>('')
+  const [verifiedUser, setVerifiedUser] = useState(false)
+
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col bg-gray-100">
@@ -500,8 +505,11 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() =>
-                            u.verified && handleVerifyUser(u.userid, u.verified)
+                          onClick={() => 
+                            {setVerifyingUser(u.userid), 
+                              setVerifiedUser(u.verified), 
+                              setVerifyingUserName(u.first_name + " " + u.last_name), 
+                              setVerifyAlumniModalOpen(true)}
                           }
                         />
                         <img
@@ -512,9 +520,11 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() =>
-                            !u.verified &&
-                            handleVerifyUser(u.userid, u.verified)
+                          onClick={() => 
+                            {setVerifyingUser(u.userid), 
+                              setVerifiedUser(u.verified), 
+                              setVerifyingUserName(u.first_name + " " + u.last_name), 
+                              setVerifyAlumniModalOpen(true)}
                           }
                         />
                       </div>
@@ -529,6 +539,13 @@ const AdminDashboard: React.FC = () => {
             totalPages={usersTotalPages}
             onPageChange={setUsersPage}
           />
+          <Verify_alumni_modal isOpen={verifyAlumniModalOpen} 
+                onClose={() => {setVerifyAlumniModalOpen(false), RefreshUserTable()}} 
+                userId={verifyingUser}
+                userName={verifyingUserName}
+                verifiedUser={verifiedUser}
+          />
+          <ToastContainer position="top-right" autoClose={3000} />
         </section>
 
         {/* Fundraisers Table */}
@@ -784,6 +801,8 @@ const AdminDashboard: React.FC = () => {
             onPageChange={setDonationsPage}
           />
         </section>
+
+
       </main>
     </div>
   );

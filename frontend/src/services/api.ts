@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import type { Fundraiser, FundraisersResponse, FundraiserResponse } from '../types/fundraiser';
 import type { Update, UpdatesResponse, UpdateResponse, UpdateImage, UpdateImagesResponse } from '../types/update';
 import { addCSRFHeader, createJSONHeadersWithCSRF } from '../utils/csrf';
@@ -344,6 +345,21 @@ export const verifyUser = async (userId: string, verified: boolean): Promise<voi
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 };
+
+export const verificationMessage = async (user_id: string) => {
+  const response = await fetch(`/api/admin/users/${user_id}/message`, {
+    method: 'POST',
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
+  })
+  const res = await response.json()
+  console.log(res)
+  if (res.success) {
+    toast.success("Email message sent successfully! Please wait until this message ends.", { autoClose: 10000 })
+  } else {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+}
 
 export const getAllFundraisers = async (): Promise<Fundraiser[]> => {
   const response = await fetch(`${API_URL}/api/admin/fundraisers`, {
