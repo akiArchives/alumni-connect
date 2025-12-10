@@ -6,7 +6,6 @@ import { useToast } from "../../utils/toast_context"
 interface  ModalProps{
     isOpen: boolean
     onClose: () => void
-    userName: string
     verifiedUser: boolean
     userId: string
 }
@@ -20,11 +19,11 @@ interface UserInfoProps{
 }
 
   
-function Verify_alumni_modal({isOpen, onClose, userName, userId, verifiedUser}: ModalProps) {
+function Verify_alumni_modal({isOpen, onClose, userId, verifiedUser}: ModalProps) {
     const [userInfo, setUserInfo] = useState<UserInfoProps | null>(null)
     const [loading, setLoading] = useState(false)
-    const [confirmCheck, setConfirmCheck] = useState(false);
-    const [unverifyReason, setUnverifyReason] = useState("");
+    const [confirmCheck, setConfirmCheck] = useState(false)
+    const [unverifyReason, setUnverifyReason] = useState("")
     const { showToast } = useToast()
 
     useEffect(() => {
@@ -131,7 +130,7 @@ function Verify_alumni_modal({isOpen, onClose, userName, userId, verifiedUser}: 
             <div className="absolute inset-0  backdrop-contrast-50"/>
             <div className="relative bg-white  p-6 rounded-lg shadow-lg max-w-md w-full">
                 <button onClick={handleClosing} disabled={loading} className="absolute top-3 right-3 text-gray-500 disabled:opacity-70 disabled:cursor-not-allowed hover:text-gray-700">✕</button>
-                <h2 className="text-2xl font-bold mb-4 text-center border-b-2 border-gray-300">Are you sure you want to unverify {userName}?</h2>
+                <h2 className="text-2xl font-bold mb-4 text-center border-b-2 border-gray-300">Unverify {userInfo.name}?</h2>
                     <div className="flex justify-center mb-4">
                         <div className="grid grid-cols-2 gap-y-2 gap-x-4">
                             <p className="text-end text-black">Name:</p>
@@ -215,7 +214,7 @@ function Verify_alumni_modal({isOpen, onClose, userName, userId, verifiedUser}: 
                 <div className="absolute inset-0  backdrop-contrast-50"/>
                 <div className="relative bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
                     <button onClick={handleClosing} disabled={loading} className="absolute top-3 right-3 text-gray-500 disabled:opacity-70 disabled:cursor-not-allowed hover:text-gray-700">✕</button>
-                    <h2 className="text-2xl font-bold mb-4 text-center border-b-2 border-gray-300">Are you sure you want to verify {userInfo.name}?</h2>
+                    <h2 className="text-2xl font-bold mb-4 text-center border-b-2 border-gray-300">Verify {userInfo.name}?</h2>
                         <div className="flex justify-center mb-5">
                             <div className="grid grid-cols-3 gap-y-2 gap-x-6">
                                 <p className="text-center text-black col-span-1">Name:</p>

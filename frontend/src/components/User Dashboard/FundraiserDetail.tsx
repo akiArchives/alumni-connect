@@ -21,6 +21,7 @@ import {
   uploadUpdateImages,
   deleteUpdateImage,
 } from "../../services/api";
+import { useToast } from "../../utils/toast_context";
 
 interface FundraiserDetailProps {
   fundraiser: FundraiserUI | null;
@@ -66,6 +67,8 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   const [isSavingUpdate, setIsSavingUpdate] = useState(false);
   const [isCreatingUpdate, setIsCreatingUpdate] = useState(false);
 
+  const { showToast } = useToast()
+
   useEffect(() => {
     setFundraiser(initialFundraiser);
     setIsEditMode(initialEditMode);
@@ -97,17 +100,17 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       const description = fundraiser.description?.trim() || "";
 
       if (!title || !description) {
-        alert("Title and description are required.");
+        showToast("danger","Title and description are required.");
         return;
       }
 
       if (fundraiser.goalType === "money" && !fundraiser.goalMoney) {
-        alert("Goal amount is required for money-based fundraisers.");
+        showToast("danger","Goal amount is required for money-based fundraisers.");
         return;
       }
 
       if (fundraiser.goalType === "date" && !fundraiser.goalDate) {
-        alert("Goal date is required for date-based fundraisers.");
+        showToast("danger","Goal date is required for date-based fundraisers.");
         return;
       }
 
@@ -159,10 +162,10 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       setNewImages([]);
       setImagesToDelete([]);
       setCurrentImageIndex(0);
-      alert("Fundraiser updated successfully!");
+      showToast("success","Fundraiser updated successfully!");
     } catch (err) {
       console.error("Failed to update fundraiser:", err);
-      alert("Failed to update fundraiser");
+      showToast("danger","Failed to update fundraiser");
     }
   };
 
@@ -175,7 +178,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       const content = newUpdate.description.trim();
 
       if (!title || !content) {
-        alert("Title and description are required.");
+        showToast("danger","Title and description are required.");
         setIsCreatingUpdate(false);
         return;
       }
@@ -195,10 +198,10 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       setUpdates(fetchedUpdates);
       setShowAddUpdateModal(false);
       setNewUpdate({ title: "", date: "", description: "", images: [] });
-      alert("Update created successfully!");
+      showToast("success","Update created successfully!");
     } catch (err) {
       console.error("Failed to create update:", err);
-      alert("Failed to create update");
+      showToast("danger","Failed to create update");
     } finally {
       setIsCreatingUpdate(false);
     }
@@ -254,10 +257,10 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       setNewUpdateImages([]);
       setUpdateImagesToDelete([]);
       setShowEditUpdateModal(false);
-      alert("Update saved successfully!");
+      showToast("success","Update saved successfully!");
     } catch (err) {
       console.error("Failed to save update:", err);
-      alert("Failed to save update");
+      showToast("danger","Failed to save update");
     } finally {
       setIsSavingUpdate(false);
     }
@@ -271,10 +274,10 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       await deleteUpdate(updateId);
       const fetchedUpdates = await getFundraiserUpdates(fundraiser.id);
       setUpdates(fetchedUpdates);
-      alert("Update deleted successfully!");
+      showToast("success","Update deleted successfully!");
     } catch (err) {
       console.error("Failed to delete update:", err);
-      alert("Failed to delete update");
+      showToast("danger","Failed to delete update");
     }
   };
 

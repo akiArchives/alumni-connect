@@ -28,6 +28,7 @@ import {
 import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 import Verify_alumni_modal from "./verify-alumni.tsx";
+import { useToast } from "../../utils/toast_context.tsx";
 
 
 const AdminDashboard: React.FC = () => {
@@ -56,6 +57,8 @@ const AdminDashboard: React.FC = () => {
   const [usersSortDirection, setUsersSortDirection] = useState<"asc" | "desc">(
     "asc"
   );
+
+  const { showToast } = useToast()
 
   // Reset fundraisers page when filter changes
   const handleFilterChange = (checked: boolean) => {
@@ -124,7 +127,7 @@ const AdminDashboard: React.FC = () => {
       setStats(statsData);
     } catch (err) {
       console.error("Error verifying user:", err);
-      alert("Failed to update user verification status");
+      showToast("danger","Failed to update user verification status");
     }
   };
 
@@ -144,7 +147,7 @@ const AdminDashboard: React.FC = () => {
       setStats(statsData);
     } catch (err) {
       console.error("Error approving fundraiser:", err);
-      alert("Failed to update fundraiser approval status");
+      showToast("danger","Failed to update fundraiser approval status");
     }
   };
 
@@ -312,7 +315,6 @@ const AdminDashboard: React.FC = () => {
 
   const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
   const [verifyingUser, setVerifyingUser] = useState<string>('')
-  const [verifyingUserName, setVerifyingUserName] = useState<string>('')
   const [verifiedUser, setVerifiedUser] = useState(false)
 
   if (loading) {
@@ -508,7 +510,6 @@ const AdminDashboard: React.FC = () => {
                           onClick={() => 
                             {setVerifyingUser(u.userid), 
                               setVerifiedUser(u.verified), 
-                              setVerifyingUserName(u.first_name + " " + u.last_name), 
                               setVerifyAlumniModalOpen(true)}
                           }
                         />
@@ -523,7 +524,6 @@ const AdminDashboard: React.FC = () => {
                           onClick={() => 
                             {setVerifyingUser(u.userid), 
                               setVerifiedUser(u.verified), 
-                              setVerifyingUserName(u.first_name + " " + u.last_name), 
                               setVerifyAlumniModalOpen(true)}
                           }
                         />
@@ -542,7 +542,6 @@ const AdminDashboard: React.FC = () => {
           <Verify_alumni_modal isOpen={verifyAlumniModalOpen} 
                 onClose={() => {setVerifyAlumniModalOpen(false), RefreshUserTable()}} 
                 userId={verifyingUser}
-                userName={verifyingUserName}
                 verifiedUser={verifiedUser}
           />
         </section>
