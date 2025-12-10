@@ -140,7 +140,7 @@ const AdminDashboard: React.FC = () => {
     try {
       // Only allow approval, not un-approval
       if (currentStatus === "approved") {
-        alert("Cannot unapprove an already approved fundraiser");
+        showToast("danger","Cannot unapprove an already approved fundraiser");
         return;
       }
       
