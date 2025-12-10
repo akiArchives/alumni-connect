@@ -55,6 +55,32 @@ def get_all_users():
     except Exception as e:
         return jsonify(success=False, error=str(e)), 500
 
+@admin_bp.route("/admin/users/<user_id>")
+@jwt_required()
+def get_user(user_id):
+    if not is_admin:
+        return jsonify(success=False, error="Unauthorized - Admin access required"), 403
+    try:
+        user = User.get_specific_userID(userid = user_id)
+        if not user:
+            return jsonify(msg="User not found"), 404
+        
+        full_name = f"{user.first_name} {user.last_name}"
+        
+        if user.admin:
+            status = "Admin"
+        elif user.verified:
+            status = "Verified"
+        elif not user.verified: 
+            status = "Unverified"
+        return jsonify(success=True, 
+                       name=full_name, status=status, 
+                       email=user.email, id_num=user.id_num, 
+                       year_grad=user.year_grad
+                       )
+    except Exception as e:
+        return jsonify(success=False, error=str(e)), 500
+        
 
 @admin_bp.route("/admin/users/<user_id>/verify", methods=["PATCH"])
 @jwt_required()
@@ -77,12 +103,9 @@ def verify_user(user_id):
             cur.close()
             return jsonify(success=False, error="User not found"), 404
             
-        
         conn.commit()
         cur.close()
         
-        
-
         return jsonify(success=True, user=result, message=f"User {'verified' if verified else 'unverified'} successfully"), 200
     except Exception as e:
         return jsonify(success=False, error=str(e)), 500
@@ -93,6 +116,8 @@ def verify_user(user_id):
 def verification_sg(user_id):
     recipient = User.get_specific_userID(user_id)
     print(recipient)
+    data = request.get_json()
+    unverifyReason = data.get("unverifyReason", "")
     if not recipient:
         return jsonify(success=False, error="User not found"), 404
     
@@ -101,11 +126,12 @@ def verification_sg(user_id):
     if recipient.verified:
         user_message = "congrats for being verified"
     elif not recipient.verified:
-        user_message = "Your status has been set to unverified"
+        reason_text = unverifyReason if unverifyReason else "no specific reason provided"
+        user_message = f"Your status has been set to unverified for {reason_text}."
         
     msg = Message(
                     subject="Message from React App",
-                    sender="no-reply@g.msuiit.edu.ph",
+                    sender="no-reply@example.com",
                     recipients=[recipient_email],
                     body=f"Your message: {user_message}"
                 )
