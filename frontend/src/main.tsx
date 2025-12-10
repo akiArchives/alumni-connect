@@ -18,6 +18,7 @@ import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
 import AdminSignUp from "./Auth/AdminSignup.tsx";
+import { ToastProvider } from "./utils/toast_context.tsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <HeroSection /> },
@@ -68,8 +69,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </ToastProvider>
   </StrictMode>
 );

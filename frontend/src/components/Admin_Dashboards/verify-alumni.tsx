@@ -1,8 +1,7 @@
-
-import { toast } from "react-toastify"
 import { getUser, verificationMessage, verifyUser } from "../../services/api"
 import { useEffect, useState } from "react"
 import { motion } from "motion/react"
+import { useToast } from "../../utils/toast_context"
 
 interface  ModalProps{
     isOpen: boolean
@@ -26,6 +25,7 @@ function Verify_alumni_modal({isOpen, onClose, userName, userId, verifiedUser}: 
     const [loading, setLoading] = useState(false)
     const [confirmCheck, setConfirmCheck] = useState(false);
     const [unverifyReason, setUnverifyReason] = useState("");
+    const { showToast } = useToast()
 
     useEffect(() => {
         if (!isOpen) return;
@@ -58,40 +58,41 @@ function Verify_alumni_modal({isOpen, onClose, userName, userId, verifiedUser}: 
         try {
             setLoading(true);
             await verifyUser(userId, !currentStatus);
-            toast.success("Alumni verification changed successfully!")
+            showToast("success", "Alumni verification changed successfully!")
 
-            const maxRetries = 1; // number of retries
+            const maxRetries = 1;
             let attempt = 0;
             let messageSent = false;
 
             while (attempt <= maxRetries && !messageSent) {
                 try {
                     await verificationMessage(userId, verifiedUser ? unverifyReason : undefined);
-                    messageSent = true; // success
+                    showToast("success", "Email message sent succesfully!")
+                    messageSent = true;
                 } catch (msgErr) {
                     attempt++;
                     console.error(`Failed to send verification message (attempt ${attempt}):`, msgErr);
 
                     if (attempt <= maxRetries) {
                         console.log("Retrying in 5 seconds...");
-                        toast.info("Message sending failed. Retrying in 5 seconds...", {autoClose: 5000});
+                        showToast("danger", "Message sending failed. Retrying in 5 seconds...", 5000)
                         await new Promise(res => setTimeout(res, 5000));
                     } else {
-                        toast.error("Message sending failed. Max retries reached. Reverting verification status...");
+                        showToast("danger", "Message sending failed. Max retries reached. Reverting verification status...")
 
                         try {
                             await verifyUser(userId, currentStatus);
-                            toast.info("Verification status has been reset.");
+                            showToast("info", "Verification status has been reset.")
                         } catch (revertErr) {
                             console.error("Failed to revert verification:", revertErr);
-                            toast.info("Critical: could not reset verification status. Please check manually.");
+                            showToast("danger", "Critical: could not reset verification status. Please check manually.")
                         }
                     }
                 }
             }
         } catch (err) {
             console.error("Error verifying user:", err);
-            toast.error("Failed to update user verification status.");
+            showToast("danger", "Failed to update user verification status.")
         } finally {
             handleClosing()
             setLoading(false);

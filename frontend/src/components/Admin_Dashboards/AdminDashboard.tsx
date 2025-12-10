@@ -28,7 +28,7 @@ import {
 import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 import Verify_alumni_modal from "./verify-alumni.tsx";
-import { ToastContainer } from "react-toastify";
+
 
 const AdminDashboard: React.FC = () => {
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -545,7 +545,6 @@ const AdminDashboard: React.FC = () => {
                 userName={verifyingUserName}
                 verifiedUser={verifiedUser}
           />
-          <ToastContainer position="top-right" autoClose={3000} />
         </section>
 
         {/* Fundraisers Table */}
