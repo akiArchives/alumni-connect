@@ -9,6 +9,7 @@ from . import admin_bp
 from app import mail
 from flask_mail import Message
 from app.controller.auth import refresh
+from flask import render_template
 
 
 def is_admin():
@@ -122,18 +123,21 @@ def verification_sg(user_id):
         return jsonify(success=False, error="User not found"), 404
     
     recipient_email = recipient.email
+    name = f"{recipient.first_name} {recipient.last_name}"
 
-    if recipient.verified:
-        user_message = "congrats for being verified"
-    elif not recipient.verified:
-        reason_text = unverifyReason if unverifyReason else "no specific reason provided"
-        user_message = f"Your status has been set to unverified for {reason_text}."
+    html_body = render_template(
+        "emails/VerificationEmail.html",
+        name=name,
+        verified=recipient.verified,
+        status="Verified" if recipient.verified else "Unverified",
+        unverify_reason=unverifyReason
+)
         
     msg = Message(
-                    subject="Message from React App",
+                    subject="Account Status Update",
                     sender="no-reply@example.com",
                     recipients=[recipient_email],
-                    body=f"Your message: {user_message}"
+                    html=html_body
                 )
     mail.send(msg)
     
