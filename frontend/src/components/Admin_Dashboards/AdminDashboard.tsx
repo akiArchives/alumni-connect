@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -30,6 +31,7 @@ import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 
 const AdminDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [fundraisers, setFundraisers] = useState<Fundraiser[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
@@ -133,9 +135,13 @@ const AdminDashboard: React.FC = () => {
     currentStatus: string
   ) => {
     try {
-      const newStatus =
-        currentStatus === "approved" ? "unapproved" : "approved";
-      await approveFundraiser(fundraiserId, newStatus);
+      // Only allow approval, not un-approval
+      if (currentStatus === "approved") {
+        alert("Cannot unapprove an already approved fundraiser");
+        return;
+      }
+      
+      await approveFundraiser(fundraiserId, "approved");
       // Refresh fundraisers data
       const fundraisersData = await getAllFundraisers();
       setFundraisers(fundraisersData);
@@ -625,7 +631,14 @@ const AdminDashboard: React.FC = () => {
               <tbody>
                 {paginatedFundraisers.map((f) => (
                   <tr key={f.fundraiser_id} className="border-b">
-                    <td className="py-2">{f.title}</td>
+                    <td className="py-2">
+                      <span
+                        onClick={() => navigate(`/fundraiser/${f.fundraiser_id}`)}
+                        className="text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
+                      >
+                        {f.title}
+                      </span>
+                    </td>
                     <td className="py-2">
                       <span
                         className={
@@ -653,22 +666,6 @@ const AdminDashboard: React.FC = () => {
                     </td>
                     <td className="py-2 text-gray-500">
                       <div className="flex justify-center gap-2">
-                        <img
-                          src={ex}
-                          alt="Unapprove"
-                          className={`w-4 h-4 ${
-                            f.approval_status === "approved"
-                              ? "cursor-pointer hover:opacity-70"
-                              : "opacity-30 cursor-not-allowed"
-                          }`}
-                          onClick={() =>
-                            f.approval_status === "approved" &&
-                            handleApproveFundraiser(
-                              f.fundraiser_id,
-                              f.approval_status
-                            )
-                          }
-                        />
                         <img
                           src={check}
                           alt="Approve"
