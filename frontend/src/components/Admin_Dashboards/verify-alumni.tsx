@@ -211,7 +211,7 @@ function Verify_alumni_modal({isOpen, onClose, userName, userId, verifiedUser}: 
         return(
         <>
         <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
-                <div className="absolute inset-0  backdrop-contrast-50" onClick={handleClosing}/>
+                <div className="absolute inset-0  backdrop-contrast-50"/>
                 <div className="relative bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
                     <button onClick={handleClosing} disabled={loading} className="absolute top-3 right-3 text-gray-500 disabled:opacity-70 disabled:cursor-not-allowed hover:text-gray-700">✕</button>
                     <h2 className="text-2xl font-bold mb-4 text-center border-b-2 border-gray-300">Are you sure you want to verify {userInfo.name}?</h2>
