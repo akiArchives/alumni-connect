@@ -13,11 +13,13 @@ import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
 import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
 import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
-
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
 import DonationFormPage from "./pages/DonationFormPage.tsx";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
+const queryClient = new QueryClient(); // Initializing query client
 const router = createBrowserRouter([
   { path: "/", element: <HeroSection /> },
   {
@@ -69,8 +71,11 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
   </StrictMode>
 );
