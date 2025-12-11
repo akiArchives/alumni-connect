@@ -14,7 +14,6 @@ interface FundraiserInfoProps {
     title: string;
     status: "unapproved" | "approved";
     organizer_name: string;
-    money_raised: number;
     goal_money: number;
     goal_date: string;
     description: string;
@@ -39,7 +38,6 @@ function Approve_fundraiser_modal({ isOpen, onClose, fundraiserId, approvalStatu
                         title: fundraiserData.title,
                         status: fundraiserData.approval_status as "unapproved" | "approved",
                         organizer_name: fundraiserData.organizer_name ?? "",
-                        money_raised: Number(fundraiserData.money_raised) || 0,
                         goal_money: Number(fundraiserData.goal_money) || 0,
                         goal_date: fundraiserData.goal_date ?? "",
                         description: fundraiserData.description || ""
@@ -128,11 +126,19 @@ function Approve_fundraiser_modal({ isOpen, onClose, fundraiserId, approvalStatu
                                 <p className="text-end text-black">Organizer:</p>
                                 <p className="text-black/90">{fundraiserInfo.organizer_name}</p>
 
-                                <p className="text-end text-black">Raised:</p>
-                                <p className="text-black/90">₱{fundraiserInfo.money_raised.toFixed(2)}</p>
-
-                                <p className="text-end text-black">Goal:</p>
-                                <p className="text-black/90">₱{fundraiserInfo.goal_money.toFixed(2)}</p>
+                                {fundraiserInfo.goal_money > 0 ? (
+                                    <>
+                                        <p className="text-end text-black">Goal:</p>
+                                        <p className="text-black/90">₱{fundraiserInfo.goal_money.toFixed(2)}</p>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-end text-black">End Date:</p>
+                                        <p className="text-black/90">
+                                            {fundraiserInfo.goal_date ? new Date(fundraiserInfo.goal_date).toLocaleDateString() : "N/A"}
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         </div>
                         <p className="text-center text-sm text-gray-600 mb-4">
@@ -172,16 +178,19 @@ function Approve_fundraiser_modal({ isOpen, onClose, fundraiserId, approvalStatu
                                 <p className="text-center text-black">Organizer:</p>
                                 <p className="text-black/90 col-span-2">{fundraiserInfo.organizer_name}</p>
 
-                                <p className="text-center text-black">Raised:</p>
-                                <p className="text-black/90 col-span-2">₱{fundraiserInfo.money_raised.toFixed(2)}</p>
-
-                                <p className="text-center text-black col-span-1">Goal:</p>
-                                <p className="text-black/90 col-span-2">₱{fundraiserInfo.goal_money.toFixed(2)}</p>
-
-                                <p className="text-center text-black col-span-1">End Date:</p>
-                                <p className="text-black/90 col-span-2">
-                                    {fundraiserInfo.goal_date ? new Date(fundraiserInfo.goal_date).toLocaleDateString() : "N/A"}
-                                </p>
+                                {fundraiserInfo.goal_money > 0 ? (
+                                    <>
+                                        <p className="text-center text-black col-span-1">Goal:</p>
+                                        <p className="text-black/90 col-span-2">₱{fundraiserInfo.goal_money.toFixed(2)}</p>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-center text-black col-span-1">End Date:</p>
+                                        <p className="text-black/90 col-span-2">
+                                            {fundraiserInfo.goal_date ? new Date(fundraiserInfo.goal_date).toLocaleDateString() : "N/A"}
+                                        </p>
+                                    </>
+                                )}
 
                                 <p className="text-center text-black col-span-1">Description:</p>
                                 <p className="text-black/90 col-span-2 text-sm max-h-20 overflow-y-auto">

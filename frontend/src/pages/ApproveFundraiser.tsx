@@ -127,16 +127,19 @@ function ApproveFundraiser({ fundraiser, onApproved }: ApproveFundraiserProps) {
                 <p className="text-center text-black">Organizer:</p>
                 <p className="text-black/90 col-span-2">{fundraiser.organizer_name}</p>
 
-                <p className="text-center text-black">Raised:</p>
-                <p className="text-black/90 col-span-2">₱{Number(fundraiser.money_raised || 0).toFixed(2)}</p>
-
-                <p className="text-center text-black col-span-1">Goal:</p>
-                <p className="text-black/90 col-span-2">₱{Number(fundraiser.goal_money || 0).toFixed(2)}</p>
-
-                <p className="text-center text-black col-span-1">End Date:</p>
-                <p className="text-black/90 col-span-2">
-                  {fundraiser.goal_date ? new Date(fundraiser.goal_date).toLocaleDateString() : "N/A"}
-                </p>
+                {Number(fundraiser.goal_money || 0) > 0 ? (
+                  <>
+                    <p className="text-center text-black col-span-1">Goal:</p>
+                    <p className="text-black/90 col-span-2">₱{Number(fundraiser.goal_money || 0).toFixed(2)}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-center text-black col-span-1">End Date:</p>
+                    <p className="text-black/90 col-span-2">
+                      {fundraiser.goal_date ? new Date(fundraiser.goal_date).toLocaleDateString() : "N/A"}
+                    </p>
+                  </>
+                )}
 
                 <p className="text-center text-black col-span-1">Description:</p>
                 <p className="text-black/90 col-span-2 text-sm max-h-20 overflow-y-auto">
