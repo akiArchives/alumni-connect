@@ -40,20 +40,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   async function refreshToken() {
     await RefreshToken();
   }
-  useEffect(() => {
-    async function init() {
-      try {
-        const userData = await fetchUser(refreshToken);
-        setUser(userData);
-      } catch {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    }
 
+useEffect(() => {
+  async function init() {
+    try {
+      const userData = await fetchUser(refreshToken);
+      setUser(userData);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Run immediately on mount
+  init();
+
+  // Set interval to run every 20 minutes (20 * 60 * 1000 ms)
+  const intervalId = setInterval(() => {
     init();
-  }, []);
+  }, 20 * 60 * 1000);
+
+  // Clear interval on unmount
+  return () => clearInterval(intervalId);
+}, []);
 
   console.log(user);
 

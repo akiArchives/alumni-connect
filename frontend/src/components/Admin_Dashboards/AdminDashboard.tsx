@@ -20,7 +20,6 @@ import {
   getAdminStats,
   getFundraisersGraphData,
   getUsersGraphData,
-  verifyUser,
   approveFundraiser,
   type UserAccount,
   type Donation,
@@ -29,6 +28,9 @@ import {
 } from "../../services/api.ts";
 import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
+import Verify_alumni_modal from "./verify-alumni.tsx";
+import { useToast } from "../../utils/toast_context.tsx";
+
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -57,6 +59,8 @@ const AdminDashboard: React.FC = () => {
   const [usersSortDirection, setUsersSortDirection] = useState<"asc" | "desc">(
     "asc"
   );
+
+  const { showToast } = useToast()
 
   // Reset fundraisers page when filter changes
   const handleFilterChange = (checked: boolean) => {
@@ -115,9 +119,8 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleVerifyUser = async (userId: string, currentStatus: boolean) => {
+  const RefreshUserTable = async () => {
     try {
-      await verifyUser(userId, !currentStatus);
       // Refresh users data
       const usersData = await getAllUsers();
       setUsers(usersData);
@@ -126,7 +129,7 @@ const AdminDashboard: React.FC = () => {
       setStats(statsData);
     } catch (err) {
       console.error("Error verifying user:", err);
-      alert("Failed to update user verification status");
+      showToast("danger","Failed to update user verification status");
     }
   };
 
@@ -137,7 +140,7 @@ const AdminDashboard: React.FC = () => {
     try {
       // Only allow approval, not un-approval
       if (currentStatus === "approved") {
-        alert("Cannot unapprove an already approved fundraiser");
+        showToast("danger","Cannot unapprove an already approved fundraiser");
         return;
       }
       
@@ -150,7 +153,7 @@ const AdminDashboard: React.FC = () => {
       setStats(statsData);
     } catch (err) {
       console.error("Error approving fundraiser:", err);
-      alert("Failed to update fundraiser approval status");
+      showToast("danger","Failed to update fundraiser approval status");
     }
   };
 
@@ -315,6 +318,10 @@ const AdminDashboard: React.FC = () => {
   }));
 
   const { user } = useAuth();
+
+  const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
+  const [verifyingUser, setVerifyingUser] = useState<string>('')
+  const [verifiedUser, setVerifiedUser] = useState(false)
 
   if (loading) {
     return (
@@ -506,8 +513,10 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() =>
-                            u.verified && handleVerifyUser(u.userid, u.verified)
+                          onClick={() => 
+                            {setVerifyingUser(u.userid), 
+                              setVerifiedUser(u.verified), 
+                              setVerifyAlumniModalOpen(true)}
                           }
                         />
                         <img
@@ -518,9 +527,10 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() =>
-                            !u.verified &&
-                            handleVerifyUser(u.userid, u.verified)
+                          onClick={() => 
+                            {setVerifyingUser(u.userid), 
+                              setVerifiedUser(u.verified), 
+                              setVerifyAlumniModalOpen(true)}
                           }
                         />
                       </div>
@@ -534,6 +544,11 @@ const AdminDashboard: React.FC = () => {
             currentPage={usersPage}
             totalPages={usersTotalPages}
             onPageChange={setUsersPage}
+          />
+          <Verify_alumni_modal isOpen={verifyAlumniModalOpen} 
+                onClose={() => {setVerifyAlumniModalOpen(false), RefreshUserTable()}} 
+                userId={verifyingUser}
+                verifiedUser={verifiedUser}
           />
         </section>
 
@@ -781,6 +796,8 @@ const AdminDashboard: React.FC = () => {
             onPageChange={setDonationsPage}
           />
         </section>
+
+
       </main>
     </div>
   );

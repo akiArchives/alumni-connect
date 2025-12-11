@@ -50,6 +50,7 @@ function Header({ user }: HeaderProps) {
 
   const handleLogout = async () => {
     await logout();
+    navigate("/")
     setMenuOpen(false);
   };
 

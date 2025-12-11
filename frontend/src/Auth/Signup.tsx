@@ -6,6 +6,7 @@ import type { SignupFormProps } from './auth_lib/auth_Props'
 import { useAuth } from './auth_lib/context/auth_context'
 import { SignupForm } from './auth_lib/components/signupForm'
 import AuthCard from './auth_lib/components/auth-card'
+import { useToast } from '../utils/toast_context'
 
 function SignUp() {
     const { form, handleChange, reset } = useAuthform<SignupFormProps>({
@@ -16,9 +17,12 @@ function SignUp() {
         email: "",
         password: "",
         password2: "",
+        verified: false,
+        admin: false,
     })
     const navigate = useNavigate()
     const { signup } = useAuth()
+    const { showToast } = useToast()
 
     const { errors, validate, setErrors } = useSignupFormValidation(form);
     const [ loading, setLoading ] = useState(false)
@@ -34,6 +38,7 @@ function SignUp() {
         } else {
             setLoading(false);
             console.error("Form invalid, returning...");
+            showToast("danger", "Form Invalid. Please fix it.")
             return;
         }
         setErrors({})
@@ -47,13 +52,14 @@ function SignUp() {
                 return;
             } else {
                 reset();
+                showToast("success", "Signed up successfully!")
                 setLoading(false)
                 navigate("/signup/success");
             }
             
         } catch(err: any){
             console.error(err.message)
-            navigate("/fail")
+            showToast("danger", "Something went wrong.")
         } finally {
             setLoading(false)
         }

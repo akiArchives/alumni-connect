@@ -10,10 +10,13 @@ flask-sqlalchemy = "*"
 flask-bcrypt = "*"
 email-validator = "*"
 python-dotenv = "*"
+psycopg2 = "*"
 psycopg2-binary = "*"
 cloudinary = "*"
+mailtrap = "*"
+flask-mail = "*"
 
 [dev-packages]
 
 [requires]
-python_version = "3.13"
+python_version = "3.14"
