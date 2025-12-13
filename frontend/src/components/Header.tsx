@@ -50,7 +50,6 @@ function Header({ user }: HeaderProps) {
 
   const handleLogout = async () => {
     await logout();
-    navigate("/")
     setMenuOpen(false);
   };
 
@@ -78,7 +77,7 @@ function Header({ user }: HeaderProps) {
         {user ? (
           <div className="profile-section">
             <Link
-              to={user.is_admin ? "/admindashboard" : "/userdashboard"}
+              to={"/userprofile"}
               className="profile-link"
             >
               <div className="avatar-block">

@@ -19,6 +19,7 @@ import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
 import AdminSignUp from "./Auth/AdminSignup.tsx";
 import { ToastProvider } from "./utils/toast_context.tsx";
+import ProfilePage from "./components/ProfilePage.tsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <HeroSection /> },
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
     path: "/home",
     element: <HomePage />,
   },
+  { path: "/userprofile", element: <ProfilePage /> },
   { path: "/fundraisers", element: <FundraisersPage /> },
   { path: "/fundraiser/:id", element: <FundraiserDetailPage /> },
   { path: "/login", element: <LogIn /> },

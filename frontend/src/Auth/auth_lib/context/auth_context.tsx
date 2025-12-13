@@ -14,10 +14,13 @@ import { RefreshToken } from "../api/refreshTokens";
 
 interface User {
   name: string;
+  email: string;
+  id_num: string;
+  year_grad: string;
   status: "unverified" | "verified" | "admin";
   is_admin: boolean;
+  date_created: string;
 }
-
 interface AuthContextType {
   user: User | null;
   login: (form: LoginFormProps) => Promise<any>;
@@ -53,15 +56,12 @@ useEffect(() => {
     }
   }
 
-  // Run immediately on mount
   init();
 
-  // Set interval to run every 20 minutes (20 * 60 * 1000 ms)
   const intervalId = setInterval(() => {
     init();
   }, 20 * 60 * 1000);
 
-  // Clear interval on unmount
   return () => clearInterval(intervalId);
 }, []);
 
