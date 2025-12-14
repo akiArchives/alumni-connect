@@ -74,6 +74,7 @@ const SecondStep: React.FC<StepProps> = ({ formData, errors, onChange }) => {
                   onChange={onChange}
                   placeholder="0.00"
                   min="0"
+                  max="99999999.99"
                   step="0.01"
                   className={`border rounded p-2 pl-8 w-full ${
                     errors.targetAmount ? "border-red-500" : "border-gray-300"

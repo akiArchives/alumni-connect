@@ -10,6 +10,7 @@ interface ApproveFundraiserProps {
 
 function ApproveFundraiser({ fundraiser, onApproved }: ApproveFundraiserProps) {
   const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [confirmCheck, setConfirmCheck] = useState(false);
 
   const handleApprove = async () => {
     try {
@@ -103,38 +104,83 @@ function ApproveFundraiser({ fundraiser, onApproved }: ApproveFundraiserProps) {
 
       {/* Approval Confirmation Modal */}
       {showApprovalModal && (
-        <div
-          className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-          style={{ backgroundColor: "rgba(255, 255, 255, 0.1)" }}
-        >
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all animate-fadeIn">
-            <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-green-100">
-              <img src={checkIcon} alt="Check" className="w-10 h-10" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 backdrop-contrast-50" />
+          <div className="relative bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
+            <button 
+              onClick={() => setShowApprovalModal(false)} 
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
+            >
+              ✕
+            </button>
+            <h2 className="text-2xl font-bold mb-4 text-center border-b-2 border-gray-300">
+              Approve {fundraiser.title}?
+            </h2>
+            <div className="flex justify-center mb-5">
+              <div className="grid grid-cols-3 gap-y-2 gap-x-6">
+                <p className="text-center text-black col-span-1">Title:</p>
+                <p className="text-black/90 col-span-2">{fundraiser.title}</p>
+
+                <p className="text-center text-black">Status:</p>
+                <p className="text-yellow-600 col-span-2">Pending Approval</p>
+
+                <p className="text-center text-black">Organizer:</p>
+                <p className="text-black/90 col-span-2">{fundraiser.organizer_name}</p>
+
+                {Number(fundraiser.goal_money || 0) > 0 ? (
+                  <>
+                    <p className="text-center text-black col-span-1">Goal:</p>
+                    <p className="text-black/90 col-span-2">₱{Number(fundraiser.goal_money || 0).toFixed(2)}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-center text-black col-span-1">End Date:</p>
+                    <p className="text-black/90 col-span-2">
+                      {fundraiser.goal_date ? new Date(fundraiser.goal_date).toLocaleDateString() : "N/A"}
+                    </p>
+                  </>
+                )}
+
+                <p className="text-center text-black col-span-1">Description:</p>
+                <p className="text-black/90 col-span-2 text-sm max-h-20 overflow-y-auto">
+                  {fundraiser.description || "No description provided"}
+                </p>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
-              Approve Fundraiser?
-            </h3>
-            <p className="text-gray-600 text-center mb-6">
-              Are you sure you want to approve{" "}
-              <span className="font-semibold text-gray-900">
-                "{fundraiser.title}"
-              </span>
-              ? This action cannot be undone and the fundraiser will be visible
-              to all users.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowApprovalModal(false)}
-                className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleApprove}
-                className="flex-1 px-4 py-2.5 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 transition-all font-semibold shadow-lg"
-              >
-                Approve
-              </button>
+            <div className="mb-2 pt-2 flex items-center gap-2 justify-center border-t border-gray-300">
+              <input
+                type="checkbox"
+                id="confirm-info"
+                checked={confirmCheck}
+                onChange={e => setConfirmCheck(e.target.checked)}
+              />
+              <label htmlFor="confirm-info" className="cursor-pointer select-none text-sm">
+                I confirm that this fundraiser meets approval criteria.
+              </label>
+            </div>
+            <div className="flex justify-end pt-2 border-t-2 border-gray-300">
+              <div className="mr-3">
+                <button
+                  onClick={() => {
+                    setShowApprovalModal(false);
+                    setConfirmCheck(false);
+                  }}
+                  className="px-4 py-2 bg-gray-700 hover:bg-gray-800
+                          rounded-2xl text-white text-lg cursor-pointer transition-opacity"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="mr-3">
+                <button
+                  disabled={!confirmCheck}
+                  onClick={handleApprove}
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-2xl text-white text-lg
+                            cursor-pointer transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  Approve
+                </button>
+              </div>
             </div>
           </div>
         </div>

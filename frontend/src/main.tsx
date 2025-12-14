@@ -13,12 +13,11 @@ import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
 import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
 import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
-
-
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
 import AdminSignUp from "./Auth/AdminSignup.tsx";
 import { ToastProvider } from "./utils/toast_context.tsx";
+import DonationFormPage from "./pages/DonationFormPage.tsx";
 
 const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
@@ -30,7 +29,10 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-
+  {
+    path: "/fundraiser/:id/donate",
+    element: <DonationFormPage />,
+  },
   {
     path: "/home",
     element: <HomePage />,
@@ -39,7 +41,7 @@ const router = createBrowserRouter([
   { path: "/fundraiser/:id", element: <FundraiserDetailPage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
-   { path: "/adminsignup", element: <AdminSignUp /> },
+  { path: "/adminsignup", element: <AdminSignUp /> },
   {
     path: "/signup/success",
     element: (
