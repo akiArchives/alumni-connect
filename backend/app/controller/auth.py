@@ -146,10 +146,9 @@ def modify_token():
     except Exception as e:
         return jsonify(msg=str(e)), 500
 
-
 @auth_bp.route("/protected", methods=["GET"])
 @jwt_required()
-def protected():
+def protected_info():
     current_user = get_jwt_identity()
     
     user = User.get_specific_userID(userid=current_user)

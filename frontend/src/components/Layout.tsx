@@ -7,7 +7,7 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   function handleClick() {
     try {
       logout();
@@ -18,7 +18,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
     <>
       <div className="min-h-screen flex flex-col">
-        <Header user={user} />
+        <Header />
         <main className="grow">{children}</main>
         <div>
           {" "}

@@ -8,7 +8,6 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import ProtectedRoute from "./Auth/ProtectedRoute.tsx";
 import { AuthProvider } from "./Auth/auth_lib/context/auth_context.tsx";
 import Fail from "./Auth/Fail.tsx";
-import HeroSection from "./components/HeroSection.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import FormPage from "./pages/FormPage.tsx";
 import UserDashboard from "./components/User Dashboard/UserDashboard.tsx";
@@ -17,9 +16,11 @@ import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
 import AdminSignUp from "./Auth/AdminSignup.tsx";
 import { ToastProvider } from "./utils/toast_context.tsx";
+import ProfilePage from "./components/Profile/ProfilePage.tsx";
 import DonationFormPage from "./pages/DonationFormPage.tsx";
 import DonationSuccess from "./pages/DonationSuccess.tsx";
 import DonationFailure from "./pages/DonationFailure.tsx";
+
 
 const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
@@ -47,6 +48,7 @@ const router = createBrowserRouter([
     path: "/home",
     element: <HomePage />,
   },
+  { path: "/userprofile", element: <ProfilePage /> },
   { path: "/fundraisers", element: <FundraisersPage /> },
   { path: "/fundraiser/:id", element: <FundraiserDetailPage /> },
   { path: "/login", element: <LogIn /> },

@@ -9,7 +9,7 @@ import { fetchUser } from "../api/fetchUser";
 import { Login } from "../api/login";
 import { Logout } from "../api/logout";
 import { Signup } from "../api/signup";
-import type { LoginFormProps, SignupFormProps } from "../auth_Props";
+import type { LoginFormProps, SignupFormProps, User } from "../auth_Props";
 import { RefreshToken } from "../api/refreshTokens";
 
 interface User {

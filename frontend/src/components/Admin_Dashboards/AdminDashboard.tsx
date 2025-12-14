@@ -26,7 +26,6 @@ import {
   type GraphDataPoint,
 } from "../../services/api.ts";
 import type { Fundraiser } from "../../types/fundraiser.ts";
-import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 import Verify_alumni_modal from "./verify-alumni.tsx";
 import Approve_fundraiser_modal from "./verify-fundraiser.tsx";
 import { useToast } from "../../utils/toast_context.tsx";
@@ -80,6 +79,9 @@ const AdminDashboard: React.FC = () => {
   const [donationsSortDirection, setDonationsSortDirection] = useState<
     "asc" | "desc"
   >("asc");
+
+  // Tab state for table navigation
+  const [activeTab, setActiveTab] = useState<'users' | 'fundraisers' | 'donations'>('users');
 
   useEffect(() => {
     fetchAllData();
@@ -307,8 +309,6 @@ const AdminDashboard: React.FC = () => {
     Unverified: item.unverified || 0,
   }));
 
-  const { user } = useAuth();
-
   const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
   const [verifyingUser, setVerifyingUser] = useState<string>('')
   const [verifiedUser, setVerifiedUser] = useState(false)
@@ -320,7 +320,7 @@ const AdminDashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col bg-gray-100">
-        <Navbar user={user} />
+        <Navbar />
         <main className="px-10 py-8 flex items-center justify-center">
           <div className="text-xl text-gray-600">
             Loading admin dashboard...
@@ -333,7 +333,7 @@ const AdminDashboard: React.FC = () => {
   if (error) {
     return (
       <div className="min-h-screen flex flex-col bg-gray-100">
-        <Navbar user={user} />
+        <Navbar />
         <main className="px-10 py-8 flex items-center justify-center">
           <div className="text-xl text-red-600">{error}</div>
         </main>
@@ -343,7 +343,7 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-100">
-      <Navbar user={user} />
+      <Navbar />
 
       <main className="px-10 py-8 overflow-y-auto">
         {/* Admin Dashboard Heading */}
@@ -369,40 +369,83 @@ const AdminDashboard: React.FC = () => {
         {/* Graphs Section */}
         <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
           <h2 className="font-semibold text-gray-700 mb-4">GRAPHS</h2>
-          <div className="grid grid-cols-2 gap-4" style={{ height: "250px" }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={fundraisersGraphFormatted}
-                margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="Completed" fill="#C94C4C" />
-                <Bar dataKey="Pending" fill="#E57373" />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Fundraisers</h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart
+                  data={fundraisersGraphFormatted}
+                  margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="Completed" fill="#C94C4C" />
+                  <Bar dataKey="Pending" fill="#E57373" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={usersGraphFormatted}
-                margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="Verified" fill="#C94C4C" />
-                <Bar dataKey="Unverified" fill="#E57373" />
-              </BarChart>
-            </ResponsiveContainer>
+            <div>
+              <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Users</h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart
+                  data={usersGraphFormatted}
+                  margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="Verified" fill="#C94C4C" />
+                  <Bar dataKey="Unverified" fill="#E57373" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </section>
 
+        {/* Tab Navigation */}
+        <div className="w-[1511px] mx-auto mb-4">
+          <div className="flex border-b border-gray-200">
+            <button
+              onClick={() => setActiveTab('users')}
+              className={`px-6 py-3 font-medium transition-colors ${
+                activeTab === 'users'
+                  ? 'text-[#8B0000] border-b-2 border-[#8B0000]'
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              User Accounts
+            </button>
+            <button
+              onClick={() => setActiveTab('fundraisers')}
+              className={`px-6 py-3 font-medium transition-colors ${
+                activeTab === 'fundraisers'
+                  ? 'text-[#8B0000] border-b-2 border-[#8B0000]'
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              Fundraisers
+            </button>
+            <button
+              onClick={() => setActiveTab('donations')}
+              className={`px-6 py-3 font-medium transition-colors ${
+                activeTab === 'donations'
+                  ? 'text-[#8B0000] border-b-2 border-[#8B0000]'
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              Donation History
+            </button>
+          </div>
+        </div>
+
         {/* User Accounts Table */}
+        {activeTab === 'users' && (
         <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
           <h2 className="font-semibold text-gray-700 mb-4">USER ACCOUNTS</h2>
           <div className="overflow-x-auto">
@@ -548,8 +591,10 @@ const AdminDashboard: React.FC = () => {
                 verifiedUser={verifiedUser}
           />
         </section>
+        )}
 
         {/* Fundraisers Table */}
+        {activeTab === 'fundraisers' && (
         <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-semibold text-gray-700">FUNDRAISERS</h2>
@@ -718,8 +763,10 @@ const AdminDashboard: React.FC = () => {
             approvalStatus={fundraiserApprovalStatus}
           />
         </section>
+        )}
 
         {/* Donation History Table */}
+        {activeTab === 'donations' && (
         <section className="bg-white rounded-xl shadow border border-gray-200 p-4 w-[1511px] mx-auto">
           <h2 className="font-semibold text-gray-700 mb-4">DONATION HISTORY</h2>
           <div className="overflow-x-auto">
@@ -804,7 +851,7 @@ const AdminDashboard: React.FC = () => {
             onPageChange={setDonationsPage}
           />
         </section>
-
+        )}
 
       </main>
     </div>

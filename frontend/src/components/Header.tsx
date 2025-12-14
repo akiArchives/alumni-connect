@@ -2,23 +2,16 @@ import iitLogo from "../assets/alumni-logo-header.png";
 import loginIcon from "../assets/login-icon.svg";
 import hamburgerIcon from "../assets/hamburger-icon.svg";
 import closeIcon from "../assets/close-icon.svg";
-import fundraiserIcon from "../assets/fundraiser-icon.svg";
 import logoutIcon from "../assets/logout-icon.svg";
+import profileIcon from "../assets/profile.png";
+
 import "./Header.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";
 import { useState, useRef, useEffect } from "react";
-interface User {
-  name: string;
-  status: "unverified" | "verified" | "admin";
-  is_admin: boolean;
-}
 
-interface HeaderProps {
-  user?: User | null;
-}
-
-function Header({ user }: HeaderProps) {
+function Header() {
+  const { user } = useAuth()
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -43,8 +36,9 @@ function Header({ user }: HeaderProps) {
     return name.charAt(0).toUpperCase();
   };
 
-  const handleCreateFundraiser = () => {
-    navigate("/fundraiserform");
+
+  const handleUserProfile = () => {
+    navigate("/userprofile");
     setMenuOpen(false);
   };
 
@@ -73,14 +67,13 @@ function Header({ user }: HeaderProps) {
           <Link to={user ? "/fundraiserform" : "/login?redirect=/fundraiserform"} className="nav-link">
             Create Fundraiser
           </Link>
-
         </nav>
 
         <div className="Account">
           {user ? (
             <div className="profile-section">
               <Link
-                to={user.is_admin ? "/admindashboard" : "/userdashboard"}
+                to={"/userprofile"}
                 className="profile-link"
               >
                 <div className="avatar-block">
@@ -114,15 +107,15 @@ function Header({ user }: HeaderProps) {
                   <div className="dropdown-menu">
                     <button
                       className="dropdown-item create-fundraiser-item"
-                      onClick={handleCreateFundraiser}
+                      onClick={handleUserProfile}
                     >
                       <img
-                        src={fundraiserIcon}
+                        src={profileIcon}
                         alt="Create"
                         className="dropdown-icon"
                       />
                       <span className="dropdown-item-text">
-                        Create Fundraiser
+                        User Profile
                       </span>
                     </button>
                     <button
