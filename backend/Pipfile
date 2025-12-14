@@ -12,6 +12,7 @@ email-validator = "*"
 python-dotenv = "*"
 psycopg2-binary = "*"
 cloudinary = "*"
+requests = "*"
 
 [dev-packages]
 
