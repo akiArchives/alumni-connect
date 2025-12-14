@@ -42,6 +42,11 @@ const FundraiserForm = () => {
         setNotVerifiedMessage(
           "Sorry, your account isn't verified yet. Please wait for an account verification email before creating a fundraiser."
         );
+      } else if (user.status === "admin") {
+        setNotVerified(true);
+        setNotVerifiedMessage(
+          "Sorry, Admins are not allowed to create fundraisers. You need a regular verified account to create one."
+        );
       }
     }
   }, [user, loading, navigate]);
@@ -339,7 +344,7 @@ const FundraiserForm = () => {
 
   const handleGoHome = () => {
     // Navigate to home page or reset form
-    window.location.href = "/"; // Or use React Router navigation
+    window.location.href = "/home"; // Or use React Router navigation
   };
 
   const stepTitles = ["1. Organizer Info", "2. Fundraiser Details", "3. Media"];

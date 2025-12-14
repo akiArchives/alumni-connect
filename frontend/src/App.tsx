@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import HomePage from "./components/home_page/HomePageContent";
 
 function App() {
-  const { user, logout } = useAuth(); //user authentication returns full name
+  const { logout } = useAuth(); //user authentication returns full name
 
   function handleClick() {
     try {
@@ -18,7 +18,7 @@ function App() {
   return (
     <>
       
-      <Header user={user} />
+      <Header/>
       <div className="main-content min-h-screen flex flex-col items-center">
         <div>
           <HomePage />

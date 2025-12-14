@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./FundraiserDetails.css";
 import { getFundraiser, getFundraiserUpdates } from "../services/api";
 import { API_URL } from "../services/config";
@@ -53,6 +53,7 @@ function FundraiserDetailPage() {
 
     fetchFundraiserData();
   }, [id]);
+
 
   // derive values from fetched fundraiser
   const title = fundraiser?.title ?? "";
@@ -142,9 +143,16 @@ function FundraiserDetailPage() {
     []
   );
 
+  
+  if(fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
+    return <Navigate to={"/home"} replace />
+  }
+
   return (
     <>
-      <Header user={user} />
+      <div className="fixed top-0 w-full z-50 ">
+          <Header />
+        </div>
       {loading ? (
         <div className="min-h-screen flex items-center justify-center">
           Loading fundraiser...
@@ -155,7 +163,7 @@ function FundraiserDetailPage() {
         </div>
       ) : (
         <div className="fundraiser-page">
-          <div className="fundraiser-header-section">
+          <div className="fundraiser-header-section pt-10">
             <div className="flex items-center gap-4">
               <h1 className="fundraiser-title">{title}</h1>
               {user?.is_admin && fundraiser && (
