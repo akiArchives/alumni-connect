@@ -25,19 +25,19 @@ const HomeHeroSection: React.FC = () => {
                 onClick={() => {
                   document.getElementById("about-us")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="px-6 py-3 bg-[#911515] text-white font-semibold rounded-full hover:bg-maroon/90 transition duration-300"
+                className="cursor-pointer px-6 py-3 bg-[#911515] text-white font-semibold rounded-full hover:bg-maroon/90 transition duration-300"
               >
                 About Us
               </button>
               <button
                 onClick={() => document.getElementById("quick-tutorial")?.scrollIntoView({ behavior: "smooth" })}
-                className="px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
+                className="cursor-pointer px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
               >
                 Quick Tutorial
               </button>
               <button
                 onClick={() => document.getElementById("featured-fundraisers")?.scrollIntoView({ behavior: "smooth" })}
-                className="px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
+                className="cursor-pointer px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
               >
                 Explore Fundraisers
               </button>
