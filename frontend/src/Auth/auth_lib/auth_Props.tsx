@@ -27,3 +27,13 @@ export interface LoginResponse {
   email?: string;
   password?: string;
 }
+
+export interface User {
+  name: string;
+  email: string;
+  id_num: string;
+  year_grad: string;
+  status: "unverified" | "verified" | "admin";
+  is_admin: boolean;
+  date_created: string;
+}

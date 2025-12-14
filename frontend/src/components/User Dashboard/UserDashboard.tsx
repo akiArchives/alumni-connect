@@ -3,14 +3,12 @@ import Navbar from "../Header";
 import type { FundraiserUI } from "./types";
 import { mapApiFundraiserToUI } from "./types";
 import { getMyFundraisers, deleteFundraiser } from "../../services/api";
-import { useAuth } from "../../Auth/auth_lib/context/auth_context";
 import StatisticsCards from "./StatisticsCards";
 import FundraiserTable from "./FundraiserTable";
 import FundraiserDetail from "./FundraiserDetail";
 import { useToast } from "../../utils/toast_context";
 
-const UserDashboard: React.FC = () => {
-  const { user } = useAuth();
+const UserDashboard: React.FC = () => {;
   const [fundraisers, setFundraisers] = useState<FundraiserUI[]>([]);
   const [selectedFundraiser, setSelectedFundraiser] =
     useState<FundraiserUI | null>(null);
@@ -85,7 +83,7 @@ const UserDashboard: React.FC = () => {
 
   return (
     <div className="[all:unset] min-h-screen flex flex-col bg-gray-100">
-      <Navbar user={user} />
+      <Navbar />
       <main className="px-10 py-8 overflow-y-auto">
         {/* Heading */}
         <div className="w-[1511px] mx-auto mb-6">

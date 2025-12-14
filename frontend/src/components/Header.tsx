@@ -4,21 +4,15 @@ import hamburgerIcon from "../assets/hamburger-icon.svg";
 import closeIcon from "../assets/close-icon.svg";
 import fundraiserIcon from "../assets/fundraiser-icon.svg";
 import logoutIcon from "../assets/logout-icon.svg";
+import profileIcon from "../assets/profile.png";
+
 import "./Header.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";
 import { useState, useRef, useEffect } from "react";
-interface User {
-  name: string;
-  status: "unverified" | "verified" | "admin";
-  is_admin: boolean;
-}
 
-interface HeaderProps {
-  user?: User | null;
-}
-
-function Header({ user }: HeaderProps) {
+function Header() {
+  const { user } = useAuth()
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -45,6 +39,11 @@ function Header({ user }: HeaderProps) {
 
   const handleCreateFundraiser = () => {
     navigate("/fundraiserform");
+    setMenuOpen(false);
+  };
+
+  const handleUserProfile = () => {
+    navigate("/userprofile");
     setMenuOpen(false);
   };
 
@@ -80,7 +79,7 @@ function Header({ user }: HeaderProps) {
           {user ? (
             <div className="profile-section">
               <Link
-                to={user.is_admin ? "/admindashboard" : "/userdashboard"}
+                to={"/userprofile"}
                 className="profile-link"
               >
                 <div className="avatar-block">
@@ -112,6 +111,19 @@ function Header({ user }: HeaderProps) {
 
                 {menuOpen && (
                   <div className="dropdown-menu">
+                    <button
+                      className="dropdown-item create-fundraiser-item"
+                      onClick={handleUserProfile}
+                    >
+                      <img
+                        src={profileIcon}
+                        alt="Create"
+                        className="dropdown-icon"
+                      />
+                      <span className="dropdown-item-text">
+                        User Profile
+                      </span>
+                    </button>
                     <button
                       className="dropdown-item create-fundraiser-item"
                       onClick={handleCreateFundraiser}
