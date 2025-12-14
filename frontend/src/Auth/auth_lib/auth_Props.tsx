@@ -10,8 +10,10 @@ export interface SignupFormProps {
     id_num: string;
     year_grad: string;
     email: string;
+    verified: boolean
     password: string;
     password2: string;
+    admin: boolean;
 };
 
 export interface SignUpMessageProps {

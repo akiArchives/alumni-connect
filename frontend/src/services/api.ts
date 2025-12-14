@@ -332,6 +332,21 @@ export const getAllUsers = async (): Promise<UserAccount[]> => {
   return data.users;
 };
 
+export const getUser = async (user_id: string) => {
+  const response = await fetch(`${API_URL}/api/admin/users/${user_id}`, {
+    credentials: 'include',
+  });
+
+  const data = await response.json()
+
+  if (data.success) {
+    return {name: data.name, status: data.status, email: data.email, id_num: data.id_num, year_grad: data.year_grad}
+  }
+  else {
+    throw new Error(data.error)
+  }
+}
+
 export const verifyUser = async (userId: string, verified: boolean): Promise<void> => {
   const response = await fetch(`${API_URL}/api/admin/users/${userId}/verify`, {
     method: 'PATCH',
@@ -344,6 +359,22 @@ export const verifyUser = async (userId: string, verified: boolean): Promise<voi
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 };
+
+export const verificationMessage = async (user_id: string, unverifyReason?: string) => {
+  const response = await fetch(`/api/admin/users/${user_id}/message`, {
+    method: 'POST',
+    headers: createJSONHeadersWithCSRF(),
+    credentials: 'include',
+    body: JSON.stringify({ unverifyReason }),
+  })
+  const res = await response.json()
+  console.log(res)
+  if (res.success) {
+    console.log("Email successfully sent!")
+  } else {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+}
 
 export const getAllFundraisers = async (): Promise<Fundraiser[]> => {
   const response = await fetch(`${API_URL}/api/admin/fundraisers`, {

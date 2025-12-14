@@ -12,6 +12,7 @@ import {
   validateStep3,
 } from "../../utils/formValidation";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context";
+import { useToast } from "../../utils/toast_context";
 
 // Helper function to get CSRF token from cookie
 function getCookie(name: string): string | undefined {
@@ -26,6 +27,7 @@ function getCookie(name: string): string | undefined {
 
 const FundraiserForm = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast()
   const { user, loading, refreshToken } = useAuth();
 
   useEffect(() => {
@@ -328,7 +330,7 @@ const FundraiserForm = () => {
       setIsSubmitted(true); // keep disabled if you want
     } catch (err) {
       console.error("Error submitting form:", err);
-      alert("Failed to submit form. Please try again.");
+      showToast("danger","Failed to submit form. Please try again.");
     } finally {
       // Re-enable if not final-submitted; or leave disabled if you prefer
       if (!isSubmitted) setIsSubmitting(false);

@@ -6,6 +6,7 @@ import type { LoginFormProps } from "./auth_lib/auth_Props";
 import { LoginForm } from "./auth_lib/components/loginForm";
 import { useAuth } from "./auth_lib/context/auth_context";
 import AuthCard from "./auth_lib/components/auth-card";
+import { useToast } from "../utils/toast_context";
 
 function LogIn() {
   const { form, handleChange, reset } = useAuthForms<LoginFormProps>({
@@ -17,6 +18,7 @@ function LogIn() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { showToast } = useToast();
 
   const { errors, setErrors, validate } = useLoginFormValidation(form);
 
@@ -29,6 +31,7 @@ function LogIn() {
       console.log("Form is valid, submitting...");
     } else {
       console.error("Form invalid, returning...");
+      showToast("danger", "Form Invalid. Please fix it.")
       setLoading(false);
       return;
     }
@@ -40,6 +43,7 @@ function LogIn() {
         setLoading(false);
         return;
       } else {
+        showToast("success", "Logged in successfully!")
         reset();
         setLoading(false);
         // Check for redirect parameter, otherwise go to home
@@ -48,8 +52,8 @@ function LogIn() {
       }
     } catch (err: any) {
       console.error(err.message);
+      showToast("danger", "Something went wrong.")
       setLoading(false);
-      navigate("/fail");
     }
   }
 
