@@ -17,7 +17,7 @@ export function ProfileCard() {
     }
 
     return(
-        <div className="p-5 border-b-2 border-gray-400 shadow-lg shadow-gray-300 rounded-3xl flex flex-col sm:flex-row mb-10">
+        <div className="p-10 border-b-2 border-gray-400 shadow-lg shadow-gray-300 rounded-3xl flex flex-col sm:flex-row mb-10">
             <div className="mr-10 mb-5">
                 <div className=" h-45 w-45 bg-green-500 flex rounded-full">
                     <span className="m-auto text-center text-9xl text-white">{getInitial(user.name)}</span>
@@ -28,7 +28,7 @@ export function ProfileCard() {
                     <h2 className="text-3xl">ALUMNI INFO</h2>
                 </div>
                 <div className="flex flex-wrap">
-                    <div className="sm:mr-30">
+                    <div className="sm:mr-15 md:mr-25 lg:mr-30">
                         <p className="mb-3 text-lg text-black">NAME: <strong className="text-lg">{user.name}</strong></p>
                         <p className="mb-3 text-lg text-black">EMAIL: <strong className="text-lg">{user.email}</strong></p>
                         <p className="mb-3 text-lg text-black">STATUS: <strong className={`text-lg ${statusColor}`}>{user.status.toUpperCase()}</strong></p>
