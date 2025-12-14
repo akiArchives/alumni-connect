@@ -6,6 +6,7 @@ import "../FundraisersPage.css";
 import LargeCard from "./LargeCard";
 import ScrollSection from "./ScrollSection";
 import PaginationSection from "./PaginationSection";
+import FundraiserButton from "./FundraiserButton";
 
 const FundraisersPageContents = () => {
   const [fundraiserData, setFundraisers] = useState<Fundraiser[]>([]);
@@ -88,8 +89,9 @@ const FundraisersPageContents = () => {
 
   return (
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
+      <FundraiserButton />
       <div className="w-full">
-        <h1 className="px-4 text-3xl font-bold mb-4 text-left">Fundraisers</h1>
+        <h1 className="px-4 text-3xl font-bold text-left">Fundraisers</h1>
       </div>
       <div className="w-full flex flex-col gap-1rem">
         {/* Only show featured section if there's at least one fundraiser */}
