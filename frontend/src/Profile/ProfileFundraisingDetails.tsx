@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { mapApiFundraiserToUI, type FundraiserUI } from "../components/User Dashboard/types";
 import { getMyFundraisers } from "../services/api";
 import IconButton from "../assets/Icon_Button.svg";
@@ -69,6 +69,9 @@ export function ProfileFundraisingDetails(){
             <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mx-auto mb-8">
                 <div className="flex justify-between mb-4">
                     <h2 className="font-semibold text-gray-700 text-lg">Fundraisers</h2>
+                    <Link to={"/userdashboard"} className="text-blue-700 underline text-sm hover:text-blue-900" >
+                        See More at User Dashboard
+                    </Link>
                 </div>
                 <table className="w-full border-collapse text-sm">
                     <thead>
