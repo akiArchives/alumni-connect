@@ -38,8 +38,8 @@ const FundUpdCard = ({ update }: UpdCardProp) => {
   const mainImage = getImageUrl();
 
   return (
-    <div className="updates-card w-full" onClick={handleCardClick}>
-      <div className="h-[37%] shrink-0">
+    <div className="updates-card w-[50%]" onClick={handleCardClick}>
+      <div className="h-[65%] shrink-0">
         <img
           src={mainImage}
           alt={`Update: ${update.title}`}
@@ -49,7 +49,7 @@ const FundUpdCard = ({ update }: UpdCardProp) => {
           }}
         />
       </div>
-      <div className="flex-1 flex flex-col p-4 gap-[13px] overflow-y-auto">
+      <div className="flex-1 flex-col p-4 gap-[13px] overflow-y-auto">
         <div>
           <div className="text-start">
             <h2 className="leading-7">

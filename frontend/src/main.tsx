@@ -20,7 +20,7 @@ import { ToastProvider } from "./utils/toast_context.tsx";
 import DonationFormPage from "./pages/DonationFormPage.tsx";
 
 const router = createBrowserRouter([
-  { path: "/", element: <HeroSection /> },
+  { path: "/", element: <HomePage /> },
   {
     path: "/fundraiserform",
     element: (
