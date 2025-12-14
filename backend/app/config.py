@@ -39,6 +39,13 @@ class Config:
     CLOUDINARY_API_KEY = os.getenv('CLOUDINARY_API_KEY')
     CLOUDINARY_API_SECRET = os.getenv('CLOUDINARY_API_SECRET')
     USE_CLOUDINARY = os.getenv('USE_CLOUDINARY', 'False').lower() in ('true', '1', 'yes')
+    
+    # PayMaya Configuration
+    PAYMAYA_PUBLIC_KEY = os.getenv('PAYMAYA_PUBLIC_KEY')
+    PAYMAYA_SECRET_KEY = os.getenv('PAYMAYA_SECRET_KEY')
+    PAYMAYA_SANDBOX = os.getenv('PAYMAYA_SANDBOX', 'true').lower() in ('true', '1', 'yes')
+    PAYMAYA_API_URL = os.getenv('PAYMAYA_API_URL', 'https://pg-sandbox.paymaya.com')
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
 
 class DevelopmentConfig(Config):
     """Development configuration"""
