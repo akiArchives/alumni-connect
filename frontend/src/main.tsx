@@ -18,6 +18,8 @@ import AdminSignUp from "./Auth/AdminSignup.tsx";
 import { ToastProvider } from "./utils/toast_context.tsx";
 import ProfilePage from "./components/Profile/ProfilePage.tsx";
 import DonationFormPage from "./pages/DonationFormPage.tsx";
+import DonationSuccess from "./pages/DonationSuccess.tsx";
+import DonationFailure from "./pages/DonationFailure.tsx";
 
 
 const router = createBrowserRouter([
@@ -33,6 +35,14 @@ const router = createBrowserRouter([
   {
     path: "/fundraiser/:id/donate",
     element: <DonationFormPage />,
+  },
+  {
+    path: "/donation/success",
+    element: <DonationSuccess />,
+  },
+  {
+    path: "/donation/failure",
+    element: <DonationFailure />,
   },
   {
     path: "/home",

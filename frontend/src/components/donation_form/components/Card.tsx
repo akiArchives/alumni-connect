@@ -7,6 +7,7 @@ interface CardProps {
   onBack?: () => void;
   onNext?: () => void;
   onSubmit?: () => void;
+  onBackToFundraiser?: () => void;
   isSubmitting?: boolean;
 }
 
@@ -63,6 +64,14 @@ const Card = (props: CardProps) => {
       <div className="flex flex-col gap-4">{props.children}</div>
       {/* buttons */}
       <div className="flex justify-end gap-4">
+        {props.currentStep === 1 && props.onBackToFundraiser && (
+          <button
+            className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
+            onClick={props.onBackToFundraiser}
+          >
+            Back to Fundraiser
+          </button>
+        )}
         {props.currentStep > 1 && (
           <button
             className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
