@@ -58,8 +58,32 @@ const FundraisersPageContents = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center font-sans">
-        <div className="text-xl">Loading fundraisers...</div>
+      <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px] animate-pulse">
+        <div className="w-full flex flex-col items-center">
+          <div className="h-9 w-64 bg-gray-200 rounded mb-4"></div>
+          <div className="h-5 w-full max-w-3xl bg-gray-200 rounded"></div>
+        </div>
+        <div className="w-full flex flex-col gap-4">
+          <div className="w-full">
+            <div className="w-full h-[400px] bg-gray-200 rounded-xl"></div>
+          </div>
+          <div className="flex w-full p-2.5 flex-row gap-4 overflow-hidden">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex-1 min-w-[250px] h-[200px] bg-gray-200 rounded-xl"></div>
+            ))}
+          </div>
+        </div>
+        <hr className="border-t"></hr>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-[15px] p-4">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="h-[350px] bg-gray-200 rounded-xl flex flex-col p-4 gap-3">
+              <div className="w-full h-40 bg-gray-300 rounded-lg"></div>
+              <div className="w-3/4 h-6 bg-gray-300 rounded"></div>
+              <div className="w-full h-4 bg-gray-300 rounded"></div>
+              <div className="w-1/2 h-4 bg-gray-300 rounded"></div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

@@ -18,7 +18,7 @@
 }
 
 .fundraiser-title {
-  color: #282828;
+  color: #9e2a2b;
   text-align: center;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
   font-size: 22px;
@@ -424,6 +424,24 @@
   flex-direction: column;
   gap: 22px;
   margin-top: 20px;
+}
+
+.status-badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.status-badge.finished {
+  background-color: #F3F4F6;
+  color: #4B5563;
+  border: 1px solid #D1D5DB;
 }
 
 .description-heading {

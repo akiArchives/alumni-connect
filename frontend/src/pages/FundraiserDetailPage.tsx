@@ -178,8 +178,74 @@ function FundraiserDetailPage() {
           <Header />
         </div>
       {loading ? (
-        <div className="min-h-screen flex items-center justify-center">
-          Loading fundraiser...
+        <div className="fundraiser-page animate-pulse">
+          <div className="fundraiser-header-section pt-10">
+            <div className="h-8 w-3/4 max-w-lg bg-gray-200 rounded"></div>
+          </div>
+
+          <div className="fundraiser-content">
+            <div className="fundraiser-left">
+              <div className="w-full aspect-video bg-gray-200 rounded-lg border-2 border-gray-200"></div>
+              <div className="fundraiser-metadata">
+                <div className="metadata-item1">
+                  <div className="w-6 h-6 rounded-full bg-gray-200"></div>
+                  <div className="h-4 w-32 bg-gray-200 rounded ml-2"></div>
+                </div>
+                <div className="metadata-item2">
+                  <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                </div>
+                <div className="metadata-item3">
+                  <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="fundraiser-right">
+              <div className="amount-raised">
+                <div className="h-8 w-3/4 bg-gray-200 rounded"></div>
+                <div className="h-4 w-full bg-gray-200 rounded"></div>
+              </div>
+
+              <div className="donator-count">
+                <div className="h-8 w-1/4 bg-gray-200 rounded"></div>
+                <div className="h-4 w-1/2 bg-gray-200 rounded"></div>
+              </div>
+
+              <div className="donation-history">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="donation-item">
+                    <div className="w-[37px] h-[37px] rounded-full bg-gray-200 shrink-0"></div>
+                    <div className="donation-info w-full">
+                      <div className="h-4 w-1/2 bg-gray-200 rounded"></div>
+                      <div className="h-3 w-1/3 bg-gray-200 rounded"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="donate-section">
+                <div className="h-2 w-full bg-gray-200 rounded"></div>
+                <div className="h-[56px] w-full bg-gray-200 rounded-[80px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="fundraiser-nav">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-6 w-20 bg-gray-200 rounded"></div>
+            ))}
+          </div>
+
+          <div className="fundraiser-description">
+            <div className="description-section">
+              <div className="h-8 w-48 bg-gray-200 rounded mb-4"></div>
+              <div className="space-y-2">
+                <div className="h-4 w-full bg-gray-200 rounded"></div>
+                <div className="h-4 w-full bg-gray-200 rounded"></div>
+                <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
+              </div>
+            </div>
+          </div>
         </div>
       ) : error ? (
         <div className="min-h-screen flex items-center justify-center text-red-600">
@@ -188,8 +254,13 @@ function FundraiserDetailPage() {
       ) : (
         <div className="fundraiser-page">
           <div className="fundraiser-header-section pt-10">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 justify-center flex-wrap">
               <h1 className="fundraiser-title">{title}</h1>
+              {isFinished && (
+                <span className="status-badge finished">
+                  {isGoalBased && raised >= goal ? "Goal Reached" : "Ended"}
+                </span>
+              )}
               {user?.is_admin && fundraiser && (
                 <ApproveFundraiser
                   fundraiser={fundraiser}
