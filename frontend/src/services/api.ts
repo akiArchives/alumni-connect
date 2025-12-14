@@ -1,4 +1,4 @@
-import type { Fundraiser, FundraisersResponse, FundraiserResponse } from '../types/fundraiser';
+import type { Fundraiser, FundraisersResponse, FundraiserResponse, Donation as PublicDonation } from '../types/fundraiser';
 import type { Update, UpdatesResponse, UpdateResponse, UpdateImage, UpdateImagesResponse } from '../types/update';
 import { addCSRFHeader, createJSONHeadersWithCSRF } from '../utils/csrf';
 
@@ -53,6 +53,19 @@ export const getFundraiser = async (id: string): Promise<Fundraiser> => {
   const data: FundraiserResponse = await response.json();
 
   return data.fundraiser;
+};
+
+export const getFundraiserDonations = async (id: string): Promise<PublicDonation[]> => {
+  const response = await fetch(`${API_URL}/api/fundraisers/${id}/donations`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.donations;
 };
 
 export const createFundraiser = async (fundraiserData: Partial<Fundraiser>) => {

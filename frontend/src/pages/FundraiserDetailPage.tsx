@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./FundraiserDetails.css";
-import { getFundraiser, getFundraiserUpdates } from "../services/api";
+import { getFundraiser, getFundraiserUpdates, getFundraiserDonations } from "../services/api";
 import { API_URL } from "../services/config";
 import type { Fundraiser, Donation } from "../types/fundraiser";
 import type { Update } from "../types/update";
@@ -32,6 +32,7 @@ function FundraiserDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [fundraiser, setFundraiser] = useState<Fundraiser | null>(null);
   const [updates, setUpdates] = useState<Update[]>([]);
+  const [donations, setDonations] = useState<Donation[]>([]);
 
   useEffect(() => {
     const fetchFundraiserData = async () => {
@@ -44,6 +45,13 @@ function FundraiserDetailPage() {
         setFundraiser(fundraiserData);
         const updatesData = await getFundraiserUpdates(id);
         setUpdates(updatesData);
+        
+        try {
+          const donationsData = await getFundraiserDonations(id);
+          setDonations(donationsData);
+        } catch (donationErr) {
+          console.warn("Failed to fetch donations:", donationErr);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       } finally {
@@ -64,21 +72,6 @@ function FundraiserDetailPage() {
   const createdBy = fundraiser?.organizer_name ?? "Unknown";
   const anonymousDonations = fundraiser?.anonymous_donations_count ?? 0;
   const anonymousAmount = fundraiser?.anonymous_donations_amount ?? 0;
-
-  // Creator tab details
-  const creatorInitial = createdBy.charAt(0).toUpperCase();
-  const creatorGradYear = fundraiser?.organizer_year_grad ?? "N/A";
-  const creatorFundraisersCreated =
-    fundraiser?.organizer_fundraisers_created ?? 0;
-  const creatorFundraisersCompleted =
-    fundraiser?.organizer_fundraisers_completed ?? 0;
-  const creatorAccountCreated = fundraiser?.organizer_account_created
-    ? new Date(fundraiser.organizer_account_created).toLocaleString("en-US", {
-        month: "long",
-        year: "numeric",
-      })
-    : "N/A";
-  const creatorEmail = fundraiser?.organizer_email ?? "Not available";
 
   // Build topDonations array from fundraiser API data
   const displayDonations: Donation[] = [
@@ -325,6 +318,9 @@ function FundraiserDetailPage() {
                 {displayDonations.length > 0 ? (
                   displayDonations.map((donation, index) => {
                     const uniqueKey = `${donation.name}-${donation.amount}-${donation.label}-${index}`;
+                    const displayName = donation.is_anonymous ? "Anonymous" : donation.name;
+                    const displayAmount = donation.hide_amount ? "Amount Hidden" : `PHP ${donation.amount.toLocaleString()}`;
+
                     return (
                       <div key={uniqueKey} className="donation-item">
                         <svg
@@ -344,10 +340,10 @@ function FundraiserDetailPage() {
                           />
                         </svg>
                         <div className="donation-info">
-                          <p className="donor-name">{donation.name}</p>
+                          <p className="donor-name">{displayName}</p>
                           <p className="donation-amount">
                             <span className="amount-bold">
-                              PHP {donation.amount.toLocaleString()}
+                              {displayAmount}
                             </span>{" "}
                             {donation.label}
                           </p>
@@ -389,12 +385,6 @@ function FundraiserDetailPage() {
               About
             </button>
             <button
-              className={`nav-tab ${activeTab === "creator" ? "active" : ""}`}
-              onClick={() => setActiveTab("creator")}
-            >
-              Creator
-            </button>
-            <button
               className={`nav-tab ${activeTab === "updates" ? "active" : ""}`}
               onClick={() => setActiveTab("updates")}
             >
@@ -416,48 +406,6 @@ function FundraiserDetailPage() {
                   <p className="description-text">{description}</p>
                 </div>
               </>
-            )}
-
-            {activeTab === "creator" && (
-              <div className="creator-content">
-                <h3 className="creator-heading">ABOUT THE CREATOR</h3>
-                <div className="creator-info-section">
-                  <div className="creator-profile">
-                    <div className="creator-avatar">
-                      <span className="avatar-initial">{creatorInitial}</span>
-                    </div>
-                    <div className="creator-details">
-                      <h4 className="creator-fullname">{createdBy}</h4>
-                      <p className="creator-status">
-                        Graduated {creatorGradYear}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="creator-stats">
-                    <div className="stat-item">
-                      <p className="stat-primary">
-                        {creatorFundraisersCreated} created fundraisers
-                      </p>
-                      <p className="stat-secondary">
-                        {creatorFundraisersCompleted} completed fundraisers
-                      </p>
-                    </div>
-                    <div className="stat-item">
-                      <p className="stat-primary">{creatorAccountCreated}</p>
-                      <p className="stat-secondary">account created</p>
-                    </div>
-                    <div className="stat-item">
-                      <p className="stat-primary">{creatorEmail}</p>
-                      <p className="stat-secondary">email address</p>
-                    </div>
-                  </div>
-                </div>
-                <p className="creator-bio">
-                  Information about the creator is based on their public
-                  profile.
-                </p>{" "}
-              </div>
             )}
 
             {activeTab === "updates" && (
@@ -580,6 +528,56 @@ function FundraiserDetailPage() {
                   })
                 ) : (
                   <p>No updates for this fundraiser yet.</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === "donators" && (
+              <div className="donators-content">
+                <h3 className="donators-heading">DONATORS</h3>
+                {donations.length > 0 ? (
+                  <div className="donations-list flex flex-col gap-4">
+                    {donations.map((donation, index) => {
+                      const displayName = donation.is_anonymous ? "Anonymous" : donation.name;
+                      const displayAmount = donation.hide_amount ? "Amount Hidden" : `PHP ${donation.amount.toLocaleString()}`;
+                      return (
+                      <div key={index} className="donation-item">
+                        <svg
+                          width="37"
+                          height="37"
+                          viewBox="0 0 44 44"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M30.25 23.3749C35.915 18.2233 41.25 13.4016 41.25 9.25825C41.25 5.86659 38.5917 3.20825 35.2 3.20825C33.2933 3.20825 31.4417 4.10659 30.25 5.49992C29.04 4.10659 27.2067 3.20825 25.3 3.20825C21.9083 3.20825 19.25 5.86659 19.25 9.25825C19.25 13.4016 24.585 18.2233 30.25 23.3749ZM25.3 6.87492C26.1067 6.87492 26.9317 7.25992 27.4633 7.88325L30.25 11.1649L33.0367 7.88325C33.5683 7.25992 34.3933 6.87492 35.2 6.87492C36.5567 6.87492 37.5833 7.90159 37.5833 9.25825C37.5833 11.3116 33.8433 15.0699 30.25 18.4066C26.6567 15.0699 22.9167 11.2933 22.9167 9.25825C22.9167 7.90159 23.9433 6.87492 25.3 6.87492Z"
+                            fill="#282828"
+                          />
+                          <path
+                            d="M35.75 28.8749H32.0833C32.0833 26.6749 30.7083 24.6949 28.655 23.9249L17.3617 19.7083H2.75V39.8749H13.75V37.2349L26.5833 40.7916L41.25 36.2083V34.3749C41.25 31.3316 38.7933 28.8749 35.75 28.8749ZM6.41667 36.2083V23.3749H10.0833V36.2083H6.41667ZM26.5283 36.9599L13.75 33.4216V23.3749H16.7017L27.3717 27.3533C27.995 27.5916 28.4167 28.1966 28.4167 28.8749C28.4167 28.8749 24.7683 28.7833 24.2 28.5999L19.8367 27.1516L18.6817 30.6349L23.045 32.0833C23.98 32.3949 24.9517 32.5599 25.9417 32.5599H35.75C36.465 32.5599 37.1067 32.9816 37.4 33.5866L26.5283 36.9599Z"
+                            fill="#282828"
+                          />
+                        </svg>
+                        <div className="donation-info">
+                          <p className="donor-name">{displayName}</p>
+                          <p className="donation-amount">
+                            <span className="amount-bold">
+                              {displayAmount}
+                            </span>{" "}
+                            {donation.label}
+                          </p>
+                          {donation.message && (
+                            <p className="donation-message">"{donation.message}"</p>
+                          )}
+                          {donation.created_at && (
+                            <p className="donation-date">{new Date(donation.created_at).toLocaleDateString()}</p>
+                          )}
+                        </div>
+                      </div>
+                    )})}
+                  </div>
+                ) : (
+                  <p>No donations yet.</p>
                 )}
               </div>
             )}
