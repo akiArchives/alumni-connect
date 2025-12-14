@@ -2,7 +2,7 @@ import FeaturedFundraisers from "./FeaturedFundraisers";
 import FundraiserUpdates from "./FundraiserUpdates";
 import CompletedFundraisers from "./CompletedFundraisers";
 import HomeHeroSection from "./HomeHeroSection";
-import GettingStarted from "./GettingStarted";
+import QuickTutorial from "./QuickTutorial";
 import AboutSection from "./AboutSection";
 import type { Fundraiser } from "../../types/fundraiser";
 import { useEffect, useState } from "react";
@@ -87,7 +87,7 @@ const HomePageContent = () => {
     <>
       <HomeHeroSection />
       <AboutSection />
-      <GettingStarted />
+      <QuickTutorial />
       
       <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="mb-4">
