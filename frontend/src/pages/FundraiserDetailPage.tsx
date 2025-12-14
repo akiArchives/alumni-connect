@@ -7,6 +7,7 @@ import type { Fundraiser, Donation } from "../types/fundraiser";
 import type { Update } from "../types/update";
 import Header from "../components/Header";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";
+import ApproveFundraiser from "./ApproveFundraiser";
 
 // Helper function to get proper image URL
 const getImageUrl = (filePath: string): string => {
@@ -155,7 +156,15 @@ function FundraiserDetailPage() {
       ) : (
         <div className="fundraiser-page">
           <div className="fundraiser-header-section">
-            <h1 className="fundraiser-title">{title}</h1>
+            <div className="flex items-center gap-4">
+              <h1 className="fundraiser-title">{title}</h1>
+              {user?.is_admin && fundraiser && (
+                <ApproveFundraiser
+                  fundraiser={fundraiser}
+                  onApproved={setFundraiser}
+                />
+              )}
+            </div>
           </div>
 
           <div className="fundraiser-content">

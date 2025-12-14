@@ -16,6 +16,8 @@ import AdminDashboard from "./components/Admin_Dashboards/AdminDashboard.tsx";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import FundraisersPage from "./pages/FundraisersPage.tsx";
 import FundraiserDetailPage from "./pages/FundraiserDetailPage.tsx";
+import AdminSignUp from "./Auth/AdminSignup.tsx";
+import { ToastProvider } from "./utils/toast_context.tsx";
 import DonationFormPage from "./pages/DonationFormPage.tsx";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
@@ -42,6 +44,7 @@ const router = createBrowserRouter([
   { path: "/fundraiser/:id", element: <FundraiserDetailPage /> },
   { path: "/login", element: <LogIn /> },
   { path: "/signup", element: <SignUp /> },
+  { path: "/adminsignup", element: <AdminSignUp /> },
   {
     path: "/signup/success",
     element: (
@@ -71,11 +74,13 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
-    </QueryClientProvider>
+    <ToastProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
+    </ToastProvider>
   </StrictMode>
 );

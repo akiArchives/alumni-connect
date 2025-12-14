@@ -37,8 +37,8 @@ def signup():
     year_grad = data.get("year_grad")
     email = data.get("email")
     password = data.get("password")
-    verified = False
-    admin = False
+    verified = data.get("verified")
+    admin = data.get("admin")
     
     try:
         validate_email(email)
