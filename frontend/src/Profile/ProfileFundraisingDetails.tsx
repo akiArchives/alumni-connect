@@ -70,7 +70,7 @@ export function ProfileFundraisingDetails(){
                 <div className="flex justify-between mb-4">
                     <h2 className="font-semibold text-gray-700 text-lg">Fundraisers</h2>
                     <Link to={"/userdashboard"} className="text-blue-700 underline text-sm hover:text-blue-900" >
-                        See More at User Dashboard
+                        Edit at User Dashboard
                     </Link>
                 </div>
                 <table className="w-full border-collapse text-sm">
