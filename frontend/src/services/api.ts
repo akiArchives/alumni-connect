@@ -246,6 +246,24 @@ export const uploadFundraiserImages = async (fundraiserId: string, files: File[]
   return response.json();
 };
 
+export const uploadFundraiserIcon = async (fundraiserId: string, file: File) => {
+  const formData = new FormData();
+  formData.append('icon', file);
+
+  const response = await fetch(`${API_URL}/api/fundraisers/${fundraiserId}/icon`, {
+    method: 'POST',
+    headers: addCSRFHeader(), // Add CSRF token for FormData
+    credentials: 'include',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  return response.json();
+};
+
 export const deleteFundraiserImage = async (imageId: string): Promise<void> => {
   const response = await fetch(`${API_URL}/api/fundraiser-images/${imageId}`, {
     method: 'DELETE',
