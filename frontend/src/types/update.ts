@@ -3,9 +3,9 @@ export interface UpdateImage {
   update_id: string;
   filename: string;
   file_path: string;
-  original_filename: string | null;
-  file_size: number | null;
-  mime_type: string | null;
+    original_filename: string | null;
+    file_size: number | null;
+    mime_type: string | null;
   display_order: number;
   uploaded_at: string;
 }

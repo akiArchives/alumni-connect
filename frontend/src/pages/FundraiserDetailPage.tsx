@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import "./FundraiserDetails.css";
 import { getFundraiser, getFundraiserUpdates } from "../services/api";
 import { API_URL } from "../services/config";
@@ -20,6 +20,7 @@ function FundraiserDetailPage() {
   const params = useParams();
   const id = params.id;
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("about");
   const [currentImage, setCurrentImage] = useState(0);
@@ -362,7 +363,12 @@ function FundraiserDetailPage() {
                     style={{ width: `${progressPercent}%` }}
                   ></div>
                 </div>
-                <button className="donate-button">Donate Now</button>
+                <button
+                  className="donate-button"
+                  onClick={() => navigate(`/fundraiser/${id}/donate`)}
+                >
+                  Donate Now
+                </button>
               </div>
             </div>
           </div>
