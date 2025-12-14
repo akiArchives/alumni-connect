@@ -32,7 +32,6 @@ export function ProfileCard() {
                         <p className="mb-3 text-lg text-black">NAME: <strong className="text-lg">{user.name}</strong></p>
                         <p className="mb-3 text-lg text-black">EMAIL: <strong className="text-lg">{user.email}</strong></p>
                         <p className="mb-3 text-lg text-black">STATUS: <strong className={`text-lg ${statusColor}`}>{user.status.toUpperCase()}</strong></p>
-                        <p className="mb-3 text-lg text-black">COURSE GRADUATED: <strong className={`text-lg ${statusColor}`}></strong></p>
                     </div>
                     <div className="">
                         <p className="mb-3 text-lg text-black">ID NUMBER: <strong className="text-lg">{user.id_num}</strong></p>
