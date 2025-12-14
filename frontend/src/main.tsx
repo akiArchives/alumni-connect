@@ -21,7 +21,7 @@ import AdminSignUp from "./Auth/AdminSignup.tsx";
 import { ToastProvider } from "./utils/toast_context.tsx";
 
 const router = createBrowserRouter([
-  { path: "/", element: <HeroSection /> },
+  { path: "/", element: <HomePage /> },
   {
     path: "/fundraiserform",
     element: (

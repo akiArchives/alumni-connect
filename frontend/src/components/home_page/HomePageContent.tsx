@@ -64,7 +64,7 @@ const HomePageContent = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
+      <div className="flex flex-col mx-auto px-4 gap-y-[31px] pt-30 md:w-full md:px-[30px]">
         <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 3 }).map((_, index) => (

@@ -6,7 +6,7 @@ const FormPage = () => {
   return (
     <>
       <Header user={user} />
-      <div className="w-full min-h-screen px-[30px] py-[15px]">
+      <div className="w-full min-h-screen px-[30px] py-[15px] pt-10">
         <FundraiserForm />
       </div>
     </>

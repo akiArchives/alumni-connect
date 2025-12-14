@@ -7,7 +7,7 @@ const HomeHeroSection: React.FC = () => {
 
 
   return (
-    <div className="bg-white flex items-center justify-center px-4 pb-25 pt-0 md:px-4">
+    <div className="bg-white flex items-center justify-center px-4 pb-15 pt-10 md:px-4">
       <div className="max-w-7xl w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 lg: items-center">
           {/* Left Side - Text Content */}
