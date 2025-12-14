@@ -164,10 +164,13 @@ def protected_info():
     else: 
         status = "unverified"
 
-    return jsonify(username=full_name, 
-                   email=user.email, 
-                   id_num=user.id_num, 
-                   year_grad=user.year_grad, 
-                   status=status, 
-                   is_admin=user.admin,
-                   date_created=user.date_created), 200
+    return jsonify(
+        logged_in_as=full_name, 
+        status=status, 
+        is_admin=user.admin,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        email=user.email,
+        id_num=user.id_num,
+        year_grad=user.year_grad
+    ), 200
