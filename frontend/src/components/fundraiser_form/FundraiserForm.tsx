@@ -42,6 +42,11 @@ const FundraiserForm = () => {
         setNotVerifiedMessage(
           "Sorry, your account isn't verified yet. Please wait for an account verification email before creating a fundraiser."
         );
+      } else if (user.status === "admin") {
+        setNotVerified(true);
+        setNotVerifiedMessage(
+          "Sorry, Admins are not allowed to create fundraiser. You need a regular verified account to create one."
+        );
       }
     }
   }, [user, loading, navigate]);

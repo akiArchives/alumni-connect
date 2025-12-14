@@ -143,7 +143,7 @@ function FundraiserDetailPage() {
 
   return (
     <>
-      <Header user={user} />
+      <Header />
       {loading ? (
         <div className="min-h-screen flex items-center justify-center">
           Loading fundraiser...

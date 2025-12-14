@@ -9,18 +9,10 @@ import { fetchUser } from "../api/fetchUser";
 import { Login } from "../api/login";
 import { Logout } from "../api/logout";
 import { Signup } from "../api/signup";
-import type { LoginFormProps, SignupFormProps } from "../auth_Props";
+import type { LoginFormProps, SignupFormProps, User } from "../auth_Props";
 import { RefreshToken } from "../api/refreshTokens";
 
-interface User {
-  name: string;
-  email: string;
-  id_num: string;
-  year_grad: string;
-  status: "unverified" | "verified" | "admin";
-  is_admin: boolean;
-  date_created: string;
-}
+
 interface AuthContextType {
   user: User | null;
   login: (form: LoginFormProps) => Promise<any>;

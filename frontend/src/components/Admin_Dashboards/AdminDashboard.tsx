@@ -27,7 +27,6 @@ import {
   type GraphDataPoint,
 } from "../../services/api.ts";
 import type { Fundraiser } from "../../types/fundraiser.ts";
-import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 import Verify_alumni_modal from "./verify-alumni.tsx";
 import { useToast } from "../../utils/toast_context.tsx";
 
@@ -317,8 +316,6 @@ const AdminDashboard: React.FC = () => {
     Unverified: item.unverified || 0,
   }));
 
-  const { user } = useAuth();
-
   const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
   const [verifyingUser, setVerifyingUser] = useState<string>('')
   const [verifiedUser, setVerifiedUser] = useState(false)
@@ -326,7 +323,7 @@ const AdminDashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col bg-gray-100">
-        <Navbar user={user} />
+        <Navbar />
         <main className="px-10 py-8 flex items-center justify-center">
           <div className="text-xl text-gray-600">
             Loading admin dashboard...
@@ -339,7 +336,7 @@ const AdminDashboard: React.FC = () => {
   if (error) {
     return (
       <div className="min-h-screen flex flex-col bg-gray-100">
-        <Navbar user={user} />
+        <Navbar />
         <main className="px-10 py-8 flex items-center justify-center">
           <div className="text-xl text-red-600">{error}</div>
         </main>
@@ -349,7 +346,7 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-100">
-      <Navbar user={user} />
+      <Navbar />
 
       <main className="px-10 py-8 overflow-y-auto">
         {/* Admin Dashboard Heading */}
