@@ -36,7 +36,7 @@ const HomeHeroSection: React.FC = () => {
                 Quick Tutorial
               </button>
               <button
-                onClick={() => window.open("https://discord.gg", "_blank")}
+                onClick={() => document.getElementById("featured-fundraisers")?.scrollIntoView({ behavior: "smooth" })}
                 className="px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
               >
                 Explore Fundraisers

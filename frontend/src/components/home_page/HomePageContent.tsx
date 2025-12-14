@@ -104,7 +104,7 @@ const HomePageContent = () => {
           </p>
         )}
       </div>
-      <div>
+      <div id="featured-fundraisers" className="scroll-mt-28">
         <FeaturedFundraisers fundraiser={fundraiserData} />
       </div>
       <div>
