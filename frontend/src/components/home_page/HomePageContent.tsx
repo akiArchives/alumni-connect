@@ -1,6 +1,9 @@
 import FeaturedFundraisers from "./FeaturedFundraisers";
 import FundraiserUpdates from "./FundraiserUpdates";
 import CompletedFundraisers from "./CompletedFundraisers";
+import HomeHeroSection from "./HomeHeroSection";
+import QuickTutorial from "./QuickTutorial";
+import AboutSection from "./AboutSection";
 import type { Fundraiser } from "../../types/fundraiser";
 import { useEffect, useState } from "react";
 import { getPublicFundraisers } from "../../services/api";
@@ -61,8 +64,8 @@ const HomePageContent = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
-        <h1 className="text-center text-3xl ">Be Part of the Impact</h1>
+      <div className="flex flex-col mx-auto px-4 gap-y-[31px] pt-30 md:w-full md:px-[30px]">
+        <h1 className="text-center text-3xl font-bold ">Be Part of the Impact</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 3 }).map((_, index) => (
             <SkeletonCard key={index} />
@@ -81,13 +84,18 @@ const HomePageContent = () => {
   }
 
   return (
-    <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
+    <>
+      <HomeHeroSection />
+      <AboutSection />
+      <QuickTutorial />
+      
+      <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="mb-4">
-        <h1 className="text-center text-3xl font-bold ">
+        <h1 className="text-center text-3xl font-bold text-[#9e2a2b]">
           Be Part of the Impact
         </h1>
         {user ? (
-          <p className="text-center text-lg mt-2">
+          <p className="text-center text-lg mt-2 text-gray-700">
             Welcome back, {user.logged_in_as}! Explore the latest fundraisers
           </p>
         ) : (
@@ -96,7 +104,7 @@ const HomePageContent = () => {
           </p>
         )}
       </div>
-      <div>
+      <div id="featured-fundraisers" className="scroll-mt-28">
         <FeaturedFundraisers fundraiser={fundraiserData} />
       </div>
       <div>
@@ -105,7 +113,8 @@ const HomePageContent = () => {
       <div>
         <CompletedFundraisers fundraiser={fundraiserData} />
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

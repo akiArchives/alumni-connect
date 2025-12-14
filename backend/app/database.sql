@@ -22,7 +22,9 @@ DROP TABLE IF EXISTS updates CASCADE;
 
 DROP TABLE IF EXISTS update_images CASCADE;
 
-DROP TABLE IF EXISTS donor CASCADE;
+DROP TABLE IF EXISTS donations CASCADE;
+
+DROP TABLE IF EXISTS donors CASCADE;
 
 DROP SEQUENCE IF EXISTS user_id_seq;
 
@@ -34,9 +36,13 @@ DROP SEQUENCE IF EXISTS update_images_id_seq;
 
 DROP SEQUENCE IF EXISTS donor_id_seq;
 
+DROP SEQUENCE IF EXISTS donation_id_seq;
+
 DROP SEQUENCE IF EXISTS fundraiser_images_id_seq CASCADE;
 
 CREATE SEQUENCE fundraiser_images_id_seq START 1 MAXVALUE 999;
+
+CREATE SEQUENCE donation_id_seq START 1 MAXVALUE 9999;
 
 CREATE SEQUENCE user_id_seq START 1 INCREMENT 1 NO MINVALUE MAXVALUE 9999;
 
@@ -59,6 +65,13 @@ CREATE OR REPLACE FUNCTION generate_donor_id()
 RETURNS TEXT AS $$
 BEGIN
     RETURN 'don_' || LPAD(nextval('donor_id_seq')::TEXT,4,'0');
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION generate_donation_id()
+RETURNS TEXT AS $$
+BEGIN
+    RETURN 'dona_' || LPAD(nextval('donation_id_seq')::TEXT,4,'0');
 END;
 $$ LANGUAGE plpgsql;
 
@@ -159,19 +172,33 @@ CREATE TABLE IF NOT EXISTS update_images (
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS donor (
+-- Donors table: stores unique donor information
+CREATE TABLE IF NOT EXISTS donors (
     donor_id VARCHAR(8) PRIMARY KEY DEFAULT generate_donor_id (),
-    fundraiser_id VARCHAR(9) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
     first_name VARCHAR(255) NOT NULL,
     last_name VARCHAR(255) NOT NULL,
-    email VARCHAR(255),
+    email VARCHAR(255) NOT NULL UNIQUE,
     organization VARCHAR(255),
-    donated_amount DECIMAL(10, 2) NOT NULL,
-    hide_name BOOLEAN DEFAULT FALSE,
-    hide_donation_amount BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Donations table: stores individual donation transactions
+CREATE TABLE IF NOT EXISTS donations (
+    donation_id VARCHAR(9) PRIMARY KEY DEFAULT generate_donation_id (),
+    donor_id VARCHAR(8) REFERENCES donors (donor_id) ON DELETE SET NULL,
+    fundraiser_id VARCHAR(9) REFERENCES fundraiser (fundraiser_id) ON DELETE CASCADE,
+    amount DECIMAL(10, 2) NOT NULL,
     message TEXT,
-    donation_status BOOLEAN DEFAULT FALSE,
-    donated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    is_anonymous BOOLEAN DEFAULT FALSE,
+    hide_amount BOOLEAN DEFAULT FALSE,
+    status VARCHAR(20) DEFAULT 'pending' CHECK (
+        status IN ('pending', 'completed', 'failed', 'cancelled')
+    ),
+    paymaya_transaction_id VARCHAR(255),
+    paymaya_checkout_id VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS fundraiser_images (
@@ -185,7 +212,6 @@ CREATE TABLE IF NOT EXISTS fundraiser_images (
     display_order INTEGER DEFAULT 0,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
 -- Create index for faster queries`
 
 CREATE INDEX idx_fundraiser_images_fundraiser_id ON fundraiser_images (fundraiser_id);
@@ -198,4 +224,8 @@ CREATE INDEX idx_updates_fundraiser ON updates (fundraiser_id);
 
 CREATE INDEX idx_update_images_update ON update_images (update_id);
 
-CREATE INDEX idx_donor_fundraiser ON donor (fundraiser_id);
+-- Indexes for donations and donors tables
+CREATE INDEX idx_donations_donor ON donations (donor_id);
+CREATE INDEX idx_donations_fundraiser ON donations (fundraiser_id);
+CREATE INDEX idx_donations_status ON donations (status);
+CREATE INDEX idx_donors_email ON donors (email);

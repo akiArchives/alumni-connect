@@ -34,6 +34,14 @@ class Config:
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'uploads')
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
     
+    #MailTrap Sandbox Configuration
+    MAIL_SERVER= os.getenv("MAIL_SERVER")
+    MAIL_PORT= os.getenv("MAIL_PORT", "2525")
+    MAIL_USERNAME= os.getenv("MAIL_USERNAME")
+    MAIL_PASSWORD= os.getenv("MAIL_PASSWORD")
+    MAIL_USE_TLS=True
+    MAIL_USE_SSL= False
+    
     # Cloudinary Configuration (optional)
     CLOUDINARY_CLOUD_NAME = os.getenv('CLOUDINARY_CLOUD_NAME')
     CLOUDINARY_API_KEY = os.getenv('CLOUDINARY_API_KEY')

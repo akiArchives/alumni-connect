@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import "./FundraiserDetails.css";
 import { getFundraiser, getFundraiserUpdates } from "../services/api";
 import { API_URL } from "../services/config";
@@ -7,6 +7,7 @@ import type { Fundraiser, Donation } from "../types/fundraiser";
 import type { Update } from "../types/update";
 import Header from "../components/Header";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";
+import ApproveFundraiser from "./ApproveFundraiser";
 
 // Helper function to get proper image URL
 const getImageUrl = (filePath: string): string => {
@@ -19,6 +20,7 @@ function FundraiserDetailPage() {
   const params = useParams();
   const id = params.id;
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("about");
   const [currentImage, setCurrentImage] = useState(0);
@@ -142,7 +144,9 @@ function FundraiserDetailPage() {
 
   return (
     <>
-      <Header user={user} />
+      <div className="fixed top-0 w-full z-50 ">
+          <Header user={user} />
+        </div>
       {loading ? (
         <div className="min-h-screen flex items-center justify-center">
           Loading fundraiser...
@@ -153,8 +157,16 @@ function FundraiserDetailPage() {
         </div>
       ) : (
         <div className="fundraiser-page">
-          <div className="fundraiser-header-section">
-            <h1 className="fundraiser-title">{title}</h1>
+          <div className="fundraiser-header-section pt-10">
+            <div className="flex items-center gap-4">
+              <h1 className="fundraiser-title">{title}</h1>
+              {user?.is_admin && fundraiser && (
+                <ApproveFundraiser
+                  fundraiser={fundraiser}
+                  onApproved={setFundraiser}
+                />
+              )}
+            </div>
           </div>
 
           <div className="fundraiser-content">
@@ -353,7 +365,12 @@ function FundraiserDetailPage() {
                     style={{ width: `${progressPercent}%` }}
                   ></div>
                 </div>
-                <button className="donate-button">Donate Now</button>
+                <button
+                  className="donate-button"
+                  onClick={() => navigate(`/fundraiser/${id}/donate`)}
+                >
+                  Donate Now
+                </button>
               </div>
             </div>
           </div>
