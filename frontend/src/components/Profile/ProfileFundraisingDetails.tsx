@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { mapApiFundraiserToUI, type FundraiserUI } from "../components/User Dashboard/types";
-import { getMyFundraisers } from "../services/api";
-import IconButton from "../assets/Icon_Button.svg";
-import { useAuth } from "../Auth/auth_lib/context/auth_context";
+import { mapApiFundraiserToUI, type FundraiserUI } from "../User Dashboard/types";
+import { getMyFundraisers } from "../../services/api";
+import IconButton from "../../assets/Icon_Button.svg";
+import { useAuth } from "../../Auth/auth_lib/context/auth_context";
 
 export function ProfileFundraisingDetails(){
     const { user } = useAuth()

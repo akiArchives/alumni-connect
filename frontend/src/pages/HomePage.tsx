@@ -2,7 +2,6 @@ import Header from "../components/Header";
 import HomePageContents from "../components/home_page/HomePageContent";
 
 const HomePage = () => {
-
   return (
     <>
       <div className="w-full min-h-screen flex flex-col items-center gap-[10px] overflow-x-hidden">

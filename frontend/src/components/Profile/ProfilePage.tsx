@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
-import { useAuth } from "../Auth/auth_lib/context/auth_context"
-import Header from "../components/Header"
+import { useAuth } from "../../Auth/auth_lib/context/auth_context"
+import Header from "../Header"
 import { ProfileCard } from "./ProfileCard"
 import { ProfileFundraisingDetails } from "./ProfileFundraisingDetails"
 

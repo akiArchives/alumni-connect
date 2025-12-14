@@ -45,7 +45,7 @@ const FundraiserForm = () => {
       } else if (user.status === "admin") {
         setNotVerified(true);
         setNotVerifiedMessage(
-          "Sorry, Admins are not allowed to create fundraiser. You need a regular verified account to create one."
+          "Sorry, Admins are not allowed to create fundraisers. You need a regular verified account to create one."
         );
       }
     }
@@ -344,7 +344,7 @@ const FundraiserForm = () => {
 
   const handleGoHome = () => {
     // Navigate to home page or reset form
-    window.location.href = "/"; // Or use React Router navigation
+    window.location.href = "/home"; // Or use React Router navigation
   };
 
   const stepTitles = ["1. Organizer Info", "2. Fundraiser Details", "3. Media"];

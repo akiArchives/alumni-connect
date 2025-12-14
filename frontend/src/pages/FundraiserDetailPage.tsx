@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./FundraiserDetails.css";
 import { getFundraiser, getFundraiserUpdates } from "../services/api";
 import { API_URL } from "../services/config";
@@ -53,6 +53,7 @@ function FundraiserDetailPage() {
 
     fetchFundraiserData();
   }, [id]);
+
 
   // derive values from fetched fundraiser
   const title = fundraiser?.title ?? "";
@@ -141,6 +142,11 @@ function FundraiserDetailPage() {
     },
     []
   );
+
+  
+  if(fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
+    return <Navigate to={"/home"} replace />
+  }
 
   return (
     <>

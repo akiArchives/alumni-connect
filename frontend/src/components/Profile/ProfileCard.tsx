@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../Auth/auth_lib/context/auth_context";
+import { useAuth } from "../../Auth/auth_lib/context/auth_context";
 
 export function ProfileCard() {
     const { user } = useAuth()
