@@ -20,7 +20,6 @@ import {
   getAdminStats,
   getFundraisersGraphData,
   getUsersGraphData,
-  approveFundraiser,
   type UserAccount,
   type Donation,
   type AdminStats,
@@ -29,6 +28,7 @@ import {
 import type { Fundraiser } from "../../types/fundraiser.ts";
 import { useAuth } from "../../Auth/auth_lib/context/auth_context.tsx";
 import Verify_alumni_modal from "./verify-alumni.tsx";
+import Approve_fundraiser_modal from "./verify-fundraiser.tsx";
 import { useToast } from "../../utils/toast_context.tsx";
 
 
@@ -133,18 +133,8 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleApproveFundraiser = async (
-    fundraiserId: string,
-    currentStatus: string
-  ) => {
+  const RefreshFundraiserTable = async () => {
     try {
-      // Only allow approval, not un-approval
-      if (currentStatus === "approved") {
-        showToast("danger","Cannot unapprove an already approved fundraiser");
-        return;
-      }
-      
-      await approveFundraiser(fundraiserId, "approved");
       // Refresh fundraisers data
       const fundraisersData = await getAllFundraisers();
       setFundraisers(fundraisersData);
@@ -152,8 +142,8 @@ const AdminDashboard: React.FC = () => {
       const statsData = await getAdminStats();
       setStats(statsData);
     } catch (err) {
-      console.error("Error approving fundraiser:", err);
-      showToast("danger","Failed to update fundraiser approval status");
+      console.error("Error refreshing fundraiser table:", err);
+      showToast("danger","Failed to refresh fundraiser data");
     }
   };
 
@@ -322,6 +312,10 @@ const AdminDashboard: React.FC = () => {
   const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
   const [verifyingUser, setVerifyingUser] = useState<string>('')
   const [verifiedUser, setVerifiedUser] = useState(false)
+
+  const [approveFundraiserModalOpen, setApproveFundraiserModalOpen] = useState(false)
+  const [approvingFundraiser, setApprovingFundraiser] = useState<string>('')
+  const [fundraiserApprovalStatus, setFundraiserApprovalStatus] = useState<string>('')
 
   if (loading) {
     return (
@@ -513,11 +507,11 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() => 
-                            {setVerifyingUser(u.userid), 
-                              setVerifiedUser(u.verified), 
-                              setVerifyAlumniModalOpen(true)}
-                          }
+                          onClick={() => {
+                            setVerifyingUser(u.userid);
+                            setVerifiedUser(u.verified);
+                            setVerifyAlumniModalOpen(true);
+                          }}
                         />
                         <img
                           src={check}
@@ -527,11 +521,11 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() => 
-                            {setVerifyingUser(u.userid), 
-                              setVerifiedUser(u.verified), 
-                              setVerifyAlumniModalOpen(true)}
-                          }
+                          onClick={() => {
+                            setVerifyingUser(u.userid);
+                            setVerifiedUser(u.verified);
+                            setVerifyAlumniModalOpen(true);
+                          }}
                         />
                       </div>
                     </td>
@@ -546,7 +540,10 @@ const AdminDashboard: React.FC = () => {
             onPageChange={setUsersPage}
           />
           <Verify_alumni_modal isOpen={verifyAlumniModalOpen} 
-                onClose={() => {setVerifyAlumniModalOpen(false), RefreshUserTable()}} 
+                onClose={() => {
+                  setVerifyAlumniModalOpen(false);
+                  RefreshUserTable();
+                }} 
                 userId={verifyingUser}
                 verifiedUser={verifiedUser}
           />
@@ -657,12 +654,16 @@ const AdminDashboard: React.FC = () => {
                     <td className="py-2">
                       <span
                         className={
-                          f.fundraiser_status === "completed"
+                          f.approval_status === "unapproved"
+                            ? "text-yellow-600"
+                            : f.fundraiser_status === "completed"
                             ? "text-blue-600"
                             : "text-green-600"
                         }
                       >
-                        {f.fundraiser_status === "completed"
+                        {f.approval_status === "unapproved"
+                          ? "Unapproved"
+                          : f.fundraiser_status === "completed"
                           ? "Completed"
                           : "Active"}
                       </span>
@@ -689,13 +690,11 @@ const AdminDashboard: React.FC = () => {
                               ? "cursor-pointer hover:opacity-70"
                               : "opacity-30 cursor-not-allowed"
                           }`}
-                          onClick={() =>
-                            f.approval_status === "unapproved" &&
-                            handleApproveFundraiser(
-                              f.fundraiser_id,
-                              f.approval_status
-                            )
-                          }
+                          onClick={() => {
+                            setApprovingFundraiser(f.fundraiser_id);
+                            setFundraiserApprovalStatus(f.approval_status);
+                            setApproveFundraiserModalOpen(true);
+                          }}
                         />
                       </div>
                     </td>
@@ -708,6 +707,15 @@ const AdminDashboard: React.FC = () => {
             currentPage={fundraisersPage}
             totalPages={fundraisersTotalPages}
             onPageChange={setFundraisersPage}
+          />
+          <Approve_fundraiser_modal 
+            isOpen={approveFundraiserModalOpen} 
+            onClose={() => {
+              setApproveFundraiserModalOpen(false);
+              RefreshFundraiserTable();
+            }} 
+            fundraiserId={approvingFundraiser}
+            approvalStatus={fundraiserApprovalStatus}
           />
         </section>
 
