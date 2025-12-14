@@ -358,6 +358,19 @@
   transform: translateY(0);
 }
 
+.donate-button:disabled,
+.edit-button:disabled {
+  background: #D9D9D9 !important; /* Gray-400 */
+  cursor: not-allowed !important;
+  transform: none !important;
+  color: #B3B3B3;
+}
+
+.donate-button:disabled:hover,
+.edit-button:disabled:hover {
+  background: #D9D9D9 !important;
+}
+
 .fundraiser-nav {
   display: flex;
   gap: 78px;

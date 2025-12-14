@@ -107,6 +107,21 @@ function FundraiserDetailPage() {
     progressPercent = goal ? (raised / goal) * 100 : 0;
   }
 
+  const isFinished =
+    (isGoalBased && raised >= goal) ||
+    (!!fundraiser?.goal_date &&
+      new Date().getTime() >= new Date(fundraiser.goal_date).getTime());
+
+  // Debugging: Check if fundraiser is finished
+  console.log("Fundraiser Completion Check:", {
+    isFinished,
+    currentDate: new Date().toLocaleString(),
+    goalDate: fundraiser?.goal_date ? new Date(fundraiser.goal_date).toLocaleString() : "No Date",
+    raised,
+    goal,
+    isGoalBased
+  });
+
   const albumImages = fundraiser?.album_images ?? [];
 
   const handleNextImage = useCallback(() => {
@@ -153,8 +168,7 @@ function FundraiserDetailPage() {
   const isCreator =
     user &&
     fundraiser &&
-    (String(userId) === String(fundraiser.organizer_id) ||
-      String(userId) === String((fundraiser as any).user_id) ||
+    (
       // Fallback: Check email match since IDs seem inconsistent (id_num vs internal ID)
       (user.email && user.email === fundraiser.organizer_email));
 
@@ -384,7 +398,8 @@ function FundraiserDetailPage() {
                 {isCreator ? (
                   <button
                     className="edit-button flex items-center justify-center gap-2"
-                    onClick={() => navigate(`/fundraiser/${id}/edit`)}
+                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/edit`)}
+                    disabled={isFinished}
                   >
                     <svg
                       width="20"
@@ -413,7 +428,8 @@ function FundraiserDetailPage() {
                 ) : (
                   <button
                     className="donate-button"
-                    onClick={() => navigate(`/fundraiser/${id}/donate`)}
+                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/donate`)}
+                    disabled={isFinished}
                   >
                     Donate Now
                   </button>
