@@ -227,22 +227,24 @@ def get_all_donations():
         
         query = """
             SELECT 
-                d.donor_id,
-                d.first_name,
-                d.last_name,
-                d.email,
-                d.organization,
-                d.donated_amount,
-                d.hide_name,
-                d.hide_donation_amount,
-                d.message,
-                d.donation_status,
-                d.donated_at,
-                d.fundraiser_id,
+                dn.donation_id,
+                dr.donor_id,
+                dr.first_name,
+                dr.last_name,
+                dr.email,
+                dr.organization,
+                dn.amount,
+                dn.is_anonymous,
+                dn.hide_amount,
+                dn.message,
+                dn.status,
+                dn.created_at,
+                dn.fundraiser_id,
                 f.title as fundraiser_title
-            FROM donor d
-            LEFT JOIN fundraiser f ON d.fundraiser_id = f.fundraiser_id
-            ORDER BY d.donated_at DESC
+            FROM donations dn
+            JOIN donors dr ON dn.donor_id = dr.donor_id
+            LEFT JOIN fundraiser f ON dn.fundraiser_id = f.fundraiser_id
+            ORDER BY dn.created_at DESC
         """
         cur.execute(query)
         donations = cur.fetchall()

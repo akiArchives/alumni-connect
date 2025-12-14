@@ -366,47 +366,7 @@ const AdminDashboard: React.FC = () => {
           ))}
         </div>
 
-        {/* Graphs Section */}
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
-          <h2 className="font-semibold text-gray-700 mb-4">GRAPHS</h2>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Fundraisers</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart
-                  data={fundraisersGraphFormatted}
-                  margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="Completed" fill="#C94C4C" />
-                  <Bar dataKey="Pending" fill="#E57373" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Users</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart
-                  data={usersGraphFormatted}
-                  margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="Verified" fill="#C94C4C" />
-                  <Bar dataKey="Unverified" fill="#E57373" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </section>
+        
 
         {/* Tab Navigation */}
         <div className="w-[1511px] mx-auto mb-4">
@@ -797,22 +757,22 @@ const AdminDashboard: React.FC = () => {
                   </th>
                   <th
                     className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("donations", "donated_amount")}
+                    onClick={() => handleSort("donations", "amount")}
                   >
                     Amount Donated
                     <SortIndicator
-                      field="donated_amount"
+                      field="amount"
                       activeField={donationsSortField}
                       direction={donationsSortDirection}
                     />
                   </th>
                   <th
                     className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("donations", "donated_at")}
+                    onClick={() => handleSort("donations", "created_at")}
                   >
                     Date
                     <SortIndicator
-                      field="donated_at"
+                      field="created_at"
                       activeField={donationsSortField}
                       direction={donationsSortDirection}
                     />
@@ -823,22 +783,22 @@ const AdminDashboard: React.FC = () => {
               </thead>
               <tbody>
                 {paginatedDonations.map((d) => (
-                  <tr key={d.donor_id} className="border-b">
+                  <tr key={d.donation_id} className="border-b">
                     <td className="py-2">
-                      {d.hide_name
+                      {d.is_anonymous
                         ? "Anonymous"
                         : `${d.first_name} ${d.last_name}`}
                     </td>
                     <td className="py-2">{d.fundraiser_title}</td>
                     <td className="py-2">
-                      {d.hide_donation_amount
+                      {d.hide_amount
                         ? "Hidden"
-                        : `₱${Number(d.donated_amount || 0).toFixed(2)}`}
+                        : `₱${Number(d.amount || 0).toFixed(2)}`}
                     </td>
                     <td className="py-2">
-                      {new Date(d.donated_at).toLocaleDateString()}
+                      {new Date(d.created_at).toLocaleDateString()}
                     </td>
-                    <td className="py-2">{d.hide_name ? "Yes" : "No"}</td>
+                    <td className="py-2">{d.is_anonymous ? "Yes" : "No"}</td>
                     <td className="py-2">{d.organization || "N/A"}</td>
                   </tr>
                 ))}
@@ -852,6 +812,48 @@ const AdminDashboard: React.FC = () => {
           />
         </section>
         )}
+
+        {/* Graphs Section */}
+        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
+          <h2 className="font-semibold text-gray-700 mb-4">GRAPHS</h2>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Fundraisers</h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart
+                  data={fundraisersGraphFormatted}
+                  margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="Completed" fill="#C94C4C" />
+                  <Bar dataKey="Pending" fill="#E57373" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Users</h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart
+                  data={usersGraphFormatted}
+                  margin={{ top: 5, right: 30, left: 0, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="Verified" fill="#C94C4C" />
+                  <Bar dataKey="Unverified" fill="#E57373" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </section>
 
       </main>
     </div>

@@ -318,17 +318,18 @@ export interface UserAccount {
 }
 
 export interface Donation {
+  donation_id: string;
   donor_id: string;
   first_name: string;
   last_name: string;
   email: string;
   organization: string;
-  donated_amount: number;
-  hide_name: boolean;
-  hide_donation_amount: boolean;
+  amount: number;
+  is_anonymous: boolean;
+  hide_amount: boolean;
   message: string;
-  donation_status: boolean;
-  donated_at: string;
+  status: string;
+  created_at: string;
   fundraiser_id: string;
   fundraiser_title: string;
 }
