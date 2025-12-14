@@ -130,15 +130,6 @@ const FundraiserTable: React.FC<FundraiserTableProps> = ({
           ))}
         </tbody>
       </table>
-
-      <div className="flex justify-start mt-4">
-        <button
-          onClick={() => navigate("/fundraiserform")}
-          className="bg-[#911515] text-white text-sm px-4 py-2 rounded-lg hover:bg-red-800"
-        >
-          + Start New Fundraiser
-        </button>
-      </div>
     </section>
   );
 };
