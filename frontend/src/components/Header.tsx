@@ -2,7 +2,6 @@ import iitLogo from "../assets/alumni-logo-header.png";
 import loginIcon from "../assets/login-icon.svg";
 import hamburgerIcon from "../assets/hamburger-icon.svg";
 import closeIcon from "../assets/close-icon.svg";
-import fundraiserIcon from "../assets/fundraiser-icon.svg";
 import logoutIcon from "../assets/logout-icon.svg";
 import profileIcon from "../assets/profile.png";
 
@@ -37,10 +36,6 @@ function Header() {
     return name.charAt(0).toUpperCase();
   };
 
-  const handleCreateFundraiser = () => {
-    navigate("/fundraiserform");
-    setMenuOpen(false);
-  };
 
   const handleUserProfile = () => {
     navigate("/userprofile");
@@ -72,7 +67,6 @@ function Header() {
           <Link to={user ? "/fundraiserform" : "/login?redirect=/fundraiserform"} className="nav-link">
             Create Fundraiser
           </Link>
-
         </nav>
 
         <div className="Account">
@@ -122,19 +116,6 @@ function Header() {
                       />
                       <span className="dropdown-item-text">
                         User Profile
-                      </span>
-                    </button>
-                    <button
-                      className="dropdown-item create-fundraiser-item"
-                      onClick={handleCreateFundraiser}
-                    >
-                      <img
-                        src={fundraiserIcon}
-                        alt="Create"
-                        className="dropdown-icon"
-                      />
-                      <span className="dropdown-item-text">
-                        Create Fundraiser
                       </span>
                     </button>
                     <button
