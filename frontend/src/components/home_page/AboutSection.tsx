@@ -3,7 +3,7 @@ import React from "react";
 const AboutSection: React.FC = () => {
 
   return (
-    <section className="relative left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] w-screen bg-[#FFF7E6] py-12">
+    <section className="relative left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] w-screen bg-[#FFF7E6] py-8">
       <div className="max-w-6xl mx-auto text-center px-4">
         <h2 className="text-3xl font-bold text-[#9e2a2b] mb-4">About Alumni Connect</h2>
         <p className="text-lg text-gray-700 max-w-3xl mx-auto mb-6">
