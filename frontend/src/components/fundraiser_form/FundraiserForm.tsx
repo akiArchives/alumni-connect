@@ -27,7 +27,7 @@ function getCookie(name: string): string | undefined {
 
 const FundraiserForm = () => {
   const navigate = useNavigate();
-  const { showToast } = useToast()
+  const { showToast } = useToast();
   const { user, loading, refreshToken } = useAuth();
 
   useEffect(() => {
@@ -45,6 +45,22 @@ const FundraiserForm = () => {
       }
     }
   }, [user, loading, navigate]);
+
+  // Auto-fill form fields when user data becomes available
+  useEffect(() => {
+    if (user && !loading) {
+      setFormData((prev) => ({
+        ...prev,
+        firstName: user.first_name || prev.firstName,
+        lastName: user.last_name || prev.lastName,
+        idNumber: user.id_num || prev.idNumber,
+        yearGraduated: user.year_grad
+          ? String(user.year_grad)
+          : prev.yearGraduated,
+        email: user.email || prev.email,
+      }));
+    }
+  }, [user, loading]);
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -56,13 +72,13 @@ const FundraiserForm = () => {
   const [albumPreviews, setAlbumPreviews] = useState<string[]>([]);
   const [formData, setFormData] = useState<FormData>({
     // Step 1
-    firstName: "",
-    lastName: "",
+    firstName: user?.first_name || "",
+    lastName: user?.last_name || "",
     organization: "",
-    idNumber: "",
+    idNumber: user?.id_num || "",
     program: "",
-    yearGraduated: "",
-    email: "",
+    yearGraduated: user?.year_grad ? String(user.year_grad) : "",
+    email: user?.email || "",
     contactNo: "",
     // Step 2
     fundraiserTitle: "",
@@ -170,42 +186,21 @@ const FundraiserForm = () => {
   };
 
   const handleNext = () => {
-    console.log("=== handleNext called ===");
-    console.log("Current step before validation:", currentStep);
-    console.log("Total steps:", totalSteps);
-
     if (validateCurrentStep() && currentStep < totalSteps) {
-      const nextStep = currentStep + 1;
-      console.log("Validation passed - advancing to step:", nextStep);
-      setCurrentStep(nextStep);
-      setIsSubmitting(false); // Reset submitting state when navigating
-
-      // Update the last submit time to prevent immediate submission after navigation
+      setCurrentStep(currentStep + 1);
+      setIsSubmitting(false);
       lastSubmitTimeRef.current = Date.now();
-
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      console.log("Cannot advance - validation failed or already on last step");
     }
   };
 
   const handlePrevious = () => {
-    console.log("=== handlePrevious called ===");
-    console.log("Current step before going back:", currentStep);
-
     if (currentStep > 1) {
-      const prevStep = currentStep - 1;
-      console.log("Going back to step:", prevStep);
-      setCurrentStep(prevStep);
-      setErrors({}); // Clear errors when going back
-      setIsSubmitting(false); // Reset submitting state when navigating
-
-      // Update the last submit time to prevent immediate submission after navigation
+      setCurrentStep(currentStep - 1);
+      setErrors({});
+      setIsSubmitting(false);
       lastSubmitTimeRef.current = Date.now();
-
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      console.log("Cannot go back - already on first step");
     }
   };
 
@@ -330,7 +325,7 @@ const FundraiserForm = () => {
       setIsSubmitted(true); // keep disabled if you want
     } catch (err) {
       console.error("Error submitting form:", err);
-      showToast("danger","Failed to submit form. Please try again.");
+      showToast("danger", "Failed to submit form. Please try again.");
     } finally {
       // Re-enable if not final-submitted; or leave disabled if you prefer
       if (!isSubmitted) setIsSubmitting(false);
@@ -432,13 +427,12 @@ const FundraiserForm = () => {
                     <div className="flex gap-4 flex-row">
                       <button
                         type="button"
-                        onClick={handlePrevious}
-                        disabled={currentStep === 1}
-                        className={`px-6 py-2 rounded-lg text-base transition-colors ${
+                        onClick={
                           currentStep === 1
-                            ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                            : "bg-[#2C2C2C] text-white hover:bg-gray-400"
-                        }`}
+                            ? () => navigate("/fundraisers")
+                            : handlePrevious
+                        }
+                        className="px-6 py-2 rounded-lg text-base transition-colors bg-[#2C2C2C] text-white hover:bg-gray-400"
                       >
                         Back
                       </button>
