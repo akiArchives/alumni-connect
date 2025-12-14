@@ -111,12 +111,16 @@ export function ProfileFundraisingDetails(){
                             <td className="py-2">
                                 <span
                                     className={
-                                    f.status == "Completed"
+                                    f.approval_status === "unapproved"
+                                        ? "text-yellow-600"
+                                        : f.status === "Completed"
                                         ? "text-blue-600"
                                         : "text-green-600"
                                     }
                                 >
-                                    {f.status == "Completed"
+                                    {f.approval_status === "unapproved"
+                                    ? "Unapproved"
+                                    : f.status === "Completed"
                                     ? "Completed"
                                     : "Active"}
                                 </span>

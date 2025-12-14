@@ -56,8 +56,31 @@ const FundraiserTable: React.FC<FundraiserTableProps> = ({
                 selectedFundraiser?.id === f.id ? "bg-gray-100" : ""
               }`}
             >
-              <td className="py-2 px-2">{f.title}</td>
-              <td className="py-2 px-2">{f.status}</td>
+              <td className="py-2">
+                  <span
+                      onClick={() => navigate(`/fundraiser/${f.id}`)}
+                      className="text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
+                  >
+                      {f.title}
+                  </span>
+              </td>
+              <td className="py-2">
+                <span
+                    className={
+                    f.approval_status === "unapproved"
+                        ? "text-yellow-600"
+                        : f.status === "Completed"
+                        ? "text-blue-600"
+                        : "text-green-600"
+                    }
+                >
+                    {f.approval_status === "unapproved"
+                    ? "Unapproved"
+                    : f.status === "Completed"
+                    ? "Completed"
+                    : "Active"}
+                </span>
+                </td>
               <td className="py-2 px-2">
                 {f.goalType === "money" && f.goalMoney
                   ? `PHP ${f.goalMoney.toLocaleString()}`

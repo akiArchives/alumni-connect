@@ -1,6 +1,7 @@
 import type { Fundraiser as ApiFundraiser, FundraiserImage } from "../../types/fundraiser";
 
 export interface FundraiserUI {
+  approval_status: string;
   id: string;
   title: string;
   status: "Active" | "Completed";
@@ -19,6 +20,7 @@ export interface FundraiserUI {
 
 // Mapping function from API to UI
 export const mapApiFundraiserToUI = (f: ApiFundraiser): FundraiserUI => ({
+  approval_status: String(f.approval_status),
   id: String(f.fundraiser_id),
   title: f.title,
   status: f.fundraiser_status === "active" ? "Active" : "Completed",
