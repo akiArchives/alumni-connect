@@ -2,27 +2,43 @@ import Card from "./components/Card";
 import DonorInformation from "./components/DonorInformation";
 import DonationSummary from "./components/DonationSummary";
 import PaymentMethod from "./components/PaymentMethod";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import type { DonationFormData } from "../../types/DonationForm";
 import { createDonation } from "../../services/api";
+
 interface DonationFormProps {
   fundraiserId: string;
 }
 
 const DonationForm = ({ fundraiserId }: DonationFormProps) => {
+  const navigate = useNavigate();
+  const storageKey = `donation_form_${fundraiserId}`;
+
   {
     /* step state */
   }
-  const [formData, setFormData] = useState<DonationFormData>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    organization: "",
-    message: "",
-    amount: 0,
-    paymentMethod: "card",
-    isAnonymous: false,
-    hideAmount: false,
+  const [formData, setFormData] = useState<DonationFormData>(() => {
+    // Load saved form data from sessionStorage
+    const saved = sessionStorage.getItem(storageKey);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse saved form data", e);
+      }
+    }
+    return {
+      firstName: "",
+      lastName: "",
+      email: "",
+      organization: "",
+      message: "",
+      amount: 0,
+      paymentMethod: "card",
+      isAnonymous: false,
+      hideAmount: false,
+    };
   });
   const [step, setStep] = useState(1);
   const [amountError, setAmountError] = useState(false);
@@ -132,22 +148,18 @@ const DonationForm = ({ fundraiserId }: DonationFormProps) => {
         fundraiserId: fundraiserId,
       };
 
+      // Save form data to sessionStorage before redirecting
+      sessionStorage.setItem(storageKey, JSON.stringify(formData));
+
       // Call backend API to create donation record
       const response = await createDonation(donationData);
 
-      console.log("Donation created successfully:", response);
-
-      // TODO: Your teammate will add PayMaya integration here
-      // They will:
-      // 1. Add PayMaya API call to backend (using response.donation_id)
-      // 2. Backend will call PayMaya Create Checkout API
-      // 3. Backend returns PayMaya redirectUrl
-      // 4. Frontend redirects user to PayMaya checkout page
-
-      // For now, show success message
-      alert(
-        `Donation record created! Donation ID: ${response.donation_id}\n\nYour teammate will add PayMaya redirect here.`
-      );
+      // Redirect to PayMaya checkout page
+      if (response.checkout_url) {
+        window.location.href = response.checkout_url;
+      } else {
+        throw new Error("No checkout URL received from PayMaya");
+      }
     } catch (error) {
       console.error("Error creating donation:", error);
       setSubmitError(
@@ -156,6 +168,20 @@ const DonationForm = ({ fundraiserId }: DonationFormProps) => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Clear form data on mount if coming from success page
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("clear") === "true") {
+      sessionStorage.removeItem(storageKey);
+    }
+  }, [storageKey]);
+
+  const handleBackToFundraiser = () => {
+    // Clear saved form data when voluntarily going back
+    sessionStorage.removeItem(storageKey);
+    navigate(`/fundraiser/${fundraiserId}`);
   };
 
   return (
@@ -175,6 +201,7 @@ const DonationForm = ({ fundraiserId }: DonationFormProps) => {
           onBack={handleBack}
           onNext={handleNext}
           onSubmit={handleSubmit}
+          onBackToFundraiser={handleBackToFundraiser}
           isSubmitting={isSubmitting}
         >
           {step === 1 && (

@@ -475,10 +475,8 @@ export interface CreateDonationRequest {
 export interface CreateDonationResponse {
   success: boolean;
   donation_id: string;
-  donor_id: string;
-  fundraiser_id: string;
-  amount: number;
-  status: string;
+  checkout_url: string;
+  checkout_id: string;
   message: string;
 }
 

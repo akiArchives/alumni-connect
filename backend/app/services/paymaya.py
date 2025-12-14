@@ -12,10 +12,10 @@ class PayMayaService:
     
     @staticmethod
     def _get_auth_header() -> str:
-        """Generate Basic Auth header using Secret Key"""
-        secret_key = current_app.config['PAYMAYA_SECRET_KEY']
-        # Base64 encode the secret key with trailing colon
-        auth_string = base64.b64encode(f"{secret_key}:".encode()).decode()
+        """Generate Basic Auth header using Public Key"""
+        public_key = current_app.config['PAYMAYA_PUBLIC_KEY']
+        # Base64 encode the public key with trailing colon
+        auth_string = base64.b64encode(f"{public_key}:".encode()).decode()
         return f"Basic {auth_string}"
     
     @staticmethod
@@ -95,13 +95,14 @@ class PayMayaService:
         
         # Make API request
         headers = {
+            "accept": "application/json",
             "Content-Type": "application/json",
             "Authorization": auth_header
         }
         
         try:
             response = requests.post(
-                f"{api_url}/v1/checkouts",
+                f"{api_url}/checkout/v1/checkouts",
                 json=payload,
                 headers=headers,
                 timeout=30
@@ -112,10 +113,16 @@ class PayMayaService:
                 'data': response.json()
             }
         except requests.exceptions.RequestException as e:
+            error_details = None
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                except:
+                    error_details = {'text': e.response.text, 'status_code': e.response.status_code}
             return {
                 'success': False,
                 'error': str(e),
-                'details': response.json() if hasattr(e, 'response') and e.response else None
+                'details': error_details
             }
     
     @staticmethod
@@ -138,7 +145,7 @@ class PayMayaService:
         
         try:
             response = requests.get(
-                f"{api_url}/v1/checkouts/{checkout_id}",
+                f"{api_url}/checkout/v1/checkouts/{checkout_id}",
                 headers=headers,
                 timeout=30
             )
@@ -148,10 +155,16 @@ class PayMayaService:
                 'data': response.json()
             }
         except requests.exceptions.RequestException as e:
+            error_details = None
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                except:
+                    error_details = {'text': e.response.text, 'status_code': e.response.status_code}
             return {
                 'success': False,
                 'error': str(e),
-                'details': response.json() if hasattr(e, 'response') and e.response else None
+                'details': error_details
             }
     
     @staticmethod

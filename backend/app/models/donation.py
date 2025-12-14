@@ -93,6 +93,9 @@ class Donation:
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
+        # Store old status to check if we're transitioning to completed
+        old_status = self.status
+        
         query = """
             UPDATE donations 
             SET status = %s, 
@@ -105,14 +108,24 @@ class Donation:
         cur.execute(query, (status, paymaya_transaction_id, paymaya_checkout_id, 
                            self.donation_id))
         data = cur.fetchone()
-        conn.commit()
-        cur.close()
         
         if data:
             self.status = data['status']
             self.paymaya_transaction_id = data['paymaya_transaction_id']
             self.paymaya_checkout_id = data['paymaya_checkout_id']
             self.updated_at = data['updated_at']
+            
+            # If donation status changed to 'completed', update fundraiser money_raised
+            if old_status != 'completed' and status == 'completed':
+                update_query = """
+                    UPDATE fundraiser
+                    SET money_raised = money_raised + %s
+                    WHERE fundraiser_id = %s
+                """
+                cur.execute(update_query, (self.amount, self.fundraiser_id))
+        
+        conn.commit()
+        cur.close()
         
         return self
     
