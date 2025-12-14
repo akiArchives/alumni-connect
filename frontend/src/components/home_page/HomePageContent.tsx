@@ -1,6 +1,9 @@
 import FeaturedFundraisers from "./FeaturedFundraisers";
 import FundraiserUpdates from "./FundraiserUpdates";
 import CompletedFundraisers from "./CompletedFundraisers";
+import HomeHeroSection from "./HomeHeroSection";
+import GettingStarted from "./GettingStarted";
+import AboutSection from "./AboutSection";
 import type { Fundraiser } from "../../types/fundraiser";
 import { useEffect, useState } from "react";
 import { getPublicFundraisers } from "../../services/api";
@@ -81,7 +84,12 @@ const HomePageContent = () => {
   }
 
   return (
-    <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
+    <>
+      <HomeHeroSection />
+      <AboutSection />
+      <GettingStarted />
+      
+      <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="mb-4">
         <h1 className="text-center text-3xl font-bold ">
           Be Part of the Impact
@@ -105,7 +113,8 @@ const HomePageContent = () => {
       <div>
         <CompletedFundraisers fundraiser={fundraiserData} />
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

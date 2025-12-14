@@ -7,7 +7,7 @@ const HomePage = () => {
     <>
       <div className="w-full min-h-screen flex flex-col items-center gap-[10px] overflow-x-hidden">
         <Header user={user} />
-        <div className="w-[80%] mx-auto flex flex-col flex-grow">
+        <div className="w-[90%] mx-auto flex flex-col flex-grow">
           <HomePageContents />
         </div>
       </div>
