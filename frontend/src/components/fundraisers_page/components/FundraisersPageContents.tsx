@@ -89,7 +89,10 @@ const FundraisersPageContents = () => {
   return (
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="w-full">
-        <h1 className="px-4 text-3xl font-bold mb-4 text-left">Fundraisers</h1>
+        <h1 className="px-4 text-3xl font-bold text-center mb-4">Alumni Fundraisers</h1>
+        <p className="text-lg text-gray-700 max-w-3xl mx-auto">
+          Help others by donating to their fundraiser, or start one for a cause you care about.
+        </p>
       </div>
       <div className="w-full flex flex-col gap-1rem">
         {/* Only show featured section if there's at least one fundraiser */}

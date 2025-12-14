@@ -345,7 +345,7 @@ const FundraiserForm = () => {
   const stepTitles = ["1. Organizer Info", "2. Fundraiser Details", "3. Media"];
 
   return (
-    <div className=" w-full mx-auto bg-gray-50 px-[50px] pb-[20px]">
+    <div className=" w-full mx-auto bg-white-50 px-[50px] pb-[20px]">
       {/* Show Account Not Verified Page if user is not verified */}
       {notVerified ? (
         <AccountNotVerified message={notVerifiedMessage} />
