@@ -23,23 +23,23 @@ const HomeHeroSection: React.FC = () => {
             <div className="flex flex-wrap gap-4">
               <button
                 onClick={() => {
-                  document.querySelector(".featured-section")?.scrollIntoView({ behavior: "smooth" });
+                  document.getElementById("about-us")?.scrollIntoView({ behavior: "smooth" });
                 }}
                 className="px-6 py-3 bg-[#911515] text-white font-semibold rounded-full hover:bg-maroon/90 transition duration-300"
               >
                 About Us
               </button>
               <button
-                onClick={() => navigate("/fundraisers")}
+                onClick={() => document.getElementById("quick-tutorial")?.scrollIntoView({ behavior: "smooth" })}
                 className="px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
               >
-                How it Works
+                Quick Tutorial
               </button>
               <button
                 onClick={() => window.open("https://discord.gg", "_blank")}
                 className="px-6 py-3 bg-[#F1B43C] text-[#911515] font-semibold rounded-full hover:bg-yellow-500 transition duration-300"
               >
-                Discord
+                Explore Fundraisers
               </button>
             </div>
           </div>

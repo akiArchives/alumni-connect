@@ -85,7 +85,7 @@ const QuickTutorial = () => {
   ];
 
   return (
-    <section className="relative left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] w-screen bg-[#ba4242] py-8">
+    <section id="quick-tutorial" className="relative left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] w-screen bg-[#ba4242] py-8 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-3xl font-bold text-white mb-4 sm:text-3xl">

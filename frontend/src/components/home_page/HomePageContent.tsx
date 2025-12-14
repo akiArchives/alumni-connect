@@ -91,11 +91,11 @@ const HomePageContent = () => {
       
       <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="mb-4">
-        <h1 className="text-center text-3xl font-bold ">
+        <h1 className="text-center text-3xl font-bold text-[#9e2a2b]">
           Be Part of the Impact
         </h1>
         {user ? (
-          <p className="text-center text-lg mt-2">
+          <p className="text-center text-lg mt-2 text-gray-700">
             Welcome back, {user.logged_in_as}! Explore the latest fundraisers
           </p>
         ) : (

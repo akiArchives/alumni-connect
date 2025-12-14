@@ -143,7 +143,7 @@ function FundraiserDetailPage() {
 
   return (
     <>
-      <div className="fixed top-0 w-full z-50">
+      <div className="fixed top-0 w-full z-50 ">
           <Header user={user} />
         </div>
       {loading ? (
@@ -156,7 +156,7 @@ function FundraiserDetailPage() {
         </div>
       ) : (
         <div className="fundraiser-page">
-          <div className="fundraiser-header-section">
+          <div className="fundraiser-header-section pt-10">
             <div className="flex items-center gap-4">
               <h1 className="fundraiser-title">{title}</h1>
               {user?.is_admin && fundraiser && (
