@@ -31,7 +31,7 @@ const router = createBrowserRouter([
     ),
   },
   {
-    path: "/donationform",
+    path: "/fundraiser/:id/donate",
     element: <DonationFormPage />,
   },
   {

@@ -422,3 +422,51 @@ export const getUsersGraphData = async (): Promise<GraphDataPoint[]> => {
   const data = await response.json();
   return data.data;
 };
+
+// ==================== Donation API ====================
+
+export interface CreateDonationRequest {
+  donor: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    organization?: string;
+  };
+  donation: {
+    amount: number;
+    message?: string;
+    isAnonymous: boolean;
+    hideAmount: boolean;
+  };
+  fundraiserId: string;
+}
+
+export interface CreateDonationResponse {
+  success: boolean;
+  donation_id: string;
+  donor_id: string;
+  fundraiser_id: string;
+  amount: number;
+  status: string;
+  message: string;
+}
+
+export const createDonation = async (
+  donationData: CreateDonationRequest
+): Promise<CreateDonationResponse> => {
+  const response = await fetch(`${API_URL}/api/donations/create`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(donationData),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+  }
+
+  return await response.json();
+};
