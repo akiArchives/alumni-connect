@@ -107,18 +107,16 @@ const UserDashboard: React.FC = () => {;
             onEdit={handleEdit}
           />
 
-          {/* Fundraiser Detail View */}
+          {/* Fundraiser Detail View/Edit Modal */}
           {selectedFundraiser && (
-            <div className="mt-10">
-              <FundraiserDetail
-                fundraiser={selectedFundraiser}
-                isEditMode={isEditMode}
-                onClose={handleClose}
-                onSave={handleSave}
-                onDelete={handleDelete}
-                onCancel={handleClose}
-              />
-            </div>
+            <FundraiserDetail
+              fundraiser={selectedFundraiser}
+              isEditMode={isEditMode}
+              onClose={handleClose}
+              onSave={handleSave}
+              onDelete={handleDelete}
+              onCancel={handleClose}
+            />
           )}
         </div>
       </main>

@@ -12,6 +12,7 @@ import {
   getFundraiser,
   updateFundraiser,
   uploadFundraiserImages,
+  uploadFundraiserIcon,
   deleteFundraiserImage,
   getFundraiserUpdates,
   updateUpdate,
@@ -46,6 +47,8 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [newImages, setNewImages] = useState<File[]>([]);
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
+  const [newProfileIcon, setNewProfileIcon] = useState<File | null>(null);
+  const [profileIconPreview, setProfileIconPreview] = useState<string | null>(null);
 
   // Update modal states
   const [showAddUpdateModal, setShowAddUpdateModal] = useState(false);
@@ -147,6 +150,17 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
         }
       }
 
+      if (newProfileIcon) {
+        try {
+          const result = await uploadFundraiserIcon(fundraiser.id, newProfileIcon);
+          if (result.image_url) {
+            fundraiser.image = result.image_url;
+          }
+        } catch (err) {
+          console.error("Failed to upload profile icon:", err);
+        }
+      }
+
       const verifyFundraiser = await getFundraiser(fundraiser.id);
       const updatedFundraiser: FundraiserUI = {
         ...fundraiser,
@@ -161,6 +175,8 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       onSave(updatedFundraiser);
       setNewImages([]);
       setImagesToDelete([]);
+      setNewProfileIcon(null);
+      setProfileIconPreview(null);
       setCurrentImageIndex(0);
       showToast("success","Fundraiser updated successfully!");
     } catch (err) {
@@ -293,217 +309,375 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
 
   return (
     <>
-      <section className="bg-white rounded-xl shadow border border-gray-200 p-6 w-[1511px] mx-auto mt-10">
-        <div className="p-4 flex flex-col space-y-[15px]">
-          {/* Title & Profile Row */}
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-4 w-[68%]">
-              <div className="w-[80px] h-[80px] rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-4xl">
-                <img
-                  src={fundraiser.image || Photo}
-                  alt="User Profile"
-                  className="w-[60px] h-[63px] object-cover rounded-full"
-                />
-              </div>
-              <div className="flex flex-col w-full">
-                <label className="font-medium text-gray-700 mb-1">
-                  Fundraiser Title
-                </label>
-                <input
-                  type="text"
-                  value={fundraiser.title}
-                  onChange={(e) =>
-                    setFundraiser((prev) =>
-                      prev ? { ...prev, title: e.target.value } : prev
-                    )
-                  }
-                  disabled={!isEditMode}
-                  className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
-                />
-              </div>
+      {/* Edit Fundraiser Modal */}
+      {isEditMode && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8 border border-gray-200">
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-[#8B0000] px-6 py-4 flex justify-between items-center rounded-t-2xl">
+              <h2 className="text-2xl font-bold text-white">Edit Fundraiser</h2>
+              <button
+                onClick={() => {
+                  setIsEditMode(false);
+                  onCancel();
+                }}
+                className="text-white hover:text-gray-200 text-3xl font-bold leading-none transition-colors"
+              >
+                ×
+              </button>
             </div>
+            
+            {/* Modal Content */}
+            <div className="p-6 space-y-6 max-h-[calc(90vh-160px)] overflow-y-auto">
+              {/* Title & Profile Row */}
+              <div className="flex items-start gap-4">
+                <div className="relative w-[70px] h-[70px] rounded-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center flex-shrink-0 shadow-md border-2 border-white group">
+                  <img
+                    src={profileIconPreview || fundraiser.image || Photo}
+                    alt="User Profile"
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                  <div className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
+                    <label htmlFor="profile-icon-upload" className="cursor-pointer text-white text-xs font-semibold">
+                      Change
+                    </label>
+                    <input
+                      id="profile-icon-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setNewProfileIcon(file);
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            setProfileIconPreview(reader.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col flex-1">
+                  <label className="font-semibold text-gray-800 mb-2">
+                    Fundraiser Title
+                  </label>
+                  <input
+                    type="text"
+                    value={fundraiser.title}
+                    onChange={(e) =>
+                      setFundraiser((prev) =>
+                        prev ? { ...prev, title: e.target.value } : prev
+                      )
+                    }
+                    className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-[#8B0000] transition-all"
+                    placeholder="Enter fundraiser title"
+                  />
+                </div>
+              </div>
 
-            <div className="flex flex-col w-[334px] h-[40px] ml-4">
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex gap-6">
-                  <label className="flex items-center gap-2 text-gray-700">
+              {/* Fundraiser Type & Goal */}
+              <div className="flex flex-col bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <label className="font-semibold text-gray-800 mb-3">Fundraiser Type & Goal</label>
+                <div className="flex items-center gap-6 mb-3">
+                  <label className="flex items-center gap-2 text-gray-700 font-medium cursor-pointer hover:text-[#8B0000] transition-colors">
                     <input
                       type="radio"
                       name="fundType"
                       checked={fundraiser.goalType === "money"}
-                      disabled={!isEditMode}
                       onChange={() =>
                         setFundraiser((prev) =>
                           prev ? { ...prev, goalType: "money" } : prev
                         )
                       }
+                      className="w-4 h-4 text-[#8B0000] focus:ring-[#8B0000] cursor-pointer"
                     />
                     Goal Based
                   </label>
-                  <label className="flex items-center gap-2 text-gray-700">
+                  <label className="flex items-center gap-2 text-gray-700 font-medium cursor-pointer hover:text-[#8B0000] transition-colors">
                     <input
                       type="radio"
                       name="fundType"
                       checked={fundraiser.goalType === "date"}
-                      disabled={!isEditMode}
                       onChange={() =>
                         setFundraiser((prev) =>
                           prev ? { ...prev, goalType: "date" } : prev
                         )
                       }
+                      className="w-4 h-4 text-[#8B0000] focus:ring-[#8B0000] cursor-pointer"
                     />
                     Duration Based
                   </label>
                 </div>
+                {fundraiser.goalType === "money" ? (
+                  <input
+                    type="number"
+                    value={fundraiser.goalMoney ?? ""}
+                    onChange={(e) =>
+                      setFundraiser((prev) =>
+                        prev ? { ...prev, goalMoney: Number(e.target.value) } : prev
+                      )
+                    }
+                    placeholder="Target Amount (₱)"
+                    className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-[#8B0000] transition-all bg-white"
+                  />
+                ) : (
+                  <input
+                    type="date"
+                    value={fundraiser.goalDate ?? ""}
+                    onChange={(e) =>
+                      setFundraiser((prev) =>
+                        prev ? { ...prev, goalDate: e.target.value } : prev
+                      )
+                    }
+                    className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-[#8B0000] transition-all bg-white"
+                  />
+                )}
               </div>
-              {fundraiser.goalType === "money" ? (
-                <input
-                  type="number"
-                  value={fundraiser.goalMoney ?? ""}
-                  onChange={(e) =>
-                    setFundraiser((prev) =>
-                      prev ? { ...prev, goalMoney: Number(e.target.value) } : prev
+
+              {/* Image Carousel */}
+              <div className="flex flex-col">
+                <ImageCarousel
+                  images={fundraiser.albumImages}
+                  currentIndex={currentImageIndex}
+                  isEditMode={isEditMode}
+                  onPrev={() =>
+                    setCurrentImageIndex((prev) =>
+                      prev === 0 ? fundraiser.albumImages.length - 1 : prev - 1
                     )
                   }
-                  disabled={!isEditMode}
-                  placeholder="Target Amount (₱)"
-                  className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
-                />
-              ) : (
-                <input
-                  type="date"
-                  value={fundraiser.goalDate ?? ""}
-                  onChange={(e) =>
-                    setFundraiser((prev) =>
-                      prev ? { ...prev, goalDate: e.target.value } : prev
+                  onNext={() =>
+                    setCurrentImageIndex((prev) =>
+                      prev === fundraiser.albumImages.length - 1 ? 0 : prev + 1
                     )
                   }
-                  disabled={!isEditMode}
-                  className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px]"
+                  onDelete={(imageId) => {
+                    setImagesToDelete((prev) => [...prev, imageId]);
+                    setFundraiser((prev) => {
+                      if (!prev) return prev;
+                      return {
+                        ...prev,
+                        albumImages: prev.albumImages.filter(
+                          (img) => img.image_id !== imageId
+                        ),
+                      };
+                    });
+                    if (currentImageIndex >= fundraiser.albumImages.length - 1) {
+                      setCurrentImageIndex(
+                        Math.max(0, fundraiser.albumImages.length - 2)
+                      );
+                    }
+                  }}
+                  onUpload={(e) => {
+                    const files = e.target.files;
+                    if (!files) return;
+                    const fileArray = Array.from(files);
+                    setNewImages((prev) => [...prev, ...fileArray]);
+                    e.target.value = "";
+                  }}
+                  newImages={newImages}
+                  onRemoveNewImage={(index) =>
+                    setNewImages((prev) => prev.filter((_, i) => i !== index))
+                  }
                 />
-              )}
-            </div>
-          </div>
+              </div>
 
-          {/* Image + Description */}
-          <div className="flex gap-6">
-            <ImageCarousel
-              images={fundraiser.albumImages}
-              currentIndex={currentImageIndex}
-              isEditMode={isEditMode}
-              onPrev={() =>
-                setCurrentImageIndex((prev) =>
-                  prev === 0 ? fundraiser.albumImages.length - 1 : prev - 1
-                )
-              }
-              onNext={() =>
-                setCurrentImageIndex((prev) =>
-                  prev === fundraiser.albumImages.length - 1 ? 0 : prev + 1
-                )
-              }
-              onDelete={(imageId) => {
-                setImagesToDelete((prev) => [...prev, imageId]);
-                setFundraiser((prev) => {
-                  if (!prev) return prev;
-                  return {
-                    ...prev,
-                    albumImages: prev.albumImages.filter(
-                      (img) => img.image_id !== imageId
-                    ),
-                  };
-                });
-                if (currentImageIndex >= fundraiser.albumImages.length - 1) {
-                  setCurrentImageIndex(
-                    Math.max(0, fundraiser.albumImages.length - 2)
-                  );
-                }
-              }}
-              onUpload={(e) => {
-                const files = e.target.files;
-                if (!files) return;
-                const fileArray = Array.from(files);
-                setNewImages((prev) => [...prev, ...fileArray]);
-                e.target.value = "";
-              }}
-              newImages={newImages}
-              onRemoveNewImage={(index) =>
-                setNewImages((prev) => prev.filter((_, i) => i !== index))
-              }
-            />
+              {/* Description */}
+              <div className="flex flex-col">
+                <label className="font-semibold text-gray-800 mb-2">
+                  Description
+                </label>
+                <textarea
+                  value={fundraiser.description}
+                  onChange={(e) =>
+                    setFundraiser((prev) =>
+                      prev ? { ...prev, description: e.target.value } : prev
+                    )
+                  }
+                  className="w-full border-2 border-gray-300 rounded-lg p-3 h-32 resize-none focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-[#8B0000] transition-all"
+                  placeholder="Describe your fundraiser..."
+                />
+              </div>
 
-            <div className="w-[828px]">
-              <label className="font-semibold text-gray-700 mb-1 block">
-                Description
-              </label>
-              <textarea
-                value={fundraiser.description}
-                onChange={(e) =>
-                  setFundraiser((prev) =>
-                    prev ? { ...prev, description: e.target.value } : prev
-                  )
-                }
-                disabled={!isEditMode}
-                className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515]"
+              {/* Updates */}
+              <UpdatesList
+                updates={updates}
+                isEditMode={isEditMode}
+                onEdit={handleStartEditUpdate}
+                onDelete={handleDeleteUpdate}
               />
-            </div>
-          </div>
 
-          {/* Updates */}
-          <UpdatesList
-            updates={updates}
-            isEditMode={isEditMode}
-            onEdit={handleStartEditUpdate}
-            onDelete={handleDeleteUpdate}
-          />
-
-          {/* Action Buttons */}
-          <div className="flex justify-between items-center gap-[15px]">
-            {isEditMode && (
-              <button
-                onClick={() => setShowAddUpdateModal(true)}
-                className="bg-[#911515] text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-800 transition-all shadow-lg text-2xl font-light"
-                title="Add new update"
-              >
-                +
-              </button>
-            )}
-
-            <div className="flex gap-[15px] ml-auto">
-              {isEditMode ? (
-                <>
-                  <button
-                    onClick={onCancel}
-                    className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => onDelete(fundraiser)}
-                    className="text-[16px] w-[113px] h-[37px] bg-black text-white rounded-lg hover:bg-gray-800 flex items-center justify-center gap-2"
-                  >
-                    <img src={Trash} alt="Delete Fundraiser" className="w-4 h-4" />
-                    Delete
-                  </button>
-                  <button
-                    onClick={handleSave}
-                    className="text-[16px] w-[113px] h-[37px] bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2"
-                  >
-                    <img src={Save} alt="Save Changes" className="w-4 h-4" />
-                    Save
-                  </button>
-                </>
-              ) : (
+              {/* Add Update Button */}
+              <div className="flex justify-start">
                 <button
-                  onClick={onClose}
-                  className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
+                  onClick={() => setShowAddUpdateModal(true)}
+                  className="bg-gradient-to-r from-[#8B0000] to-[#A91D1D] text-white px-6 py-2 rounded-lg flex items-center gap-2 hover:shadow-lg hover:scale-105 transition-all shadow font-semibold"
+                  title="Add new update"
                 >
-                  Close
+                  <span className="text-xl font-light">+</span>
+                  Add Update
                 </button>
-              )}
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="sticky bottom-0 bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-300 px-6 py-4 flex justify-between items-center rounded-b-2xl">
+              <button
+                onClick={() => onDelete(fundraiser)}
+                className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 hover:shadow-lg flex items-center gap-2 transition-all font-semibold"
+              >
+                <img src={Trash} alt="Delete" className="w-4 h-4 brightness-0 invert" />
+                Delete Fundraiser
+              </button>
+              
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setIsEditMode(false);
+                    onCancel();
+                  }}
+                  className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 hover:shadow-lg transition-all font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSave}
+                  className="px-6 py-2 bg-gradient-to-r from-[#8B0000] to-[#A91D1D] text-white rounded-lg hover:shadow-lg hover:scale-105 flex items-center gap-2 transition-all font-semibold"
+                >
+                  <img src={Save} alt="Save" className="w-4 h-4 brightness-0 invert" />
+                  Save Changes
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      )}
+
+      {/* View Mode */}
+      {!isEditMode && (
+        <section className="bg-white rounded-xl shadow border border-gray-200 p-6 w-[1511px] mx-auto mt-10">
+          <div className="p-4 flex flex-col space-y-[15px]">
+            {/* Title & Profile Row */}
+            <div className="flex items-start justify-between">
+              <div className="flex items-start gap-4 w-[68%]">
+                <div className="w-[80px] h-[80px] rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-4xl">
+                  <img
+                    src={fundraiser.image || Photo}
+                    alt="User Profile"
+                    className="w-[60px] h-[63px] object-cover rounded-full"
+                  />
+                </div>
+                <div className="flex flex-col w-full">
+                  <label className="font-medium text-gray-700 mb-1">
+                    Fundraiser Title
+                  </label>
+                  <input
+                    type="text"
+                    value={fundraiser.title}
+                    disabled
+                    className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px] bg-gray-50"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col w-[334px] h-[40px] ml-4">
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex gap-6">
+                    <label className="flex items-center gap-2 text-gray-700">
+                      <input
+                        type="radio"
+                        name="fundType"
+                        checked={fundraiser.goalType === "money"}
+                        disabled
+                      />
+                      Goal Based
+                    </label>
+                    <label className="flex items-center gap-2 text-gray-700">
+                      <input
+                        type="radio"
+                        name="fundType"
+                        checked={fundraiser.goalType === "date"}
+                        disabled
+                      />
+                      Duration Based
+                    </label>
+                  </div>
+                </div>
+                {fundraiser.goalType === "money" ? (
+                  <input
+                    type="number"
+                    value={fundraiser.goalMoney ?? ""}
+                    disabled
+                    placeholder="Target Amount (₱)"
+                    className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px] bg-gray-50"
+                  />
+                ) : (
+                  <input
+                    type="date"
+                    value={fundraiser.goalDate ?? ""}
+                    disabled
+                    className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px] bg-gray-50"
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Image + Description */}
+            <div className="flex gap-6">
+              <ImageCarousel
+                images={fundraiser.albumImages}
+                currentIndex={currentImageIndex}
+                isEditMode={false}
+                onPrev={() =>
+                  setCurrentImageIndex((prev) =>
+                    prev === 0 ? fundraiser.albumImages.length - 1 : prev - 1
+                  )
+                }
+                onNext={() =>
+                  setCurrentImageIndex((prev) =>
+                    prev === fundraiser.albumImages.length - 1 ? 0 : prev + 1
+                  )
+                }
+                onDelete={() => {}}
+                onUpload={() => {}}
+                newImages={[]}
+                onRemoveNewImage={() => {}}
+              />
+
+              <div className="w-[828px]">
+                <label className="font-semibold text-gray-700 mb-1 block">
+                  Description
+                </label>
+                <textarea
+                  value={fundraiser.description}
+                  disabled
+                  className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515] bg-gray-50"
+                />
+              </div>
+            </div>
+
+            {/* Updates */}
+            <UpdatesList
+              updates={updates}
+              isEditMode={false}
+              onEdit={handleStartEditUpdate}
+              onDelete={handleDeleteUpdate}
+            />
+
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-[15px]">
+              <button
+                onClick={onClose}
+                className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Add Update Modal */}
       <AddUpdateModal

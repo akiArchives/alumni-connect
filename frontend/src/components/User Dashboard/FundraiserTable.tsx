@@ -58,8 +58,11 @@ const FundraiserTable: React.FC<FundraiserTableProps> = ({
             >
               <td className="py-2">
                   <span
-                      onClick={() => navigate(`/fundraiser/${f.id}`)}
-                      className="text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
+                      onClick={f.approval_status === "unapproved" ? undefined : () => navigate(`/fundraiser/${f.id}`)}
+                      className={f.approval_status === "unapproved" 
+                        ? "text-black cursor-not-allowed"
+                        : "text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
+                      }
                   >
                       {f.title}
                   </span>
