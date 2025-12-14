@@ -91,6 +91,8 @@ export const validateStep2 = (formData: FormData): FormErrors => {
       const amount = parseFloat(formData.targetAmount);
       if (isNaN(amount) || amount <= 0) {
         errors.targetAmount = 'Please enter a valid amount greater than 0';
+      } else if (amount > 99999999.99) {
+        errors.targetAmount = 'Amount cannot exceed ₱99,999,999.99';
       }
     }
   }
