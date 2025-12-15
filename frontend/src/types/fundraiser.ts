@@ -15,7 +15,11 @@ export interface Donation {
   name: string;
   amount: number;
   label: string;
-  donated_at: string;
+  donated_at?: string;
+  created_at?: string;
+  message?: string;
+  is_anonymous?: boolean;
+  hide_amount?: boolean;
 }
 
 export interface Fundraiser {

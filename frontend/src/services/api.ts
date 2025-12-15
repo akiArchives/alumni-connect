@@ -1,4 +1,4 @@
-import type { Fundraiser, FundraisersResponse, FundraiserResponse } from '../types/fundraiser';
+import type { Fundraiser, FundraisersResponse, FundraiserResponse, Donation as PublicDonation } from '../types/fundraiser';
 import type { Update, UpdatesResponse, UpdateResponse, UpdateImage, UpdateImagesResponse } from '../types/update';
 import { addCSRFHeader, createJSONHeadersWithCSRF } from '../utils/csrf';
 
@@ -53,6 +53,19 @@ export const getFundraiser = async (id: string): Promise<Fundraiser> => {
   const data: FundraiserResponse = await response.json();
 
   return data.fundraiser;
+};
+
+export const getFundraiserDonations = async (id: string): Promise<PublicDonation[]> => {
+  const response = await fetch(`${API_URL}/api/fundraisers/${id}/donations`, {
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.donations;
 };
 
 export const createFundraiser = async (fundraiserData: Partial<Fundraiser>) => {
@@ -305,17 +318,18 @@ export interface UserAccount {
 }
 
 export interface Donation {
+  donation_id: string;
   donor_id: string;
   first_name: string;
   last_name: string;
   email: string;
   organization: string;
-  donated_amount: number;
-  hide_name: boolean;
-  hide_donation_amount: boolean;
+  amount: number;
+  is_anonymous: boolean;
+  hide_amount: boolean;
   message: string;
-  donation_status: boolean;
-  donated_at: string;
+  status: string;
+  created_at: string;
   fundraiser_id: string;
   fundraiser_title: string;
 }
