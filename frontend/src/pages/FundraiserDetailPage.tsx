@@ -19,7 +19,7 @@ const getImageUrl = (filePath: string): string => {
 function FundraiserDetailPage() {
   const params = useParams();
   const id = params.id;
-  const { user, userId } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("about");
@@ -53,7 +53,6 @@ function FundraiserDetailPage() {
 
     fetchFundraiserData();
   }, [id]);
-
 
   // derive values from fetched fundraiser
   const title = fundraiser?.title ?? "";
@@ -116,10 +115,12 @@ function FundraiserDetailPage() {
   console.log("Fundraiser Completion Check:", {
     isFinished,
     currentDate: new Date().toLocaleString(),
-    goalDate: fundraiser?.goal_date ? new Date(fundraiser.goal_date).toLocaleString() : "No Date",
+    goalDate: fundraiser?.goal_date
+      ? new Date(fundraiser.goal_date).toLocaleString()
+      : "No Date",
     raised,
     goal,
-    isGoalBased
+    isGoalBased,
   });
 
   const albumImages = fundraiser?.album_images ?? [];
@@ -158,9 +159,8 @@ function FundraiserDetailPage() {
     []
   );
 
-  
-  if(fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
-    return <Navigate to={"/home"} replace />
+  if (fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
+    return <Navigate to={"/home"} replace />;
   }
 
   // Determine if the current user is the creator
@@ -168,15 +168,15 @@ function FundraiserDetailPage() {
   const isCreator =
     user &&
     fundraiser &&
-    (
-      // Fallback: Check email match since IDs seem inconsistent (id_num vs internal ID)
-      (user.email && user.email === fundraiser.organizer_email));
+    // Fallback: Check email match since IDs seem inconsistent (id_num vs internal ID)
+    user.email &&
+    user.email === fundraiser.organizer_email;
 
   return (
     <>
       <div className="fixed top-0 w-full z-50 ">
-          <Header />
-        </div>
+        <Header />
+      </div>
       {loading ? (
         <div className="fundraiser-page animate-pulse">
           <div className="fundraiser-header-section pt-10">
@@ -469,7 +469,9 @@ function FundraiserDetailPage() {
                 {isCreator ? (
                   <button
                     className="edit-button flex items-center justify-center gap-2"
-                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/edit`)}
+                    onClick={() =>
+                      !isFinished && navigate(`/fundraiser/${id}/edit`)
+                    }
                     disabled={isFinished}
                   >
                     <svg
@@ -499,7 +501,9 @@ function FundraiserDetailPage() {
                 ) : (
                   <button
                     className="donate-button"
-                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/donate`)}
+                    onClick={() =>
+                      !isFinished && navigate(`/fundraiser/${id}/donate`)
+                    }
                     disabled={isFinished}
                   >
                     Donate Now

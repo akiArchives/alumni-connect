@@ -16,6 +16,7 @@ cloudinary = "*"
 requests = "*"
 mailtrap = "*"
 flask-mail = "*"
+flask-cors = "*"
 
 [dev-packages]
 

@@ -1,11 +1,16 @@
 import os
-from flask import Flask
+from flask import Flask, send_from_directory
 from flask_mail import Mail
 
 mail = Mail()
 
 def create_app(config_name='development'):
-    app = Flask(__name__, instance_relative_config=True)
+    # Set static folder to built React app
+    static_folder = os.path.join(os.path.dirname(os.path.dirname(__file__)), '..', 'frontend', 'dist')
+    app = Flask(__name__, 
+                instance_relative_config=True,
+                static_folder=static_folder,
+                static_url_path='')
     
     # Load config based on environment
     if config_name == 'development':
@@ -41,8 +46,12 @@ def create_app(config_name='development'):
     except OSError as e:
         print(f"Warning: Could not create upload folder: {e}")
     
-    # add CORS in case changing the approach of connecting frontend and backend
-    if config_name == 'production':
+    # add CORS for development (when frontend runs on different port)
+    if config_name == 'development':
+        from flask_cors import CORS
+        CORS(app, origins=['http://localhost:5173', 'http://127.0.0.1:5173'], 
+             supports_credentials=True)
+    elif config_name == 'production':
         from flask_cors import CORS
         CORS(app, origins=app.config.get('CORS_ORIGINS', []))
     
@@ -76,5 +85,14 @@ def create_app(config_name='development'):
     @app.route('/hello')
     def hello():
         return 'Hello, Fundraisers'
+    
+    # Serve React App - catch-all route for React Router
+    @app.route('/', defaults={'path': ''})
+    @app.route('/<path:path>')
+    def serve_react_app(path):
+        if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
+            return send_from_directory(app.static_folder, path)
+        else:
+            return send_from_directory(app.static_folder, 'index.html')
     
     return app

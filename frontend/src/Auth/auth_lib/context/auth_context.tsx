@@ -9,7 +9,7 @@ import { fetchUser } from "../api/fetchUser";
 import { Login } from "../api/login";
 import { Logout } from "../api/logout";
 import { Signup } from "../api/signup";
-import type { LoginFormProps, SignupFormProps, User } from "../auth_Props";
+import type { LoginFormProps, SignupFormProps } from "../auth_Props";
 import { RefreshToken } from "../api/refreshTokens";
 
 interface User {
@@ -21,6 +21,7 @@ interface User {
   email?: string;
   id_num?: string;
   year_grad?: string;
+  date_created?: string;
 }
 
 interface AuthContextType {
@@ -103,7 +104,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }
 
   // Normalize user ID access: checks id_num, id, _id, or user_id
-  const userId = user ? (user as any).id_num || (user as any).id || (user as any)._id || (user as any).user_id : undefined;
+  const userId = user
+    ? (user as any).id_num ||
+      (user as any).id ||
+      (user as any)._id ||
+      (user as any).user_id
+    : undefined;
 
   return (
     <AuthContext.Provider
