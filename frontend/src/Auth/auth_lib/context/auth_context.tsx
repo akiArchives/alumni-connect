@@ -25,6 +25,7 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
+  userId: string | number | undefined;
   login: (form: LoginFormProps) => Promise<any>;
   signup: (form: SignupFormProps) => Promise<any>;
   logout: () => Promise<void>;
@@ -101,9 +102,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUser(null);
   }
 
+  // Normalize user ID access: checks id_num, id, _id, or user_id
+  const userId = user ? (user as any).id_num || (user as any).id || (user as any)._id || (user as any).user_id : undefined;
+
   return (
     <AuthContext.Provider
-      value={{ user, login, signup, logout, refreshToken, loading }}
+      value={{ user, userId, login, signup, logout, refreshToken, loading }}
     >
       {children}
     </AuthContext.Provider>
