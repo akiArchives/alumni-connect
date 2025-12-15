@@ -6,7 +6,13 @@ mail = Mail()
 
 def create_app(config_name='development'):
     # Set static folder to built React app
-    static_folder = os.path.join(os.path.dirname(os.path.dirname(__file__)), '..', 'frontend', 'dist')
+    # Get the backend directory, then go up one level and into frontend/dist
+    backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    static_folder = os.path.join(backend_dir, '..', 'frontend', 'dist')
+    static_folder = os.path.abspath(static_folder)
+    
+    print(f"[Static Folder] Serving React from: {static_folder}")
+    
     app = Flask(__name__, 
                 instance_relative_config=True,
                 static_folder=static_folder,
@@ -87,12 +93,49 @@ def create_app(config_name='development'):
         return 'Hello, Fundraisers'
     
     # Serve React App - catch-all route for React Router
+    # This must be the last route registered
     @app.route('/', defaults={'path': ''})
     @app.route('/<path:path>')
     def serve_react_app(path):
-        if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
+        print(f"[Route] Requested path: '{path}'")
+        
+        # Don't serve React app for API routes or hello endpoint
+        if path.startswith('api/') or path == 'hello':
+            print(f"[Route] Skipping React for API/hello path: {path}")
+            from flask import abort
+            abort(404)
+        
+        # Check if it's a static file (assets, etc.)
+        full_path = os.path.join(app.static_folder, path) if path else ''
+        if path and os.path.isfile(full_path):
+            print(f"[Route] Serving static file: {path}")
             return send_from_directory(app.static_folder, path)
-        else:
+        
+        # Otherwise serve index.html for React Router to handle
+        index_path = os.path.join(app.static_folder, 'index.html')
+        print(f"[Route] Serving index.html from: {index_path}")
+        print(f"[Route] index.html exists: {os.path.isfile(index_path)}")
+        
+        if not os.path.isfile(index_path):
+            return f"Error: index.html not found at {index_path}", 404
+        
+        return send_from_directory(app.static_folder, 'index.html')
+    
+    # Also catch 404 errors and serve React app
+    @app.errorhandler(404)
+    def not_found(e):
+        from flask import request
+        print(f"[404 Handler] Caught 404 for: {request.path}")
+        
+        # Don't serve React for API routes
+        if request.path.startswith('/api/'):
+            return {'error': 'Not found'}, 404
+        
+        # Serve index.html for all other 404s (React Router will handle)
+        index_path = os.path.join(app.static_folder, 'index.html')
+        if os.path.isfile(index_path):
             return send_from_directory(app.static_folder, 'index.html')
+        
+        return {'error': 'Not found'}, 404
     
     return app

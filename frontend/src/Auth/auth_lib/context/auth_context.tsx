@@ -21,6 +21,7 @@ interface User {
   email?: string;
   id_num?: string;
   year_grad?: string;
+  program_code?: string;
   date_created?: string;
 }
 

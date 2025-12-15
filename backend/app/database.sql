@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS users (
     last_name VARCHAR(50),
     id_num VARCHAR(9) UNIQUE NOT NULL,
     year_grad INT NOT NULL,
+    program_code VARCHAR(50),
     verified BOOLEAN DEFAULT FALSE,
     admin BOOLEAN NOT NULL DEFAULT FALSE,
     date_created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -193,7 +194,12 @@ CREATE TABLE IF NOT EXISTS donations (
     is_anonymous BOOLEAN DEFAULT FALSE,
     hide_amount BOOLEAN DEFAULT FALSE,
     status VARCHAR(20) DEFAULT 'pending' CHECK (
-        status IN ('pending', 'completed', 'failed', 'cancelled')
+        status IN (
+            'pending',
+            'completed',
+            'failed',
+            'cancelled'
+        )
     ),
     paymaya_transaction_id VARCHAR(255),
     paymaya_checkout_id VARCHAR(255),
@@ -226,6 +232,9 @@ CREATE INDEX idx_update_images_update ON update_images (update_id);
 
 -- Indexes for donations and donors tables
 CREATE INDEX idx_donations_donor ON donations (donor_id);
+
 CREATE INDEX idx_donations_fundraiser ON donations (fundraiser_id);
+
 CREATE INDEX idx_donations_status ON donations (status);
+
 CREATE INDEX idx_donors_email ON donors (email);

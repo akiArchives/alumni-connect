@@ -26,6 +26,7 @@ export async function fetchUser(
       email: data.email,
       id_num: data.id_num,
       year_grad: data.year_grad,
+      program_code: data.program_code,
     };
   } catch (err) {
     console.error("Error fetching user:", err);
