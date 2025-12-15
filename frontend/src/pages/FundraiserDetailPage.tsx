@@ -1,13 +1,15 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./FundraiserDetails.css";
-import { getFundraiser, getFundraiserUpdates, getFundraiserDonations } from "../services/api";
+import { getFundraiser, getFundraiserUpdates, getFundraiserDonations, deleteFundraiser } from "../services/api";
 import { API_URL } from "../services/config";
 import type { Fundraiser, Donation } from "../types/fundraiser";
 import type { Update } from "../types/update";
 import Header from "../components/Header";
 import { useAuth } from "../Auth/auth_lib/context/auth_context";
 import ApproveFundraiser from "./ApproveFundraiser";
+import FundraiserDetail from "../components/User Dashboard/FundraiserDetail";
+import type { FundraiserUI } from "../components/User Dashboard/types";
 
 // Helper function to get proper image URL
 const getImageUrl = (filePath: string): string => {
@@ -33,6 +35,7 @@ function FundraiserDetailPage() {
   const [fundraiser, setFundraiser] = useState<Fundraiser | null>(null);
   const [updates, setUpdates] = useState<Update[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchFundraiserData = async () => {
@@ -151,6 +154,33 @@ function FundraiserDetailPage() {
     []
   );
 
+  const handleEditSave = async (updated: FundraiserUI) => {
+    if (!id) return;
+    const data = await getFundraiser(id);
+    setFundraiser(data);
+    const updatesData = await getFundraiserUpdates(id);
+    setUpdates(updatesData);
+    setIsEditModalOpen(false);
+  };
+
+  const handleEditDelete = async (f: FundraiserUI) => {
+    if (!window.confirm(`Are you sure you want to delete "${f.title}"?`)) return;
+    try {
+      await deleteFundraiser(f.id);
+      navigate('/fundraisers');
+    } catch (err) {
+      console.error("Failed to delete fundraiser:", err);
+      alert("Failed to delete fundraiser");
+    }
+  };
+
+  const handleModalClose = async () => {
+    if (id) {
+        const updatesData = await getFundraiserUpdates(id);
+        setUpdates(updatesData);
+    }
+    setIsEditModalOpen(false);
+  };
   
   if(fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
     return <Navigate to={"/home"} replace />
@@ -465,7 +495,7 @@ function FundraiserDetailPage() {
                 {isCreator ? (
                   <button
                     className="edit-button flex items-center justify-center gap-2"
-                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/edit`)}
+                    onClick={() => setIsEditModalOpen(true)}
                     disabled={isFinished}
                   >
                     <svg
@@ -711,6 +741,32 @@ function FundraiserDetailPage() {
             )}
           </div>
         </div>
+      )}
+      {isEditModalOpen && fundraiser && (
+        <FundraiserDetail
+          fundraiser={{
+            id: fundraiser.fundraiser_id,
+            title: fundraiser.title,
+            status: fundraiser.fundraiser_status === 'active' ? 'Active' : 'Completed',
+            goalType: fundraiser.goal_money ? 'money' : 'date',
+            goalMoney: fundraiser.goal_money || undefined,
+            goalDate: fundraiser.goal_date || undefined,
+            raised: fundraiser.money_raised,
+            donors: fundraiser.donator_count || 0,
+            image: fundraiser.image,
+            description: fundraiser.description,
+            albumImages: fundraiser.album_images || [],
+            approval_status: fundraiser.approval_status,
+            moneyRaised: fundraiser.money_raised,
+            goal: fundraiser.goal_money ? `PHP ${fundraiser.goal_money.toLocaleString()}` : (fundraiser.goal_date || "-"),
+            endDate: fundraiser.goal_date || ""
+          }}
+          isEditMode={true}
+          onClose={handleModalClose}
+          onSave={handleEditSave}
+          onDelete={handleEditDelete}
+          onCancel={handleModalClose}
+        />
       )}
     </>
   );
