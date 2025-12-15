@@ -11,7 +11,7 @@ export default function AccountNotVerified({
   const navigate = useNavigate();
 
   return (
-    <div className=" w-full flex flex-col items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className=" w-full flex flex-col items-center justify-center bg-white py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full items-start mb-4">
         <div>
           <h1 className="text-lg font-semibold text-[#800000]">

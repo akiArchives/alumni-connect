@@ -19,6 +19,8 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
     navigate(`/fundraiser/${fundraiser.fundraiser_id}`);
   };
 
+  const isDurationBased = !fundraiser.goal_money;
+
   return (
     <>
       <div
@@ -74,9 +76,13 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
           </div>
         </div>
         <div className="mt-auto">
-          <div className="w-full bg-[#D37F7F] overflow-hidden rounded-b-lg h-3">
+          <div
+            className={`w-full overflow-hidden rounded-b-lg h-3 ${
+              isDurationBased ? "bg-[#E0E0E0]" : "bg-[#D37F7F]"
+            }`}
+          >
             <div
-              className={"bg-[#800000] h-3 rounded-bl-lg"}
+              className={`h-3 rounded-bl-lg ${isDurationBased ? "bg-[#F9A825]" : "bg-[#800000]"}`}
               style={{ width: `${calculateProgress(fundraiser)}%` }}
             />
           </div>

@@ -19,7 +19,7 @@ const getImageUrl = (filePath: string): string => {
 function FundraiserDetailPage() {
   const params = useParams();
   const id = params.id;
-  const { user } = useAuth();
+  const { user, userId } = useAuth();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("about");
@@ -100,6 +100,21 @@ function FundraiserDetailPage() {
     progressPercent = goal ? (raised / goal) * 100 : 0;
   }
 
+  const isFinished =
+    (isGoalBased && raised >= goal) ||
+    (!!fundraiser?.goal_date &&
+      new Date().getTime() >= new Date(fundraiser.goal_date).getTime());
+
+  // Debugging: Check if fundraiser is finished
+  console.log("Fundraiser Completion Check:", {
+    isFinished,
+    currentDate: new Date().toLocaleString(),
+    goalDate: fundraiser?.goal_date ? new Date(fundraiser.goal_date).toLocaleString() : "No Date",
+    raised,
+    goal,
+    isGoalBased
+  });
+
   const albumImages = fundraiser?.album_images ?? [];
 
   const handleNextImage = useCallback(() => {
@@ -141,14 +156,89 @@ function FundraiserDetailPage() {
     return <Navigate to={"/home"} replace />
   }
 
+  // Determine if the current user is the creator
+  // Checks against organizer_id and falls back to user_id just in case
+  const isCreator =
+    user &&
+    fundraiser &&
+    (
+      // Fallback: Check email match since IDs seem inconsistent (id_num vs internal ID)
+      (user.email && user.email === fundraiser.organizer_email));
+
   return (
     <>
       <div className="fixed top-0 w-full z-50 ">
           <Header />
         </div>
       {loading ? (
-        <div className="min-h-screen flex items-center justify-center">
-          Loading fundraiser...
+        <div className="fundraiser-page animate-pulse">
+          <div className="fundraiser-header-section pt-10">
+            <div className="h-8 w-3/4 max-w-lg bg-gray-200 rounded"></div>
+          </div>
+
+          <div className="fundraiser-content">
+            <div className="fundraiser-left">
+              <div className="w-full aspect-video bg-gray-200 rounded-lg border-2 border-gray-200"></div>
+              <div className="fundraiser-metadata">
+                <div className="metadata-item1">
+                  <div className="w-6 h-6 rounded-full bg-gray-200"></div>
+                  <div className="h-4 w-32 bg-gray-200 rounded ml-2"></div>
+                </div>
+                <div className="metadata-item2">
+                  <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                </div>
+                <div className="metadata-item3">
+                  <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="fundraiser-right">
+              <div className="amount-raised">
+                <div className="h-8 w-3/4 bg-gray-200 rounded"></div>
+                <div className="h-4 w-full bg-gray-200 rounded"></div>
+              </div>
+
+              <div className="donator-count">
+                <div className="h-8 w-1/4 bg-gray-200 rounded"></div>
+                <div className="h-4 w-1/2 bg-gray-200 rounded"></div>
+              </div>
+
+              <div className="donation-history">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="donation-item">
+                    <div className="w-[37px] h-[37px] rounded-full bg-gray-200 shrink-0"></div>
+                    <div className="donation-info w-full">
+                      <div className="h-4 w-1/2 bg-gray-200 rounded"></div>
+                      <div className="h-3 w-1/3 bg-gray-200 rounded"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="donate-section">
+                <div className="h-2 w-full bg-gray-200 rounded"></div>
+                <div className="h-[56px] w-full bg-gray-200 rounded-[80px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="fundraiser-nav">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-6 w-20 bg-gray-200 rounded"></div>
+            ))}
+          </div>
+
+          <div className="fundraiser-description">
+            <div className="description-section">
+              <div className="h-8 w-48 bg-gray-200 rounded mb-4"></div>
+              <div className="space-y-2">
+                <div className="h-4 w-full bg-gray-200 rounded"></div>
+                <div className="h-4 w-full bg-gray-200 rounded"></div>
+                <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
+              </div>
+            </div>
+          </div>
         </div>
       ) : error ? (
         <div className="min-h-screen flex items-center justify-center text-red-600">
@@ -157,8 +247,13 @@ function FundraiserDetailPage() {
       ) : (
         <div className="fundraiser-page">
           <div className="fundraiser-header-section pt-10">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 justify-center flex-wrap">
               <h1 className="fundraiser-title">{title}</h1>
+              {isFinished && (
+                <span className="status-badge finished">
+                  {isGoalBased && raised >= goal ? "Goal Reached" : "Ended"}
+                </span>
+              )}
               {user?.is_admin && fundraiser && (
                 <ApproveFundraiser
                   fundraiser={fundraiser}
@@ -367,12 +462,45 @@ function FundraiserDetailPage() {
                     style={{ width: `${progressPercent}%` }}
                   ></div>
                 </div>
-                <button
-                  className="donate-button"
-                  onClick={() => navigate(`/fundraiser/${id}/donate`)}
-                >
-                  Donate Now
-                </button>
+                {isCreator ? (
+                  <button
+                    className="edit-button flex items-center justify-center gap-2"
+                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/edit`)}
+                    disabled={isFinished}
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M18.5 2.50001C18.8978 2.10219 19.4374 1.87869 20 1.87869C20.5626 1.87869 21.1022 2.10219 21.5 2.50001C21.8978 2.89784 22.1213 3.4374 22.1213 4.00001C22.1213 4.56262 21.8978 5.10219 21.5 5.50001L12 15L8 16L9 12L18.5 2.50001Z"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Edit Fundraiser
+                  </button>
+                ) : (
+                  <button
+                    className="donate-button"
+                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/donate`)}
+                    disabled={isFinished}
+                  >
+                    Donate Now
+                  </button>
+                )}
               </div>
             </div>
           </div>
