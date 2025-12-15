@@ -172,5 +172,6 @@ def protected_info():
         last_name=user.last_name,
         email=user.email,
         id_num=user.id_num,
-        year_grad=user.year_grad
+        year_grad=user.year_grad,
+        date_created=user.date_created
     ), 200

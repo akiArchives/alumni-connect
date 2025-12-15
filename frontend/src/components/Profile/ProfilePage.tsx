@@ -30,7 +30,7 @@ function ProfilePage () {
                         </button>
                     )}
                 </div>
-                <div className="pt-5 mx-5 lg:mx-20" >
+                <div className="pt-5 mx-10"  >
                     <ProfileCard />
                     <ProfileFundraisingDetails />
                 </div>

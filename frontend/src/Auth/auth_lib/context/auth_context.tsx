@@ -12,16 +12,6 @@ import { Signup } from "../api/signup";
 import type { LoginFormProps, SignupFormProps, User } from "../auth_Props";
 import { RefreshToken } from "../api/refreshTokens";
 
-interface User {
-  name: string;
-  status: "unverified" | "verified" | "admin";
-  is_admin: boolean;
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  id_num?: string;
-  year_grad?: string;
-}
 
 interface AuthContextType {
   user: User | null;
@@ -47,29 +37,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await RefreshToken();
   }
 
-  useEffect(() => {
-    async function init() {
-      try {
-        const userData = await fetchUser(refreshToken);
-        setUser(userData);
-      } catch {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
+useEffect(() => {
+  async function init() {
+    try {
+      const userData = await fetchUser(refreshToken);
+      setUser(userData);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
     }
+  }
 
-    // Run immediately on mount
+  init();
+
+  const intervalId = setInterval(() => {
     init();
+  }, 20 * 60 * 1000);
 
-    // Set interval to run every 20 minutes (20 * 60 * 1000 ms)
-    const intervalId = setInterval(() => {
-      init();
-    }, 20 * 60 * 1000);
-
-    // Clear interval on unmount
-    return () => clearInterval(intervalId);
-  }, []);
+  return () => clearInterval(intervalId);
+}, []);
 
   console.log(user);
 
@@ -101,8 +88,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await Logout();
     setUser(null);
   }
-
-  // Normalize user ID access: checks id_num, id, _id, or user_id
+  
   const userId = user ? (user as any).id_num || (user as any).id || (user as any)._id || (user as any).user_id : undefined;
 
   return (
