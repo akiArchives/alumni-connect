@@ -20,7 +20,7 @@ const CompletedFundraisers = ({ fundraiser }: CompletedProp) => {
       <div className="flex flex-col">
         <h3 className="text-left">Completed Fundraisers</h3>
         <p className="text-gray-500 text-center py-8">
-          No active fundraisers at the moment.
+          No completed fundraisers at the moment.
         </p>
       </div>
     );

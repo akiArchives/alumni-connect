@@ -59,6 +59,7 @@ const FundraiserForm = () => {
         firstName: user.first_name || prev.firstName,
         lastName: user.last_name || prev.lastName,
         idNumber: user.id_num || prev.idNumber,
+        program: user.program_code || prev.program,
         yearGraduated: user.year_grad
           ? String(user.year_grad)
           : prev.yearGraduated,
@@ -81,7 +82,7 @@ const FundraiserForm = () => {
     lastName: user?.last_name || "",
     organization: "",
     idNumber: user?.id_num || "",
-    program: "",
+    program: user?.program_code || "",
     yearGraduated: user?.year_grad ? String(user.year_grad) : "",
     email: user?.email || "",
     contactNo: "",

@@ -1,7 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import "./FundraiserDetails.css";
-import { getFundraiser, getFundraiserUpdates, getFundraiserDonations, deleteFundraiser } from "../services/api";
+import {
+  getFundraiser,
+  getFundraiserUpdates,
+  getFundraiserDonations,
+  deleteFundraiser,
+} from "../services/api";
 import { API_URL } from "../services/config";
 import type { Fundraiser, Donation } from "../types/fundraiser";
 import type { Update } from "../types/update";
@@ -21,7 +26,7 @@ const getImageUrl = (filePath: string): string => {
 function FundraiserDetailPage() {
   const params = useParams();
   const id = params.id;
-  const { user, userId } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("about");
@@ -48,7 +53,7 @@ function FundraiserDetailPage() {
         setFundraiser(fundraiserData);
         const updatesData = await getFundraiserUpdates(id);
         setUpdates(updatesData);
-        
+
         try {
           const donationsData = await getFundraiserDonations(id);
           setDonations(donationsData);
@@ -64,7 +69,6 @@ function FundraiserDetailPage() {
 
     fetchFundraiserData();
   }, [id]);
-
 
   // derive values from fetched fundraiser
   const title = fundraiser?.title ?? "";
@@ -112,10 +116,12 @@ function FundraiserDetailPage() {
   console.log("Fundraiser Completion Check:", {
     isFinished,
     currentDate: new Date().toLocaleString(),
-    goalDate: fundraiser?.goal_date ? new Date(fundraiser.goal_date).toLocaleString() : "No Date",
+    goalDate: fundraiser?.goal_date
+      ? new Date(fundraiser.goal_date).toLocaleString()
+      : "No Date",
     raised,
     goal,
-    isGoalBased
+    isGoalBased,
   });
 
   const albumImages = fundraiser?.album_images ?? [];
@@ -154,7 +160,7 @@ function FundraiserDetailPage() {
     []
   );
 
-  const handleEditSave = async (updated: FundraiserUI) => {
+  const handleEditSave = async () => {
     if (!id) return;
     const data = await getFundraiser(id);
     setFundraiser(data);
@@ -164,10 +170,11 @@ function FundraiserDetailPage() {
   };
 
   const handleEditDelete = async (f: FundraiserUI) => {
-    if (!window.confirm(`Are you sure you want to delete "${f.title}"?`)) return;
+    if (!window.confirm(`Are you sure you want to delete "${f.title}"?`))
+      return;
     try {
       await deleteFundraiser(f.id);
-      navigate('/fundraisers');
+      navigate("/fundraisers");
     } catch (err) {
       console.error("Failed to delete fundraiser:", err);
       alert("Failed to delete fundraiser");
@@ -176,14 +183,14 @@ function FundraiserDetailPage() {
 
   const handleModalClose = async () => {
     if (id) {
-        const updatesData = await getFundraiserUpdates(id);
-        setUpdates(updatesData);
+      const updatesData = await getFundraiserUpdates(id);
+      setUpdates(updatesData);
     }
     setIsEditModalOpen(false);
   };
-  
-  if(fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
-    return <Navigate to={"/home"} replace />
+
+  if (fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
+    return <Navigate to={"/home"} replace />;
   }
 
   // Determine if the current user is the creator
@@ -191,15 +198,15 @@ function FundraiserDetailPage() {
   const isCreator =
     user &&
     fundraiser &&
-    (
-      // Fallback: Check email match since IDs seem inconsistent (id_num vs internal ID)
-      (user.email && user.email === fundraiser.organizer_email));
+    // Fallback: Check email match since IDs seem inconsistent (id_num vs internal ID)
+    user.email &&
+    user.email === fundraiser.organizer_email;
 
   return (
     <>
       <div className="fixed top-0 w-full z-50 ">
-          <Header />
-        </div>
+        <Header />
+      </div>
       {loading ? (
         <div className="fundraiser-page animate-pulse">
           <div className="fundraiser-header-section pt-10">
@@ -443,8 +450,12 @@ function FundraiserDetailPage() {
                 {displayDonations.length > 0 ? (
                   displayDonations.map((donation, index) => {
                     const uniqueKey = `${donation.name}-${donation.amount}-${donation.label}-${index}`;
-                    const displayName = donation.is_anonymous ? "Anonymous" : donation.name;
-                    const displayAmount = donation.hide_amount ? "Amount Hidden" : `PHP ${donation.amount.toLocaleString()}`;
+                    const displayName = donation.is_anonymous
+                      ? "Anonymous"
+                      : donation.name;
+                    const displayAmount = donation.hide_amount
+                      ? "Amount Hidden"
+                      : `PHP ${donation.amount.toLocaleString()}`;
 
                     return (
                       <div key={uniqueKey} className="donation-item">
@@ -467,9 +478,7 @@ function FundraiserDetailPage() {
                         <div className="donation-info">
                           <p className="donor-name">{displayName}</p>
                           <p className="donation-amount">
-                            <span className="amount-bold">
-                              {displayAmount}
-                            </span>{" "}
+                            <span className="amount-bold">{displayAmount}</span>{" "}
                             {donation.label}
                           </p>
                         </div>
@@ -495,7 +504,9 @@ function FundraiserDetailPage() {
                 {isCreator ? (
                   <button
                     className="edit-button flex items-center justify-center gap-2"
-                    onClick={() => setIsEditModalOpen(true)}
+                    onClick={() =>
+                      !isFinished && navigate(`/fundraiser/${id}/edit`)
+                    }
                     disabled={isFinished}
                   >
                     <svg
@@ -525,7 +536,9 @@ function FundraiserDetailPage() {
                 ) : (
                   <button
                     className="donate-button"
-                    onClick={() => !isFinished && navigate(`/fundraiser/${id}/donate`)}
+                    onClick={() =>
+                      !isFinished && navigate(`/fundraiser/${id}/donate`)
+                    }
                     disabled={isFinished}
                   >
                     Donate Now
@@ -696,43 +709,54 @@ function FundraiserDetailPage() {
                 {donations.length > 0 ? (
                   <div className="donations-list flex flex-col gap-4">
                     {donations.map((donation, index) => {
-                      const displayName = donation.is_anonymous ? "Anonymous" : donation.name;
-                      const displayAmount = donation.hide_amount ? "Amount Hidden" : `PHP ${donation.amount.toLocaleString()}`;
+                      const displayName = donation.is_anonymous
+                        ? "Anonymous"
+                        : donation.name;
+                      const displayAmount = donation.hide_amount
+                        ? "Amount Hidden"
+                        : `PHP ${donation.amount.toLocaleString()}`;
                       return (
-                      <div key={index} className="donation-item">
-                        <svg
-                          width="37"
-                          height="37"
-                          viewBox="0 0 44 44"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M30.25 23.3749C35.915 18.2233 41.25 13.4016 41.25 9.25825C41.25 5.86659 38.5917 3.20825 35.2 3.20825C33.2933 3.20825 31.4417 4.10659 30.25 5.49992C29.04 4.10659 27.2067 3.20825 25.3 3.20825C21.9083 3.20825 19.25 5.86659 19.25 9.25825C19.25 13.4016 24.585 18.2233 30.25 23.3749ZM25.3 6.87492C26.1067 6.87492 26.9317 7.25992 27.4633 7.88325L30.25 11.1649L33.0367 7.88325C33.5683 7.25992 34.3933 6.87492 35.2 6.87492C36.5567 6.87492 37.5833 7.90159 37.5833 9.25825C37.5833 11.3116 33.8433 15.0699 30.25 18.4066C26.6567 15.0699 22.9167 11.2933 22.9167 9.25825C22.9167 7.90159 23.9433 6.87492 25.3 6.87492Z"
-                            fill="#282828"
-                          />
-                          <path
-                            d="M35.75 28.8749H32.0833C32.0833 26.6749 30.7083 24.6949 28.655 23.9249L17.3617 19.7083H2.75V39.8749H13.75V37.2349L26.5833 40.7916L41.25 36.2083V34.3749C41.25 31.3316 38.7933 28.8749 35.75 28.8749ZM6.41667 36.2083V23.3749H10.0833V36.2083H6.41667ZM26.5283 36.9599L13.75 33.4216V23.3749H16.7017L27.3717 27.3533C27.995 27.5916 28.4167 28.1966 28.4167 28.8749C28.4167 28.8749 24.7683 28.7833 24.2 28.5999L19.8367 27.1516L18.6817 30.6349L23.045 32.0833C23.98 32.3949 24.9517 32.5599 25.9417 32.5599H35.75C36.465 32.5599 37.1067 32.9816 37.4 33.5866L26.5283 36.9599Z"
-                            fill="#282828"
-                          />
-                        </svg>
-                        <div className="donation-info">
-                          <p className="donor-name">{displayName}</p>
-                          <p className="donation-amount">
-                            <span className="amount-bold">
-                              {displayAmount}
-                            </span>{" "}
-                            {donation.label}
-                          </p>
-                          {donation.message && (
-                            <p className="donation-message">"{donation.message}"</p>
-                          )}
-                          {donation.created_at && (
-                            <p className="donation-date">{new Date(donation.created_at).toLocaleDateString()}</p>
-                          )}
+                        <div key={index} className="donation-item">
+                          <svg
+                            width="37"
+                            height="37"
+                            viewBox="0 0 44 44"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M30.25 23.3749C35.915 18.2233 41.25 13.4016 41.25 9.25825C41.25 5.86659 38.5917 3.20825 35.2 3.20825C33.2933 3.20825 31.4417 4.10659 30.25 5.49992C29.04 4.10659 27.2067 3.20825 25.3 3.20825C21.9083 3.20825 19.25 5.86659 19.25 9.25825C19.25 13.4016 24.585 18.2233 30.25 23.3749ZM25.3 6.87492C26.1067 6.87492 26.9317 7.25992 27.4633 7.88325L30.25 11.1649L33.0367 7.88325C33.5683 7.25992 34.3933 6.87492 35.2 6.87492C36.5567 6.87492 37.5833 7.90159 37.5833 9.25825C37.5833 11.3116 33.8433 15.0699 30.25 18.4066C26.6567 15.0699 22.9167 11.2933 22.9167 9.25825C22.9167 7.90159 23.9433 6.87492 25.3 6.87492Z"
+                              fill="#282828"
+                            />
+                            <path
+                              d="M35.75 28.8749H32.0833C32.0833 26.6749 30.7083 24.6949 28.655 23.9249L17.3617 19.7083H2.75V39.8749H13.75V37.2349L26.5833 40.7916L41.25 36.2083V34.3749C41.25 31.3316 38.7933 28.8749 35.75 28.8749ZM6.41667 36.2083V23.3749H10.0833V36.2083H6.41667ZM26.5283 36.9599L13.75 33.4216V23.3749H16.7017L27.3717 27.3533C27.995 27.5916 28.4167 28.1966 28.4167 28.8749C28.4167 28.8749 24.7683 28.7833 24.2 28.5999L19.8367 27.1516L18.6817 30.6349L23.045 32.0833C23.98 32.3949 24.9517 32.5599 25.9417 32.5599H35.75C36.465 32.5599 37.1067 32.9816 37.4 33.5866L26.5283 36.9599Z"
+                              fill="#282828"
+                            />
+                          </svg>
+                          <div className="donation-info">
+                            <p className="donor-name">{displayName}</p>
+                            <p className="donation-amount">
+                              <span className="amount-bold">
+                                {displayAmount}
+                              </span>{" "}
+                              {donation.label}
+                            </p>
+                            {donation.message && (
+                              <p className="donation-message">
+                                "{donation.message}"
+                              </p>
+                            )}
+                            {donation.created_at && (
+                              <p className="donation-date">
+                                {new Date(
+                                  donation.created_at
+                                ).toLocaleDateString()}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    )})}
+                      );
+                    })}
                   </div>
                 ) : (
                   <p>No donations yet.</p>
@@ -747,19 +771,24 @@ function FundraiserDetailPage() {
           fundraiser={{
             id: fundraiser.fundraiser_id,
             title: fundraiser.title,
-            status: fundraiser.fundraiser_status === 'active' ? 'Active' : 'Completed',
-            goalType: fundraiser.goal_money ? 'money' : 'date',
-            goalMoney: fundraiser.goal_money || undefined,
-            goalDate: fundraiser.goal_date || undefined,
-            raised: fundraiser.money_raised,
+            status:
+              fundraiser.fundraiser_status === "active"
+                ? "Active"
+                : "Completed",
+            goalType: fundraiser.goal_money ? "money" : "date",
+            goalMoney: fundraiser.goal_money || null,
+            goalDate: fundraiser.goal_date || null,
+            raised: `PHP ${fundraiser.money_raised.toLocaleString()}`,
             donors: fundraiser.donator_count || 0,
             image: fundraiser.image,
             description: fundraiser.description,
             albumImages: fundraiser.album_images || [],
             approval_status: fundraiser.approval_status,
             moneyRaised: fundraiser.money_raised,
-            goal: fundraiser.goal_money ? `PHP ${fundraiser.goal_money.toLocaleString()}` : (fundraiser.goal_date || "-"),
-            endDate: fundraiser.goal_date || ""
+            goal: fundraiser.goal_money
+              ? `PHP ${fundraiser.goal_money.toLocaleString()}`
+              : fundraiser.goal_date || "-",
+            endDate: fundraiser.goal_date || "",
           }}
           isEditMode={true}
           onClose={handleModalClose}

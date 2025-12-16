@@ -12,6 +12,7 @@ import { Signup } from "../api/signup";
 import type { LoginFormProps, SignupFormProps, User } from "../auth_Props";
 import { RefreshToken } from "../api/refreshTokens";
 
+export type { User };
 
 interface AuthContextType {
   user: User | null;
@@ -37,26 +38,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await RefreshToken();
   }
 
-useEffect(() => {
-  async function init() {
-    try {
-      const userData = await fetchUser(refreshToken);
-      setUser(userData);
-    } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    async function init() {
+      try {
+        const userData = await fetchUser(refreshToken);
+        setUser(userData);
+      } catch {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
     }
-  }
 
-  init();
-
-  const intervalId = setInterval(() => {
     init();
-  }, 20 * 60 * 1000);
 
-  return () => clearInterval(intervalId);
-}, []);
+    const intervalId = setInterval(() => {
+      init();
+    }, 20 * 60 * 1000);
+
+    return () => clearInterval(intervalId);
+  }, []);
 
   console.log(user);
 
@@ -88,8 +89,14 @@ useEffect(() => {
     await Logout();
     setUser(null);
   }
-  
-  const userId = user ? (user as any).id_num || (user as any).id || (user as any)._id || (user as any).user_id : undefined;
+
+  // Normalize user ID access: checks id_num, id, _id, or user_id
+  const userId = user
+    ? (user as any).id_num ||
+      (user as any).id ||
+      (user as any)._id ||
+      (user as any).user_id
+    : undefined;
 
   return (
     <AuthContext.Provider

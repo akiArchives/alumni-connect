@@ -26,7 +26,8 @@ class User():
     def __init__(self, userID=None,email=None, 
                  password=None, first_name=None, 
                  last_name=None, id_num=None,
-                 year_grad=None, verified=False,
+                 year_grad=None, program_code=None,
+                 verified=False,
                  admin=False, date_created=datetime.now()
                  ):
         self.userID = userID
@@ -36,6 +37,7 @@ class User():
         self.last_name = last_name
         self.id_num = id_num
         self.year_grad = year_grad
+        self.program_code = program_code
         self.verified = verified
         self.admin = admin
         self.date_created=date_created
@@ -67,6 +69,7 @@ class User():
                 last_name=data["last_name"],
                 id_num=data["id_num"],
                 year_grad=data["year_grad"],
+                program_code=data.get("program_code"),
                 verified=data["verified"],
                 admin=data["admin"],
                 date_created=data["date_created"],
@@ -90,6 +93,7 @@ class User():
                 last_name=data["last_name"],
                 id_num=data["id_num"],
                 year_grad=data["year_grad"],
+                program_code=data.get("program_code"),
                 verified=data["verified"],
                 admin=data["admin"],
                 date_created=data["date_created"]
@@ -113,6 +117,7 @@ class User():
                 last_name=data["last_name"],
                 id_num=data["id_num"],
                 year_grad=data["year_grad"],
+                program_code=data.get("program_code"),
                 verified=data["verified"],
                 admin=data["admin"],
                 date_created=data["date_created"]
@@ -136,6 +141,7 @@ class User():
                 last_name=data["last_name"],
                 id_num=data["id_num"],
                 year_grad=data["year_grad"],
+                program_code=data.get("program_code"),
                 verified=data["verified"],
                 admin=data["admin"],
                 date_created=data["date_created"]
@@ -148,8 +154,8 @@ class User():
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
         password_hash = bcrypt.generate_password_hash(self.password).decode('utf-8')
-        query = "INSERT INTO users (email, password, first_name, last_name, id_num, year_grad, verified, admin) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
-        cur.execute(query, (self.email, password_hash, self.first_name, self.last_name, self.id_num, self.year_grad, self.verified, self.admin))
+        query = "INSERT INTO users (email, password, first_name, last_name, id_num, year_grad, program_code, verified, admin) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        cur.execute(query, (self.email, password_hash, self.first_name, self.last_name, self.id_num, self.year_grad, self.program_code, self.verified, self.admin))
         conn.commit()
         cur.close()
         
@@ -166,16 +172,16 @@ class User():
         cur.close()
         
     @classmethod
-    def update(cls, userID, email, first_name, last_name, id_num, year_grad, verified=False, admin=False, password=None):
+    def update(cls, userID, email, first_name, last_name, id_num, year_grad, program_code=None, verified=False, admin=False, password=None):
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         if password:
             password_hash = bcrypt.generate_password_hash(password).decode('utf-8')
-            query = "UPDATE users SET email = %s, password = %s, first_name= %s, last_name= %s, id_num= %s, year_grad= %s, verified= %s, admin= %s WHERE userid = %s"
-            cur.execute(query, (email, password_hash, first_name, last_name, id_num, year_grad, verified, admin, userID))
+            query = "UPDATE users SET email = %s, password = %s, first_name= %s, last_name= %s, id_num= %s, year_grad= %s, program_code= %s, verified= %s, admin= %s WHERE userid = %s"
+            cur.execute(query, (email, password_hash, first_name, last_name, id_num, year_grad, program_code, verified, admin, userID))
         else:
-            query = f"UPDATE users SET email = %s, first_name= %s, last_name= %s, id_num= %s, year_grad= %s, verified= %s, admin= %s WHERE userid = %s"
-            cur.execute(query, (email, first_name, last_name, id_num, year_grad, verified, admin, userID))
+            query = f"UPDATE users SET email = %s, first_name= %s, last_name= %s, id_num= %s, year_grad= %s, program_code= %s, verified= %s, admin= %s WHERE userid = %s"
+            cur.execute(query, (email, first_name, last_name, id_num, year_grad, program_code, verified, admin, userID))
             
         conn.commit()
         cur.close()

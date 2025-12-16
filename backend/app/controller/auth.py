@@ -35,6 +35,7 @@ def signup():
     last_name = data.get("last_name")
     id_num = data.get("id_num")
     year_grad = data.get("year_grad")
+    program_code = data.get("program_code")
     email = data.get("email")
     password = data.get("password")
     verified = data.get("verified")
@@ -55,6 +56,7 @@ def signup():
         new_user = User(
             first_name=first_name, last_name=last_name, 
             id_num=id_num, year_grad=year_grad, 
+            program_code=program_code,
             email=email, password=password, 
             verified=verified, admin=admin
         )
@@ -173,5 +175,6 @@ def protected_info():
         email=user.email,
         id_num=user.id_num,
         year_grad=user.year_grad,
+        program_code=user.program_code,
         date_created=user.date_created
     ), 200
