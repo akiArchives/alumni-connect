@@ -64,9 +64,11 @@ function Header() {
           <Link to="/fundraisers" className="nav-link">
             Fundraisers
           </Link>
-          <Link to={user ? "/fundraiserform" : "/login?redirect=/fundraiserform"} className="nav-link">
-            Create Fundraiser
-          </Link>
+          {user?.status !== 'admin' && (
+            <Link to={user ? "/fundraiserform" : "/login?redirect=/fundraiserform"} className="nav-link">
+              Create Fundraiser
+            </Link>
+          )}
         </nav>
 
         <div className="Account">
