@@ -345,13 +345,13 @@ const AdminDashboard: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-gray-100">
       <AdminHeader activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <main className="px-10 py-8 overflow-y-auto">
+      <main className="px-4 sm:px-6 md:px-10 py-8 overflow-y-auto">
 
         {/* Dashboard Tab - Stats and Graphs */}
         {activeTab === 'dashboard' && (
         <>
           {/* Statistic Cards */}
-          <div className="w-[1511px] mx-auto mb-8 grid grid-cols-5 gap-4">
+          <div className="max-w-[1511px] mx-auto mb-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {statsCards.map((card, i) => (
               <div
                 key={i}
@@ -366,9 +366,9 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           {/* Graphs Section */}
-          <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
+          <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
             <h2 className="font-semibold text-gray-700 mb-4">GRAPHS</h2>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div>
                 <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Fundraisers</h3>
                 <ResponsiveContainer width="100%" height={250}>
@@ -405,7 +405,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* User Accounts Table */}
         {activeTab === 'users' && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
+        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
           <h2 className="font-semibold text-gray-700 mb-4">USER ACCOUNTS</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse table-fixed text-center">
@@ -554,7 +554,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Fundraisers Table */}
         {activeTab === 'fundraisers' && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 w-[1511px] mx-auto">
+        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-semibold text-gray-700">FUNDRAISERS</h2>
             <div className="flex items-center gap-3">
@@ -726,7 +726,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Donation History Table */}
         {activeTab === 'donations' && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 w-[1511px] mx-auto">
+        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 max-w-[1511px] mx-auto">
           <h2 className="font-semibold text-gray-700 mb-4">DONATION HISTORY</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse table-fixed text-center">
