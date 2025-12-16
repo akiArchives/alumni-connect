@@ -64,6 +64,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   });
   const [isSavingUpdate, setIsSavingUpdate] = useState(false);
   const [isCreatingUpdate, setIsCreatingUpdate] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   
   // Track original goal type and values for change detection
   const [originalGoalType, setOriginalGoalType] = useState<string | null>(null);
@@ -116,7 +117,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   };
 
   const handleSave = async () => {
-    if (!fundraiser) return;
+    if (!fundraiser || isSaving) return;
 
     // Show confirmation dialog if goal has changed
     if (hasGoalChanged) {
@@ -129,7 +130,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
 
   const performSave = async () => {
     if (!fundraiser) return;
-
+    setIsSaving(true);
     try {
       const title = fundraiser.title?.trim() || "";
       const description = fundraiser.description?.trim() || "";
@@ -240,6 +241,8 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
     } catch (err) {
       console.error("Failed to update fundraiser:", err);
       showToast("danger","Failed to update fundraiser");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -489,7 +492,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
                 ) : (
                   <input
                     type="date"
-                    value={fundraiser.goalDate ?? ""}
+                    value={fundraiser.goalDate?.slice(0, 10) ?? ""}
                     onChange={(e) => {
                       const newValue = e.target.value;
                       setFundraiser((prev) =>
@@ -606,10 +609,11 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
                 </button>
                 <button
                   onClick={handleSave}
-                  className="px-6 py-2 bg-gradient-to-r from-[#8B0000] to-[#A91D1D] text-white rounded-lg hover:shadow-lg hover:scale-105 flex items-center gap-2 transition-all font-semibold"
+                  disabled={isSaving}
+                  className="px-6 py-2 bg-gradient-to-r from-[#8B0000] to-[#A91D1D] text-white rounded-lg hover:shadow-lg hover:scale-105 flex items-center gap-2 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <img src={Save} alt="Save" className="w-4 h-4 brightness-0 invert" />
-                  {hasGoalChanged ? "Request Changes" : "Save Changes"}
+                  {isSaving ? "Saving..." : hasGoalChanged ? "Request Changes" : "Save Changes"}
                 </button>
               </div>
             </div>

@@ -5,7 +5,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.models.fundraiser import Fundraiser  # <-- Import fundraisers
 from app.models.fundraiser_images import FundraiserImage  # <-- Import Image model for fundraiser albums
 from app.models.model import User  # <-- Import User model to check verification
-from app.utils.file_handler import handle_file_upload, handle_multiple_files
+from app.utils.file_handler import handle_file_upload, handle_multiple_files, delete_file
 from . import fundraisers_bp
 import traceback
 import os
@@ -609,5 +609,56 @@ def get_public_fundraisers():
         }), 200
     except Exception as e:
         print("ERROR in get_public_fundraisers:", e)
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
+
+@fundraisers_bp.route('/fundraisers/<fundraiser_id>/icon', methods=['POST'])
+@jwt_required()
+def upload_fundraiser_icon(fundraiser_id):
+    """Upload or update a fundraiser's profile icon"""
+    try:
+        current_user_id = get_jwt_identity()
+        fundraiser = Fundraiser.find_by_id(fundraiser_id)
+
+        if not fundraiser:
+            return jsonify({'error': 'Fundraiser not found', 'status': 'error'}), 404
+
+        if fundraiser.organizer_id != current_user_id:
+            return jsonify({'error': 'Unauthorized', 'status': 'error'}), 403
+
+        if 'icon' not in request.files:
+            return jsonify({'error': 'No icon file provided', 'status': 'error'}), 400
+
+        icon_file = request.files['icon']
+        use_cloudinary = current_app.config.get('USE_CLOUDINARY', False)
+        
+        # Delete old icon if it exists
+        if fundraiser.image:
+            try:
+                # This assumes the file_handler can delete files from local or Cloudinary
+                delete_file(fundraiser.image, use_cloudinary)
+            except Exception as e:
+                # Log the error but don't block the upload
+                print(f"Warning: Could not delete old icon '{fundraiser.image}': {e}")
+
+
+        icon_info, error = handle_file_upload(icon_file, use_cloudinary, folder="fundraiser_icons")
+
+        if error:
+            return jsonify({'error': f'Icon upload failed: {error}', 'status': 'error'}), 400
+
+        # Update fundraiser's image path
+        fundraiser.image = icon_info['file_path']
+        fundraiser.update()
+
+        return jsonify({
+            'message': 'Icon updated successfully',
+            'image_url': icon_info['file_path'],
+            'status': 'success'
+        }), 200
+
+    except Exception as e:
+        print(f"ERROR in upload_fundraiser_icon: {e}")
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
