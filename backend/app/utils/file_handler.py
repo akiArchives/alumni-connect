@@ -188,3 +188,13 @@ def delete_file_locally(file_path: str) -> bool:
     except Exception as e:
         print(f"Error deleting local file: {e}")
         return False
+
+
+def delete_file(file_path: str, use_cloudinary: bool = False) -> bool:
+    """
+    Delete a file from either Cloudinary or local storage.
+    """
+    if use_cloudinary and file_path.startswith('http'):
+        return delete_file_from_cloudinary(file_path)
+    else:
+        return delete_file_locally(file_path)

@@ -26,8 +26,6 @@ import { useToast } from "../../utils/toast_context";
 
 interface FundraiserDetailProps {
   fundraiser: FundraiserUI | null;
-  isEditMode: boolean;
-  onClose: () => void;
   onSave: (updated: FundraiserUI) => void;
   onDelete: (fundraiser: FundraiserUI) => void;
   onCancel: () => void;
@@ -35,14 +33,11 @@ interface FundraiserDetailProps {
 
 const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   fundraiser: initialFundraiser,
-  isEditMode: initialEditMode,
-  onClose,
   onSave,
   onDelete,
   onCancel,
 }) => {
   const [fundraiser, setFundraiser] = useState<FundraiserUI | null>(initialFundraiser);
-  const [isEditMode, setIsEditMode] = useState(initialEditMode);
   const [updates, setUpdates] = useState<Update[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [newImages, setNewImages] = useState<File[]>([]);
@@ -69,13 +64,25 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   });
   const [isSavingUpdate, setIsSavingUpdate] = useState(false);
   const [isCreatingUpdate, setIsCreatingUpdate] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  // Track original goal type and values for change detection
+  const [originalGoalType, setOriginalGoalType] = useState<string | null>(null);
+  const [originalGoalMoney, setOriginalGoalMoney] = useState<number | null>(null);
+  const [originalGoalDate, setOriginalGoalDate] = useState<string | null>(null);
+  const [hasGoalChanged, setHasGoalChanged] = useState(false);
+  const [showGoalChangeConfirmation, setShowGoalChangeConfirmation] = useState(false);
 
   const { showToast } = useToast()
 
   useEffect(() => {
     setFundraiser(initialFundraiser);
-    setIsEditMode(initialEditMode);
-  }, [initialFundraiser, initialEditMode]);
+    if (initialFundraiser) {
+      setOriginalGoalType(initialFundraiser.goalType);
+      setOriginalGoalMoney(initialFundraiser.goalMoney ?? null);
+      setOriginalGoalDate(initialFundraiser.goalDate ?? null);
+    }
+  }, [initialFundraiser]);
 
   useEffect(() => {
     const fetchUpdates = async () => {
@@ -95,9 +102,35 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
     fetchUpdates();
   }, [fundraiser]);
 
-  const handleSave = async () => {
-    if (!fundraiser) return;
+  // Function to check if goal type or values have changed
+  const checkGoalChanges = (newGoalType?: string, newGoalMoney?: number | null, newGoalDate?: string | null) => {
+    const goalType = newGoalType ?? fundraiser?.goalType;
+    const goalMoney = newGoalMoney ?? fundraiser?.goalMoney;
+    const goalDate = newGoalDate ?? fundraiser?.goalDate;
+    
+    const changed = 
+      goalType !== originalGoalType ||
+      (goalType === "money" && goalMoney !== originalGoalMoney) ||
+      (goalType === "date" && goalDate !== originalGoalDate);
+    
+    setHasGoalChanged(changed);
+  };
 
+  const handleSave = async () => {
+    if (!fundraiser || isSaving) return;
+
+    // Show confirmation dialog if goal has changed
+    if (hasGoalChanged) {
+      setShowGoalChangeConfirmation(true);
+      return;
+    }
+
+    await performSave();
+  };
+
+  const performSave = async () => {
+    if (!fundraiser) return;
+    setIsSaving(true);
     try {
       const title = fundraiser.title?.trim() || "";
       const description = fundraiser.description?.trim() || "";
@@ -117,12 +150,30 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
         return;
       }
 
+      // Upload new profile icon first if provided
+      let updatedImageUrl = fundraiser.image;
+      if (newProfileIcon) {
+        try {
+          const result = await uploadFundraiserIcon(fundraiser.id, newProfileIcon);
+          if (result.image_url) {
+            updatedImageUrl = result.image_url;
+          }
+        } catch (err) {
+          console.error("Failed to upload profile icon:", err);
+        }
+      }
+
       const payload: Record<string, unknown> = {
         title,
         description,
-        image: fundraiser.image || null,
+        image: updatedImageUrl || null,
         fundraiser_status: fundraiser.status.toLowerCase(),
       };
+
+      // If goal has changed, set approval status to unapproved
+      if (hasGoalChanged) {
+        payload.approval_status = "unapproved";
+      }
 
       if (fundraiser.goalType === "money") {
         payload.goal_money = fundraiser.goalMoney;
@@ -150,20 +201,11 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
         }
       }
 
-      if (newProfileIcon) {
-        try {
-          const result = await uploadFundraiserIcon(fundraiser.id, newProfileIcon);
-          if (result.image_url) {
-            fundraiser.image = result.image_url;
-          }
-        } catch (err) {
-          console.error("Failed to upload profile icon:", err);
-        }
-      }
-
       const verifyFundraiser = await getFundraiser(fundraiser.id);
       const updatedFundraiser: FundraiserUI = {
         ...fundraiser,
+        image: verifyFundraiser.image || updatedImageUrl,
+        approval_status: hasGoalChanged ? "unapproved" : fundraiser.approval_status,
         goal:
           fundraiser.goalType === "money" && fundraiser.goalMoney
             ? `PHP ${fundraiser.goalMoney.toLocaleString()}`
@@ -173,15 +215,34 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
       };
 
       onSave(updatedFundraiser);
+      
+      // Update local fundraiser state with new image
+      setFundraiser(updatedFundraiser);
+      
       setNewImages([]);
       setImagesToDelete([]);
       setNewProfileIcon(null);
       setProfileIconPreview(null);
       setCurrentImageIndex(0);
-      showToast("success","Fundraiser updated successfully!");
+      
+      if (hasGoalChanged) {
+        showToast("info", "Fundraiser goal changes submitted. Your fundraiser is now pending admin approval.");
+        setHasGoalChanged(false);
+        // Reset original values to new values after unapproval
+        setOriginalGoalType(fundraiser.goalType);
+        setOriginalGoalMoney(fundraiser.goalMoney);
+        setOriginalGoalDate(fundraiser.goalDate);
+      } else {
+        showToast("success", "Fundraiser updated successfully!");
+      }
+      
+      // Close the modal after successful save
+      onCancel();
     } catch (err) {
       console.error("Failed to update fundraiser:", err);
       showToast("danger","Failed to update fundraiser");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -310,17 +371,13 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
   return (
     <>
       {/* Edit Fundraiser Modal */}
-      {isEditMode && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto pt-20">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8 border border-gray-200">
             {/* Modal Header */}
             <div className="sticky top-0 bg-[#8B0000] px-6 py-4 flex justify-between items-center rounded-t-2xl">
               <h2 className="text-2xl font-bold text-white">Edit Fundraiser</h2>
               <button
-                onClick={() => {
-                  setIsEditMode(false);
-                  onCancel();
-                }}
+                onClick={onCancel}
                 className="text-white hover:text-gray-200 text-3xl font-bold leading-none transition-colors"
               >
                 ×
@@ -381,17 +438,23 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
               {/* Fundraiser Type & Goal */}
               <div className="flex flex-col bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <label className="font-semibold text-gray-800 mb-3">Fundraiser Type & Goal</label>
+                {hasGoalChanged && (
+                  <div className="mb-3 p-3 bg-yellow-50 border border-yellow-300 rounded-lg flex items-center gap-2">
+                    <span className="text-yellow-700 text-sm font-medium">Request in Progress - Changes pending admin approval</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-6 mb-3">
                   <label className="flex items-center gap-2 text-gray-700 font-medium cursor-pointer hover:text-[#8B0000] transition-colors">
                     <input
                       type="radio"
                       name="fundType"
                       checked={fundraiser.goalType === "money"}
-                      onChange={() =>
+                      onChange={() => {
                         setFundraiser((prev) =>
                           prev ? { ...prev, goalType: "money" } : prev
-                        )
-                      }
+                        );
+                        checkGoalChanges("money", fundraiser.goalMoney, fundraiser.goalDate);
+                      }}
                       className="w-4 h-4 text-[#8B0000] focus:ring-[#8B0000] cursor-pointer"
                     />
                     Goal Based
@@ -401,11 +464,12 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
                       type="radio"
                       name="fundType"
                       checked={fundraiser.goalType === "date"}
-                      onChange={() =>
+                      onChange={() => {
                         setFundraiser((prev) =>
                           prev ? { ...prev, goalType: "date" } : prev
-                        )
-                      }
+                        );
+                        checkGoalChanges("date", fundraiser.goalMoney, fundraiser.goalDate);
+                      }}
                       className="w-4 h-4 text-[#8B0000] focus:ring-[#8B0000] cursor-pointer"
                     />
                     Duration Based
@@ -415,23 +479,27 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
                   <input
                     type="number"
                     value={fundraiser.goalMoney ?? ""}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const newValue = Number(e.target.value);
                       setFundraiser((prev) =>
-                        prev ? { ...prev, goalMoney: Number(e.target.value) } : prev
-                      )
-                    }
+                        prev ? { ...prev, goalMoney: newValue } : prev
+                      );
+                      checkGoalChanges(fundraiser.goalType, newValue, fundraiser.goalDate);
+                    }}
                     placeholder="Target Amount (₱)"
                     className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-[#8B0000] transition-all bg-white"
                   />
                 ) : (
                   <input
                     type="date"
-                    value={fundraiser.goalDate ?? ""}
-                    onChange={(e) =>
+                    value={fundraiser.goalDate?.slice(0, 10) ?? ""}
+                    onChange={(e) => {
+                      const newValue = e.target.value;
                       setFundraiser((prev) =>
-                        prev ? { ...prev, goalDate: e.target.value } : prev
-                      )
-                    }
+                        prev ? { ...prev, goalDate: newValue } : prev
+                      );
+                      checkGoalChanges(fundraiser.goalType, fundraiser.goalMoney, newValue);
+                    }}
                     className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-[#8B0000] transition-all bg-white"
                   />
                 )}
@@ -442,7 +510,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
                 <ImageCarousel
                   images={fundraiser.albumImages}
                   currentIndex={currentImageIndex}
-                  isEditMode={isEditMode}
+                  isEditMode={true}
                   onPrev={() =>
                     setCurrentImageIndex((prev) =>
                       prev === 0 ? fundraiser.albumImages.length - 1 : prev - 1
@@ -504,7 +572,7 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
               {/* Updates */}
               <UpdatesList
                 updates={updates}
-                isEditMode={isEditMode}
+                isEditMode={true}
                 onEdit={handleStartEditUpdate}
                 onDelete={handleDeleteUpdate}
               />
@@ -534,150 +602,23 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
               
               <div className="flex gap-3">
                 <button
-                  onClick={() => {
-                    setIsEditMode(false);
-                    onCancel();
-                  }}
+                  onClick={onCancel}
                   className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 hover:shadow-lg transition-all font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSave}
-                  className="px-6 py-2 bg-gradient-to-r from-[#8B0000] to-[#A91D1D] text-white rounded-lg hover:shadow-lg hover:scale-105 flex items-center gap-2 transition-all font-semibold"
+                  disabled={isSaving}
+                  className="px-6 py-2 bg-gradient-to-r from-[#8B0000] to-[#A91D1D] text-white rounded-lg hover:shadow-lg hover:scale-105 flex items-center gap-2 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <img src={Save} alt="Save" className="w-4 h-4 brightness-0 invert" />
-                  Save Changes
+                  {isSaving ? "Saving..." : hasGoalChanged ? "Request Changes" : "Save Changes"}
                 </button>
               </div>
             </div>
           </div>
         </div>
-      )}
-
-      {/* View Mode */}
-      {!isEditMode && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-6 w-[1511px] mx-auto mt-10">
-          <div className="p-4 flex flex-col space-y-[15px]">
-            {/* Title & Profile Row */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-start gap-4 w-[68%]">
-                <div className="w-[80px] h-[80px] rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-4xl">
-                  <img
-                    src={fundraiser.image || Photo}
-                    alt="User Profile"
-                    className="w-[60px] h-[63px] object-cover rounded-full"
-                  />
-                </div>
-                <div className="flex flex-col w-full">
-                  <label className="font-medium text-gray-700 mb-1">
-                    Fundraiser Title
-                  </label>
-                  <input
-                    type="text"
-                    value={fundraiser.title}
-                    disabled
-                    className="w-full border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px] bg-gray-50"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col w-[334px] h-[40px] ml-4">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex gap-6">
-                    <label className="flex items-center gap-2 text-gray-700">
-                      <input
-                        type="radio"
-                        name="fundType"
-                        checked={fundraiser.goalType === "money"}
-                        disabled
-                      />
-                      Goal Based
-                    </label>
-                    <label className="flex items-center gap-2 text-gray-700">
-                      <input
-                        type="radio"
-                        name="fundType"
-                        checked={fundraiser.goalType === "date"}
-                        disabled
-                      />
-                      Duration Based
-                    </label>
-                  </div>
-                </div>
-                {fundraiser.goalType === "money" ? (
-                  <input
-                    type="number"
-                    value={fundraiser.goalMoney ?? ""}
-                    disabled
-                    placeholder="Target Amount (₱)"
-                    className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px] bg-gray-50"
-                  />
-                ) : (
-                  <input
-                    type="date"
-                    value={fundraiser.goalDate ?? ""}
-                    disabled
-                    className="border rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-[#911515] h-[40px] bg-gray-50"
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Image + Description */}
-            <div className="flex gap-6">
-              <ImageCarousel
-                images={fundraiser.albumImages}
-                currentIndex={currentImageIndex}
-                isEditMode={false}
-                onPrev={() =>
-                  setCurrentImageIndex((prev) =>
-                    prev === 0 ? fundraiser.albumImages.length - 1 : prev - 1
-                  )
-                }
-                onNext={() =>
-                  setCurrentImageIndex((prev) =>
-                    prev === fundraiser.albumImages.length - 1 ? 0 : prev + 1
-                  )
-                }
-                onDelete={() => {}}
-                onUpload={() => {}}
-                newImages={[]}
-                onRemoveNewImage={() => {}}
-              />
-
-              <div className="w-[828px]">
-                <label className="font-semibold text-gray-700 mb-1 block">
-                  Description
-                </label>
-                <textarea
-                  value={fundraiser.description}
-                  disabled
-                  className="w-full border rounded-lg p-3 h-48 resize-none focus:outline-none focus:ring-1 focus:ring-[#911515] bg-gray-50"
-                />
-              </div>
-            </div>
-
-            {/* Updates */}
-            <UpdatesList
-              updates={updates}
-              isEditMode={false}
-              onEdit={handleStartEditUpdate}
-              onDelete={handleDeleteUpdate}
-            />
-
-            {/* Action Buttons */}
-            <div className="flex justify-end gap-[15px]">
-              <button
-                onClick={onClose}
-                className="text-[16px] w-[113px] h-[37px] bg-gray-500 text-white rounded-lg hover:bg-gray-600 flex items-center justify-center gap-2"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Add Update Modal */}
       <AddUpdateModal
@@ -732,6 +673,52 @@ const FundraiserDetail: React.FC<FundraiserDetailProps> = ({
         onSave={() => handleUpdateSave(editingUpdateId!)}
         isSaving={isSavingUpdate}
       />
+
+      {/* Goal Change Confirmation Modal */}
+      {showGoalChangeConfirmation && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60]">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 border border-gray-200">
+            {/* Modal Header */}
+            <div className="bg-red-500 px-6 py-4 rounded-t-2xl">
+              <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                Important Notice
+              </h3>
+            </div>
+            
+            {/* Modal Content */}
+            <div className="p-6 space-y-4">
+              <p className="text-gray-700 leading-relaxed">
+                Changing the fundraiser type and goal will set your fundraiser status to <span className="font-semibold text-yellow-600">'Unapproved'</span>.
+              </p>
+              <p className="text-gray-700 leading-relaxed">
+                Your fundraiser will need to be reviewed and approved again by the admin before it becomes visible to donors.
+              </p>
+              <p className="text-gray-800 font-semibold">
+                Do you want to proceed with these changes?
+              </p>
+            </div>
+            
+            {/* Modal Footer */}
+            <div className="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-2xl border-t border-gray-200">
+              <button
+                onClick={() => setShowGoalChangeConfirmation(false)}
+                className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 hover:shadow-lg transition-all font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  setShowGoalChangeConfirmation(false);
+                  await performSave();
+                }}
+                className="px-6 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all font-semibold"
+              >
+                Proceed
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

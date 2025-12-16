@@ -40,7 +40,20 @@ function FundraiserDetailPage() {
   const [fundraiser, setFundraiser] = useState<Fundraiser | null>(null);
   const [updates, setUpdates] = useState<Update[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
+  const [fundraiserToEdit, setFundraiserToEdit] = useState<Fundraiser | null>(
+    null
+  );
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const handleEditClick = (fundraiser: Fundraiser) => {
+    setFundraiserToEdit(fundraiser);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditClose = () => {
+    setFundraiserToEdit(null);
+    setIsEditModalOpen(false);
+  };
 
   useEffect(() => {
     const fetchFundraiserData = async () => {
@@ -162,10 +175,12 @@ function FundraiserDetailPage() {
 
   const handleEditSave = async () => {
     if (!id) return;
-    const data = await getFundraiser(id);
-    setFundraiser(data);
+    // Refetch data after save
+    const fundraiserData = await getFundraiser(id);
+    setFundraiser(fundraiserData);
     const updatesData = await getFundraiserUpdates(id);
     setUpdates(updatesData);
+    // Close the modal
     setIsEditModalOpen(false);
   };
 
@@ -181,13 +196,7 @@ function FundraiserDetailPage() {
     }
   };
 
-  const handleModalClose = async () => {
-    if (id) {
-      const updatesData = await getFundraiserUpdates(id);
-      setUpdates(updatesData);
-    }
-    setIsEditModalOpen(false);
-  };
+
 
   if (fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
     return <Navigate to={"/home"} replace />;
@@ -505,7 +514,7 @@ function FundraiserDetailPage() {
                   <button
                     className="edit-button flex items-center justify-center gap-2"
                     onClick={() =>
-                      !isFinished && navigate(`/fundraiser/${id}/edit`)
+                      !isFinished && fundraiser && handleEditClick(fundraiser)
                     }
                     disabled={isFinished}
                   >
@@ -766,35 +775,33 @@ function FundraiserDetailPage() {
           </div>
         </div>
       )}
-      {isEditModalOpen && fundraiser && (
+      {isEditModalOpen && fundraiserToEdit && (
         <FundraiserDetail
           fundraiser={{
-            id: fundraiser.fundraiser_id,
-            title: fundraiser.title,
+            id: fundraiserToEdit.fundraiser_id,
+            title: fundraiserToEdit.title,
             status:
-              fundraiser.fundraiser_status === "active"
+              fundraiserToEdit.fundraiser_status === "active"
                 ? "Active"
                 : "Completed",
-            goalType: fundraiser.goal_money ? "money" : "date",
-            goalMoney: fundraiser.goal_money || null,
-            goalDate: fundraiser.goal_date || null,
-            raised: `PHP ${fundraiser.money_raised.toLocaleString()}`,
-            donors: fundraiser.donator_count || 0,
-            image: fundraiser.image,
-            description: fundraiser.description,
-            albumImages: fundraiser.album_images || [],
-            approval_status: fundraiser.approval_status,
-            moneyRaised: fundraiser.money_raised,
-            goal: fundraiser.goal_money
-              ? `PHP ${fundraiser.goal_money.toLocaleString()}`
-              : fundraiser.goal_date || "-",
-            endDate: fundraiser.goal_date || "",
+            goalType: fundraiserToEdit.goal_money !== null ? "money" : "date",
+            goalMoney: fundraiserToEdit.goal_money || null,
+            goalDate: fundraiserToEdit.goal_date || null,
+            raised: `PHP ${fundraiserToEdit.money_raised.toLocaleString()}`,
+            donors: fundraiserToEdit.donator_count || 0,
+            image: fundraiserToEdit.image,
+            description: fundraiserToEdit.description,
+            albumImages: fundraiserToEdit.album_images || [],
+            approval_status: fundraiserToEdit.approval_status,
+            moneyRaised: fundraiserToEdit.money_raised,
+            goal: fundraiserToEdit.goal_money
+              ? `PHP ${fundraiserToEdit.goal_money.toLocaleString()}`
+              : fundraiserToEdit.goal_date || "-",
+            endDate: fundraiserToEdit.goal_date || "",
           }}
-          isEditMode={true}
-          onClose={handleModalClose}
-          onSave={handleEditSave}
+          onSave={() => handleEditSave()}
           onDelete={handleEditDelete}
-          onCancel={handleModalClose}
+          onCancel={handleEditClose}
         />
       )}
     </>
