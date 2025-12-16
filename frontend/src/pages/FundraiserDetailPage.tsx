@@ -539,7 +539,7 @@ function FundraiserDetailPage() {
                     onClick={() =>
                       !isFinished && navigate(`/fundraiser/${id}/donate`)
                     }
-                    disabled={isFinished}
+                    disabled={isFinished || user?.is_admin}
                   >
                     Donate Now
                   </button>

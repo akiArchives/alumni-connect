@@ -63,23 +63,39 @@ const HeroSection: React.FC = () => {
             Empowering Communities.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-            <button
-              onClick={handleStartFundraiser}
-              id="Start Fundraiser Button"
-              className="bg-[#911515] border-3 border-[#911515] text-white text-lg sm:text-xl lg:text-[18px] font-inter font-bold h-[44px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-3 cursor-pointer"
-            >
-              Start a Fundraiser
-            </button>
+          {user?.is_admin ? (
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start disabled:cursor-not-allowed">
+              <button
+                onClick={handleStartFundraiser}
+                id="Start Fundraiser Button"
+                disabled={user?.is_admin}
+                className="bg-[#911515] border-3 border-[#911515] text-white text-lg sm:text-xl lg:text-[18px] font-inter font-bold h-[44px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-3 cursor-pointer"
+              >
+                Admin Dashboard
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start disabled:cursor-not-allowed">
+              <button
+                onClick={handleStartFundraiser}
+                id="Start Fundraiser Button"
+                disabled={user?.is_admin}
+                className="bg-[#911515] border-3 border-[#911515] text-white text-lg sm:text-xl lg:text-[18px] font-inter font-bold h-[44px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-white hover:text-[#911515] hover:border-[#911515] hover:border-3 cursor-pointer"
+              >
+                Start a Fundraiser
+              </button>
 
-            <button
-              onClick={() => navigate("/fundraisers")}
-              id="Donate Now Button"
-              className="bg-white border-3 border-[#F1B43C] text-[#F1B43C] text-lg sm:text-xl lg:text-[18px] font-inter font-bold h-[44px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-[#F1B43C] hover:text-white cursor-pointer"
-            >
-              Donate Now
-            </button>
-          </div>
+              <button
+                onClick={() => navigate("/fundraisers")}
+                id="Donate Now Button"
+                disabled={user?.is_admin}
+                className="bg-white border-3 border-[#F1B43C] text-[#F1B43C] disabled:cursor-not-allowed text-lg sm:text-xl lg:text-[18px] font-inter font-bold h-[44px] rounded-2xl flex items-center justify-center px-6 transition hover:bg-[#F1B43C] hover:text-white cursor-pointer"
+              >
+                Donate Now
+              </button>
+            </div>
+          )}
+          
         </div>
 
         {/* Right Image */}
