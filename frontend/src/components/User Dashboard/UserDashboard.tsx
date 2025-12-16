@@ -12,7 +12,6 @@ const UserDashboard: React.FC = () => {;
   const [fundraisers, setFundraisers] = useState<FundraiserUI[]>([]);
   const [selectedFundraiser, setSelectedFundraiser] =
     useState<FundraiserUI | null>(null);
-  const [isEditMode, setIsEditMode] = useState(false);
   const { showToast} = useToast()
 
   // Fetch fundraisers on mount
@@ -43,14 +42,8 @@ const UserDashboard: React.FC = () => {;
   );
 
   // Event handlers
-  const handleView = (f: FundraiserUI) => {
-    setSelectedFundraiser(f);
-    setIsEditMode(false);
-  };
-
   const handleEdit = (f: FundraiserUI) => {
     setSelectedFundraiser(f);
-    setIsEditMode(true);
   };
 
   const handleDelete = async (f: FundraiserUI) => {
@@ -73,12 +66,10 @@ const UserDashboard: React.FC = () => {;
       prev.map((f) => (f.id === updatedFundraiser.id ? updatedFundraiser : f))
     );
     setSelectedFundraiser(updatedFundraiser);
-    setIsEditMode(false);
   };
 
   const handleClose = () => {
     setSelectedFundraiser(null);
-    setIsEditMode(false);
   };
 
   return (
@@ -103,7 +94,6 @@ const UserDashboard: React.FC = () => {;
           <FundraiserTable
             fundraisers={fundraisers}
             selectedFundraiser={null}
-            onView={handleView}
             onEdit={handleEdit}
           />
 
@@ -111,8 +101,6 @@ const UserDashboard: React.FC = () => {;
           {selectedFundraiser && (
             <FundraiserDetail
               fundraiser={selectedFundraiser}
-              isEditMode={isEditMode}
-              onClose={handleClose}
               onSave={handleSave}
               onDelete={handleDelete}
               onCancel={handleClose}

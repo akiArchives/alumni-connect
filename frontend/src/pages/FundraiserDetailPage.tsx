@@ -790,8 +790,6 @@ function FundraiserDetailPage() {
               : fundraiser.goal_date || "-",
             endDate: fundraiser.goal_date || "",
           }}
-          isEditMode={true}
-          onClose={handleModalClose}
           onSave={handleEditSave}
           onDelete={handleEditDelete}
           onCancel={handleModalClose}

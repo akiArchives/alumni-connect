@@ -1,20 +1,17 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import Eye from "../../assets/Eye.svg";
 import Edit from "../../assets/Edit.svg";
 import type { FundraiserUI } from "./types";
 
 interface FundraiserTableProps {
   fundraisers: FundraiserUI[];
   selectedFundraiser: FundraiserUI | null;
-  onView: (f: FundraiserUI) => void;
   onEdit: (f: FundraiserUI) => void;
 }
 
 const FundraiserTable: React.FC<FundraiserTableProps> = ({
   fundraisers,
   selectedFundraiser,
-  onView,
   onEdit,
 }) => {
   const navigate = useNavigate();
@@ -98,19 +95,6 @@ const FundraiserTable: React.FC<FundraiserTableProps> = ({
               </td>
               <td className="py-2 text-center text-gray-500">
                 <div className="flex justify-center items-center gap-2">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onView(f);
-                    }}
-                    className="bg-white p-1 rounded hover:bg-gray-100"
-                  >
-                    <img
-                      src={Eye}
-                      alt="View Fundraiser"
-                      className="w-[16px] h-[16px] cursor-pointer"
-                    />
-                  </button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
