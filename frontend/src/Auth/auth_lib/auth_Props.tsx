@@ -34,6 +34,9 @@ export interface User {
   email: string;
   id_num: string;
   year_grad: string;
+  first_name: string;
+  last_name: string;
+  program_code: string;
   status: "unverified" | "verified" | "admin";
   is_admin: boolean;
   date_created: string;

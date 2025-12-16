@@ -15,8 +15,8 @@ psycopg2-binary = "*"
 cloudinary = "*"
 requests = "*"
 mailtrap = "*"
-flask-mail = "*"
 flask-cors = "*"
+flask-mail = "*"
 
 [dev-packages]
 

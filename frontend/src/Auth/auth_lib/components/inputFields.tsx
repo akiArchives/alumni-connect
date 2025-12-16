@@ -69,7 +69,7 @@ export function Button({ grid_span, isLoading, onClick, name, type, color, Icon 
                                 disabled:opacity-70 disabled:cursor-not-allowed `}
                                 > 
             {type === "submit" && isLoading ? (
-                <div className="flex items-center justify-center">
+                <div className="flex items-center justify-center gap-2">
                     <motion.div
                         className="h-6 w-6 border-4 border-white border-t-transparent rounded-full"
                         animate={{ rotate: 360 }}

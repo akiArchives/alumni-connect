@@ -147,12 +147,14 @@ class Fundraiser:
         # Query for general donation stats
         stats_query = """
             SELECT
-                COUNT(*) AS donator_count,
-                SUM(CASE WHEN hide_name = TRUE THEN 1 ELSE 0 END) AS anonymous_donations_count,
-                SUM(CASE WHEN hide_name = TRUE THEN donated_amount ELSE 0 END) AS anonymous_donations_amount
-            FROM donor
-            WHERE fundraiser_id = %s AND donation_status = TRUE;
+                COUNT(*) AS donator_count,       
+                COALESCE(SUM(CASE WHEN is_anonymous = TRUE THEN 1 ELSE 0 END), 0) AS anonymous_donations_count,   
+                COALESCE(SUM(CASE WHEN is_anonymous = TRUE THEN amount ELSE 0 END), 0) AS anonymous_donations_amount
+            FROM donations
+            WHERE fundraiser_id = %s AND status = 'completed';
         """
+
+
         stats_result = execute_query(stats_query, (fundraiser_id,), fetch=True, fetch_one=True)
 
         if stats_result:
@@ -162,9 +164,10 @@ class Fundraiser:
 
         # Base query for specific donations (not anonymous)
         donation_base_query = """
-            SELECT first_name, last_name, donated_amount, donated_at
-            FROM donor
-            WHERE fundraiser_id = %s AND hide_name = FALSE AND donation_status = TRUE
+            SELECT dr.first_name, dr.last_name, dn.amount AS donated_amount, dn.created_at AS donated_at
+            FROM donations dn
+            JOIN donors dr ON dn.donor_id = dr.donor_id
+            WHERE dn.fundraiser_id = %s AND dn.is_anonymous = FALSE AND dn.status = 'completed'
         """
 
         # Find top donation
@@ -183,6 +186,43 @@ class Fundraiser:
         fundraiser.recent_donation = cls._format_donation(recent_donation_result, "Recent Donation")
 
         return fundraiser
+
+    @classmethod
+    def get_donations(cls, fundraiser_id: str) -> List[Dict[str, Any]]:
+        """Get all donations for a specific fundraiser"""
+        query = """
+            SELECT 
+                dr.first_name, 
+                dr.last_name, 
+                dn.amount, 
+                dn.message, 
+                dn.is_anonymous, 
+                dn.hide_amount, 
+                dn.created_at
+            FROM donations dn
+            JOIN donors dr ON dn.donor_id = dr.donor_id
+            WHERE dn.fundraiser_id = %s AND dn.status = 'completed'
+            ORDER BY dn.created_at DESC
+        """
+        results = execute_query(query, (fundraiser_id,), fetch=True)
+        
+        donations = []
+        if results:
+            for row in results:
+                first_name = row.get('first_name', '') or ''
+                last_name = row.get('last_name', '') or ''
+                name = f"{first_name} {last_name}".strip()
+                
+                donations.append({
+                    "name": name,
+                    "amount": float(row['amount']),
+                    "label": "Donation",
+                    "message": row.get('message'),
+                    "is_anonymous": row.get('is_anonymous', False),
+                    "hide_amount": row.get('hide_amount', False),
+                    "created_at": row['created_at'].isoformat() if row.get('created_at') else None
+                })
+        return donations
 
     @staticmethod
     def _format_donation(donation_row: Dict, label: str) -> Optional[Dict[str, Any]]:

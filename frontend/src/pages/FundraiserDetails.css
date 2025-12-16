@@ -164,6 +164,7 @@
 .metadata-item2 {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   flex: 1;
 }
@@ -286,6 +287,38 @@
 
 .amount-bold {
   font-weight: 700;
+}
+
+.donation-message {
+  color: #555;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.donation-date {
+  color: #767676;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.donators-heading {
+  color: #282828;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 18px;
+  margin: 0;
+}
+
+.donators-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
 .donate-section {
@@ -462,123 +495,6 @@
   margin: 0;
 }
 
-.creator-content {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  margin-top: 20px;
-}
-
-.creator-heading {
-  color: #282828;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 18px;
-  margin: 0;
-}
-
-.creator-info-section {
-  display: flex;
-  flex: 1;
-  /* justify-content: center; */
-  align-items: center;
-  gap: 139px;
-}
-
-.creator-profile {
-  display: flex;
-  align-items: center;
-  gap: 23px;
-}
-
-.creator-avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: #2FAC2F;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.avatar-initial {
-  color: #F5F5F5;
-  text-align: center;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 120%;
-}
-
-.creator-details {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-}
-
-.creator-fullname {
-  color: #272833;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 100%;
-  margin: 0;
-}
-
-.creator-status {
-  color: #272833;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 100%;
-  margin: 0;
-}
-
-.creator-stats {
-  display: flex;
-  align-items: center;
-  gap: 66px;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.stat-primary {
-  color: #000;
-  text-align: center;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 120%;
-  margin: 0;
-}
-
-.stat-secondary {
-  color: #000;
-  text-align: center;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 120%;
-  margin: 0;
-}
-
-.creator-bio {
-  color: #282828;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 23px;
-  margin: 0;
-}
-
 .updates-content {
   display: flex;
   flex-direction: column;
@@ -699,67 +615,6 @@
 }
 
 @media (max-width: 1200px) {
-  .creator-info-section {
-    flex-direction: column;
-    gap: 40px;
-  }
-
-  .creator-stats {
-    flex-direction: column;
-    gap: 30px;
-    width: 100%;
-  }
-
-  .stat-item {
-    align-items: center;
-  }
-}
-
-@media (max-width: 768px) {
-  .creator-heading {
-    font-size: 24px;
-  }
-
-  .creator-avatar {
-    width: 70px;
-    height: 70px;
-  }
-
-  .avatar-initial {
-    font-size: 16px;
-  }
-
-  .creator-fullname {
-    font-size: 20px;
-  }
-
-  .creator-status {
-    font-size: 14px;
-  }
-
-  .creator-profile {
-    gap: 15px;
-  }
-
-  .stat-primary {
-    font-size: 18px;
-  }
-
-  .stat-secondary {
-    font-size: 14px;
-  }
-
-  .creator-bio {
-    font-size: 16px;
-    line-height: 20px;
-  }
-
-  .creator-stats {
-    gap: 20px;
-  }
-}
-
-@media (max-width: 1200px) {
   .fundraiser-content {
     flex-direction: column;
     gap: 30px;
@@ -806,12 +661,16 @@
     gap: 15px;
   }
 
-  .metadata-item {
+  .metadata-item1 {
     justify-content: center;
   }
 
   .metadata-item p {
     font-size: 16px;
+  }
+
+  .metadata-item2 {
+    justify-content: left;
   }
 
   .amount,
@@ -889,25 +748,4 @@
     font-size: 20px;
     padding: 18px 36px;
   }
-
-  .creator-heading {
-      font-size: 20px;
-    }
-
-    .creator-avatar {
-      width: 60px;
-      height: 60px;
-    }
-
-    .creator-fullname {
-      font-size: 18px;
-    }
-
-    .stat-primary {
-      font-size: 16px;
-    }
-
-    .stat-secondary {
-      font-size: 12px;
-    }
 }

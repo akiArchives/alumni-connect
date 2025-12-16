@@ -82,7 +82,7 @@ const FundraiserForm = () => {
     lastName: user?.last_name || "",
     organization: "",
     idNumber: user?.id_num || "",
-    program: "",
+    program: user?.program_code || "",
     yearGraduated: user?.year_grad ? String(user.year_grad) : "",
     email: user?.email || "",
     contactNo: "",

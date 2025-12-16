@@ -9,21 +9,10 @@ import { fetchUser } from "../api/fetchUser";
 import { Login } from "../api/login";
 import { Logout } from "../api/logout";
 import { Signup } from "../api/signup";
-import type { LoginFormProps, SignupFormProps } from "../auth_Props";
+import type { LoginFormProps, SignupFormProps, User } from "../auth_Props";
 import { RefreshToken } from "../api/refreshTokens";
 
-interface User {
-  name: string;
-  status: "unverified" | "verified" | "admin";
-  is_admin: boolean;
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  id_num?: string;
-  year_grad?: string;
-  program_code?: string;
-  date_created?: string;
-}
+export type { User };
 
 interface AuthContextType {
   user: User | null;
@@ -61,15 +50,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
     }
 
-    // Run immediately on mount
     init();
 
-    // Set interval to run every 20 minutes (20 * 60 * 1000 ms)
     const intervalId = setInterval(() => {
       init();
     }, 20 * 60 * 1000);
 
-    // Clear interval on unmount
     return () => clearInterval(intervalId);
   }, []);
 

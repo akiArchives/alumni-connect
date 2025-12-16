@@ -123,6 +123,18 @@ def get_fundraiser(fundraiser_id):
         traceback.print_exc()
         return jsonify({'error': str(e), 'status': 'error'}), 500
 
+@fundraisers_bp.route('/fundraisers/<fundraiser_id>/donations', methods=['GET'])
+def get_fundraiser_donations(fundraiser_id):
+    """Get all donations for a specific fundraiser"""
+    try:
+        donations = Fundraiser.get_donations(fundraiser_id)
+        return jsonify({'donations': donations, 'status': 'success'}), 200
+    except Exception as e:
+        print(f"ERROR in get_fundraiser_donations:")
+        print(f"Error: {e}")
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'status': 'error'}), 500
+
 # Updated to handle file uploads from the multi-step form
 # Requires authentication and verified account
 @fundraisers_bp.route('/fundraisers', methods=['POST'])
