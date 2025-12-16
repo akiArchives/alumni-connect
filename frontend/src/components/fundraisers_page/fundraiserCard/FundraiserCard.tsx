@@ -24,7 +24,7 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
   return (
     <>
       <div
-        className="flex flex-col featured-card gap-2 border border-gray-300 rounded-lg overflow-hidden shadow-md h-full w-full"
+        className="flex flex-col featured-card gap-2 border border-gray-300 rounded-lg overflow-hidden shadow-md w-full"
         onClick={handleCardClick}
         role="button"
         tabIndex={0}
@@ -34,7 +34,7 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
           }
         }}
       >
-        <div className="rounded-t-lg overflow-hidden h-[60%] ">
+        <div className="rounded-t-lg overflow-hidden h-48 shrink-0">
           <img
             src={fundraiser.image || "/images/Placeholder Alt..png"}
             alt={"image of " + fundraiser.title}
