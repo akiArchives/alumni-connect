@@ -6,12 +6,15 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { DonationFormData } from "../../types/DonationForm";
 import { createDonation } from "../../services/api";
+import { useAuth } from "../../Auth/auth_lib/context/auth_context";
+import IconButton from "../../assets/Icon_Button.svg";
 
 interface DonationFormProps {
   fundraiserId: string;
 }
 
 const DonationForm = ({ fundraiserId }: DonationFormProps) => {
+  const { user } = useAuth()
   const navigate = useNavigate();
   const storageKey = `donation_form_${fundraiserId}`;
 
@@ -184,8 +187,52 @@ const DonationForm = ({ fundraiserId }: DonationFormProps) => {
     navigate(`/fundraiser/${fundraiserId}`);
   };
 
+  if (user?.is_admin) {
+    return(
+      <>
+      <div className="flex flex-col w-full md:w-[47%] mx-auto">
+      
+      <div>
+        <h1 className="text-2xl text-center font-bold m-4">DONATION FORM</h1>
+  <div className=" flex flex-col w-full bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+        <div className="">
+          <div className="flex flex-row justify-center">
+            {/* Alert Icon */}
+            <div className="w-[60%] flex flex-row">
+              <div className=" content-center">
+                <div className="self-center">
+                  <img src={IconButton} alt="Alert" className="h-6 w-6 " />
+                </div>
+              </div>
+              {/* Alert Message */}
+              <div className="ml-3 flex-1">
+                <p className="text-base text-red-800">Admins are not allowed to donate</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Back Button */}
+        <div className="flex justify-end">
+          <button
+            onClick={() => navigate("/home")}
+            className="bg-[#9E2A2B] hover:bg-[#c55052] text-white font-medium py-2 px-6 rounded-md transition duration-200 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+          >
+            Back
+          </button>
+        </div>
+
+        {/* Additional Info (Optional) TO DO: add other info and option to resend verification email */}
+      </div>
+      </div>
+    </div>
+      </>
+    )
+  }
+
   return (
     <div className="flex flex-col w-full md:w-[47%] mx-auto">
+      
       <div>
         <h1 className="text-2xl text-center font-bold m-4">DONATION FORM</h1>
 
