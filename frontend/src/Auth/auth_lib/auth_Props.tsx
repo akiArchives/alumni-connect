@@ -39,5 +39,5 @@ export interface User {
   program_code: string;
   status: "unverified" | "verified" | "admin";
   is_admin: boolean;
-  date_created: string;
+  date_created: Date;
 }

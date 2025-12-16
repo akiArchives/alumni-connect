@@ -57,7 +57,14 @@ export function ProfileCard() {
             </p>
             <p className="mb-3 text-lg text-black">
               DATE CREATED:{" "}
-              <strong className="text-lg">{user.date_created}</strong>
+              <strong className="text-lg">{new Date(user.date_created).toLocaleString("en-US", {
+                  month: "2-digit",
+                  day: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })}</strong>
             </p>
           </div>
         </div>
