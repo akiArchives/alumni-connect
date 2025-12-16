@@ -53,7 +53,7 @@ class Config:
     PAYMAYA_SECRET_KEY = os.getenv('PAYMAYA_SECRET_KEY')
     PAYMAYA_SANDBOX = os.getenv('PAYMAYA_SANDBOX', 'true').lower() in ('true', '1', 'yes')
     PAYMAYA_API_URL = os.getenv('PAYMAYA_API_URL', 'https://pg-sandbox.paymaya.com')
-    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5000')
 
 class DevelopmentConfig(Config):
     """Development configuration"""

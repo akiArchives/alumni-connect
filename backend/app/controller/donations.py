@@ -102,7 +102,7 @@ def create_donation():
             return jsonify({'success': False, 'error': 'Failed to create donation record'}), 500
         
         # Create PayMaya checkout
-        frontend_url = current_app.config.get('FRONTEND_URL', 'http://localhost:5173')
+        frontend_url = current_app.config.get('FRONTEND_URL', 'http://localhost:5000')
         
         checkout_result = PayMayaService.create_checkout(
             donation_id=donation.donation_id,
