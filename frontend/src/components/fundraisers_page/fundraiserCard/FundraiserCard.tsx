@@ -46,7 +46,7 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
         </div>
         <div className="px-4 py-1 flex flex-col gap-1 grow">
           <div className="text-start ">
-            <h2 className={`leading-7 ${small ? "h2-small" : ""}`}>
+            <h2 className={`leading-5 ${small ? "h2-small" : ""}`}>
               {fundraiser.title}
             </h2>
             <p className={`leading-[22px] ${small ? "p-small" : ""}`}>
@@ -78,11 +78,11 @@ const FundraiserCard = ({ fundraiser, small }: CardProps) => {
         <div className="mt-auto">
           <div
             className={`w-full overflow-hidden rounded-b-lg h-3 ${
-              isDurationBased ? "bg-[#E0E0E0]" : "bg-[#D37F7F]"
+              isDurationBased ? "bg-[#E0E0E0]" : "bg-[#E0E0E0]"
             }`}
           >
             <div
-              className={`h-3 rounded-bl-lg ${isDurationBased ? "bg-[#F9A825]" : "bg-[#800000]"}`}
+              className={`h-3 rounded-bl-lg ${isDurationBased ? "bg-[#F9A825]" : "bg-[#9e2a2b]"}`}
               style={{ width: `${calculateProgress(fundraiser)}%` }}
             />
           </div>

@@ -12,7 +12,7 @@ function ProfilePage () {
         return(
             <>
             <Header />
-            <div className="p-5">
+            <div className="w-[90%] mx-auto flex flex-col flex-grow py-[41px]">
                 <div className="mb-5 px-10 flex justify-between">
                     <h1 className="font-bold text-4xl">USER PROFILE</h1>
                     {user.status !== "admin" ? (

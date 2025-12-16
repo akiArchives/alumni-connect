@@ -12,6 +12,7 @@
   z-index: 1000;
   width: 100%;
   box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .content {
@@ -165,106 +166,22 @@
 
 /* Logout button uses same visual style as login but without text */
 .logout-button {
-  padding: 6px 8px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  background: transparent;
+}
+
+.logout-button:hover {
+  background: transparent;
+  box-shadow: none;
 }
 
 .logout-icon {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   color: #9E2A2B;
-}
-
-/* Hamburger button uses same visual style as login button */
-.hamburger-button {
-  padding: 6px 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hamburger-icon {
-  width: 18px;
-  height: 18px;
-  color: #9E2A2B;
-  transition: transform 0.3s ease;
-}
-
-.hamburger-icon.rotate-open {
-  transform: rotate(90deg);
-}
-
-/* Menu container for positioning dropdown */
-.menu-container {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown menu styling */
-.dropdown-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  margin-top: 8px;
-  min-width: 200px;
-  z-index: 1001;
-  overflow: hidden;
-  border: 1px solid #e0e0e0;
-}
-
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: 12px 16px;
-  background: none;
-  border: none;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  color: #333;
-  gap: 8px;
-}
-
-.dropdown-item:hover {
-  background-color: #f5f5f5;
-}
-
-.dropdown-item:active {
-  background-color: #e8e8e8;
-}
-
-.create-fundraiser-item {
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.logout-item {
-  color: #9E2A2B;
-  font-weight: 600;
-}
-
-.logout-item:hover {
-  background-color: #fff0f0;
-}
-
-.dropdown-item-text {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dropdown-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
 }
 
 .login-text {
