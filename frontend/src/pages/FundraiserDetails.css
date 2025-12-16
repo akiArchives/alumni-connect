@@ -55,6 +55,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 2px solid #AAA;
+  border-radius: 24px;
   background: #EEE;
   position: relative;
   display: flex;
@@ -216,7 +217,7 @@
 .amount {
   color: #CA4A4A;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 10px;
   margin: 0;
@@ -234,7 +235,7 @@
 .count {
   color: #282828;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 10px;
   margin: 0;
@@ -257,9 +258,15 @@
 }
 
 .donation-item {
+  width: fit-content;
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  align-items: stretch;
+}
+
+.donation-item svg,
+.donation-item img {
+  align-self: flex-start;
 }
 
 .donation-info {
@@ -302,9 +309,12 @@
 .donation-date {
   color: #767676;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  display: flex;
+  
   font-size: 12px;
   font-weight: 400;
   margin: 0;
+  margin-top: auto;
 }
 
 .donators-heading {
@@ -321,6 +331,12 @@
   flex-direction: column;
   gap: 25px;
   margin-top: 20px;
+}
+
+.donations-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
 }
 
 .donate-section {
@@ -409,7 +425,7 @@
 .fundraiser-nav {
   display: flex;
   gap: 78px;
-  border-bottom: 3px solid #FAFAFA;
+  padding: 0px;
 }
 
 .nav-tab {
@@ -500,18 +516,21 @@
 .updates-content {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 20px;
   margin-top: 20px;
+  align-items: left;
 }
 
 .update-card {
+  width: 67%;
   display: flex;
-  padding: 45px 57px;
+  padding: 30px 30px;
   flex-direction: column;
-  gap: 42px;
+  gap: 20px;
   border-radius: 10px;
   border: 1px solid #767676;
   background: #FAFAFA;
+  justify-content: center;
 }
 
 .update-header {
@@ -521,10 +540,10 @@
 }
 
 .update-title {
-  color: #282828;
+  color: #9e2a2b;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 38px;
-  font-weight: 500;
+  font-size: 22px;
+  font-weight: 700;
   line-height: 18px;
   margin: 0;
 }
@@ -532,32 +551,40 @@
 .update-date {
   color: #000;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 400;
-  line-height: 18px;
+  line-height: 16px;
   margin: 0;
 }
 
 .update-divider {
   width: 100%;
   height: 1px;
-  background: #767676;
+  background: #fafafa;
+}
+
+.update-carousel-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .update-carousel {
-  height: 291px;
+  height: min-content;
+  width: fit-content;
   border: 2px solid #AAA;
   background: #EEE;
   position: relative;
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
 .update-carousel-content {
-  width: 100%;
-  height: 100%;
+  width: 70%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -565,9 +592,10 @@
 }
 
 .update-carousel-content .carousel-image {
-  width: 100%;
-  height: 100%;
+  width: fit-content;
   object-fit: cover;
+  align-items: center;
+  justify-content: center;
 }
 
 .update-carousel .carousel-btn {
@@ -592,9 +620,9 @@
 .update-text {
   color: #282828;
   font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 400;
-  line-height: 23px;
+  line-height: 16px;
   margin: 0;
 }
 
@@ -624,13 +652,16 @@
 
   .fundraiser-right {
     width: 100%;
-    max-width: 600px;
     margin: 0 auto;
   }
 
   .fundraiser-metadata {
     flex-wrap: wrap;
     gap: 20px;
+  }
+
+  .donations-list {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -721,6 +752,10 @@
   .description-text {
     font-size: 16px;
     line-height: 20px;
+  }
+
+  .donations-list {
+    grid-template-columns: 1fr;
   }
 }
 

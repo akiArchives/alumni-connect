@@ -298,7 +298,7 @@ function FundraiserDetailPage() {
 
           <div className="fundraiser-nav">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-6 w-20 bg-gray-200 rounded"></div>
+              <div key={i} className="h-3 w-20 bg-gray-200 rounded"></div>
             ))}
           </div>
 
@@ -614,9 +614,9 @@ function FundraiserDetailPage() {
                             {new Date(update.created_at).toLocaleDateString()}
                           </p>
                         </div>
-                        <div className="update-divider"></div>
                         {updateImages.length > 0 && (
-                          <div className="update-carousel">
+                          <div className="update-carousel-container">
+                            <div className="update-carousel">
                             <button
                               className="carousel-btn carousel-prev"
                               onClick={() =>
@@ -712,6 +712,8 @@ function FundraiserDetailPage() {
                               ))}
                             </div>
                           </div>
+                          </div>
+                          
                         )}
                         <p className="update-text">{update.content}</p>
                       </div>
@@ -726,7 +728,7 @@ function FundraiserDetailPage() {
             {activeTab === "donators" && (
               <div className="donators-content ">
                 {donations.length > 0 ? (
-                  <div className="donations-list flex flex-col gap-4">
+                  <div className="donations-list">
                     {donations.map((donation, index) => {
                       const displayName = donation.is_anonymous
                         ? "Anonymous"
