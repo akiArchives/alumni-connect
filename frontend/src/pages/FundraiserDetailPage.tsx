@@ -15,6 +15,9 @@ import { useAuth } from "../Auth/auth_lib/context/auth_context";
 import ApproveFundraiser from "./ApproveFundraiser";
 import FundraiserDetail from "../components/User Dashboard/FundraiserDetail";
 import type { FundraiserUI } from "../components/User Dashboard/types";
+import localFireDepartmentIcon from "../assets/local_fire_department_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg";
+import editorChoiceIcon from "../assets/editor_choice_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg";
+import searchActivityIcon from "../assets/search_activity_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg";
 
 // Helper function to get proper image URL
 const getImageUrl = (filePath: string): string => {
@@ -202,6 +205,39 @@ function FundraiserDetailPage() {
     user.email &&
     user.email === fundraiser.organizer_email;
 
+  const renderDonationIcon = (label: string) => {
+    const lowerLabel = label.toLowerCase();
+    if (lowerLabel.includes("top")) {
+      return (
+        <img
+          src={localFireDepartmentIcon}
+          alt="Top Donation"
+          width="37"
+          height="37"
+          color="#f0a223"></img>
+      );
+    } else if (lowerLabel.includes("first")) {
+      return (
+        <img
+          src={editorChoiceIcon}
+          alt="First Donation"
+          width="37"
+          height="37">
+            
+          </img>
+      );
+    } else {
+      return (
+        <img
+          src={searchActivityIcon}
+          alt="Recent Donation"
+          width="37"
+          height="37"
+        />
+      );
+    }
+  };
+
   return (
     <>
       <div className="fixed top-0 w-full z-50 ">
@@ -282,12 +318,12 @@ function FundraiserDetailPage() {
           Error: {error}
         </div>
       ) : (
-        <div className="fundraiser-page">
+        <div className="fundraiser-page ">
           <div className="fundraiser-header-section pt-10">
             <div className="flex items-center gap-4 justify-center flex-wrap">
               <h1 className="fundraiser-title">{title}</h1>
               {isFinished && (
-                <span className="status-badge finished">
+                <span className="status-badge finished ">
                   {isGoalBased && raised >= goal ? "Goal Reached" : "Ended"}
                 </span>
               )}
@@ -459,22 +495,7 @@ function FundraiserDetailPage() {
 
                     return (
                       <div key={uniqueKey} className="donation-item">
-                        <svg
-                          width="37"
-                          height="37"
-                          viewBox="0 0 44 44"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M30.25 23.3749C35.915 18.2233 41.25 13.4016 41.25 9.25825C41.25 5.86659 38.5917 3.20825 35.2 3.20825C33.2933 3.20825 31.4417 4.10659 30.25 5.49992C29.04 4.10659 27.2067 3.20825 25.3 3.20825C21.9083 3.20825 19.25 5.86659 19.25 9.25825C19.25 13.4016 24.585 18.2233 30.25 23.3749ZM25.3 6.87492C26.1067 6.87492 26.9317 7.25992 27.4633 7.88325L30.25 11.1649L33.0367 7.88325C33.5683 7.25992 34.3933 6.87492 35.2 6.87492C36.5567 6.87492 37.5833 7.90159 37.5833 9.25825C37.5833 11.3116 33.8433 15.0699 30.25 18.4066C26.6567 15.0699 22.9167 11.2933 22.9167 9.25825C22.9167 7.90159 23.9433 6.87492 25.3 6.87492Z"
-                            fill="#282828"
-                          />
-                          <path
-                            d="M35.75 28.8749H32.0833C32.0833 26.6749 30.7083 24.6949 28.655 23.9249L17.3617 19.7083H2.75V39.8749H13.75V37.2349L26.5833 40.7916L41.25 36.2083V34.3749C41.25 31.3316 38.7933 28.8749 35.75 28.8749ZM6.41667 36.2083V23.3749H10.0833V36.2083H6.41667ZM26.5283 36.9599L13.75 33.4216V23.3749H16.7017L27.3717 27.3533C27.995 27.5916 28.4167 28.1966 28.4167 28.8749C28.4167 28.8749 24.7683 28.7833 24.2 28.5999L19.8367 27.1516L18.6817 30.6349L23.045 32.0833C23.98 32.3949 24.9517 32.5599 25.9417 32.5599H35.75C36.465 32.5599 37.1067 32.9816 37.4 33.5866L26.5283 36.9599Z"
-                            fill="#282828"
-                          />
-                        </svg>
+                        {renderDonationIcon(donation.label)}
                         <div className="donation-info">
                           <p className="donor-name">{displayName}</p>
                           <p className="donation-amount">
@@ -573,7 +594,6 @@ function FundraiserDetailPage() {
             {activeTab === "about" && (
               <>
                 <div className="description-section">
-                  <h3 className="description-heading">DESCRIPTION</h3>
                   <p className="description-text">{description}</p>
                 </div>
               </>
@@ -704,8 +724,7 @@ function FundraiserDetailPage() {
             )}
 
             {activeTab === "donators" && (
-              <div className="donators-content">
-                <h3 className="donators-heading">DONATORS</h3>
+              <div className="donators-content ">
                 {donations.length > 0 ? (
                   <div className="donations-list flex flex-col gap-4">
                     {donations.map((donation, index) => {

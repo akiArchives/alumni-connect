@@ -87,7 +87,7 @@ const HomePageContent = () => {
             <div className="h-4 bg-gray-300 rounded w-full max-w-2xl"></div>
             <div className="flex flex-col sm:flex-row gap-4 w-full mt-6">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-32 bg-white rounded-lg w-full sm:w-1/3"></div>
+                <div key={i} className="h-32 bg-gray-200 rounded-lg w-full sm:w-1/3"></div>
               ))}
             </div>
           </div>
