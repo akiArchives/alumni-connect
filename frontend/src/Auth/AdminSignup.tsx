@@ -14,7 +14,7 @@ function AdminSignUp() {
     last_name: "",
     id_num: "",
     year_grad: "1969",
-    program_code: "",
+    program_code: "Administrator",
     email: "",
     password: "",
     password2: "",
@@ -52,7 +52,7 @@ function AdminSignUp() {
         return;
       } else {
         reset();
-        showToast("success", "Signed up successfully! You are now n admin!");
+        showToast("success", "Signed up successfully! You are now an admin!");
         setLoading(false);
         navigate("/signup/success");
       }

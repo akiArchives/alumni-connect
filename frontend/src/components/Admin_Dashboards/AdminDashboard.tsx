@@ -778,6 +778,7 @@ const AdminDashboard: React.FC = () => {
                     />
                   </th>
                   <th className="py-2">Anonymous</th>
+                  <th className="py-2">Hide Amount</th>
                   <th className="py-2">Organization</th>
                 </tr>
               </thead>
@@ -785,20 +786,24 @@ const AdminDashboard: React.FC = () => {
                 {paginatedDonations.map((d) => (
                   <tr key={d.donation_id} className="border-b">
                     <td className="py-2">
-                      {d.is_anonymous
-                        ? "Anonymous"
-                        : `${d.first_name} ${d.last_name}`}
+                      {`${d.first_name} ${d.last_name}`}
                     </td>
                     <td className="py-2">{d.fundraiser_title}</td>
                     <td className="py-2">
-                      {d.hide_amount
-                        ? "Hidden"
-                        : `₱${Number(d.amount || 0).toFixed(2)}`}
+                      {`₱${Number(d.amount || 0).toFixed(2)}`}
                     </td>
                     <td className="py-2">
-                      {new Date(d.created_at).toLocaleDateString()}
+                      {new Date(d.created_at).toLocaleString("en-US", {
+                        month: "2-digit",
+                        day: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                      })}
                     </td>
                     <td className="py-2">{d.is_anonymous ? "Yes" : "No"}</td>
+                    <td className="py-2">{d.hide_amount ? "Yes" : "No"}</td>
                     <td className="py-2">{d.organization || "N/A"}</td>
                   </tr>
                 ))}
