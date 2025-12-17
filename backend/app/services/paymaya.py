@@ -4,6 +4,7 @@ Handles checkout creation and webhook processing
 """
 import requests
 import base64
+import uuid
 from flask import current_app
 from typing import Dict, Optional
 
@@ -32,7 +33,8 @@ class PayMayaService:
         fundraiser_title: str,
         success_url: str,
         failure_url: str,
-        cancel_url: str
+        cancel_url: str,
+        reference_number: str = None
     ) -> Dict:
         """
         Create a PayMaya checkout session
@@ -87,7 +89,7 @@ class PayMayaService:
                 "failure": failure_url,
                 "cancel": cancel_url
             },
-            "requestReferenceNumber": donation_id,
+            "requestReferenceNumber": reference_number or str(uuid.uuid4()),
             "metadata": {
                 "donation_id": donation_id
             }
