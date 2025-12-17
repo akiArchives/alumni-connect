@@ -50,6 +50,15 @@ const HomePageContent = () => {
           completed: f.fundraiser_status === "completed",
         }));
 
+        console.log("API Response:", fundraisersResponse); // DEBUG
+        console.log("Normalized Fundraisers:", normalizedFundraisers); // DEBUG
+        console.log(
+          "Completed fundraisers:",
+          normalizedFundraisers.filter(
+            (f: Fundraiser) => f.fundraiser_status === "completed"
+          )
+        ); // DEBUG
+
         setFundraisers(normalizedFundraisers);
         setUser(userData || null);
       } catch (err) {
@@ -87,7 +96,10 @@ const HomePageContent = () => {
             <div className="h-4 bg-gray-300 rounded w-full max-w-2xl"></div>
             <div className="flex flex-col sm:flex-row gap-4 w-full mt-6">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-32 bg-gray-200 rounded-lg w-full sm:w-1/3"></div>
+                <div
+                  key={i}
+                  className="h-32 bg-gray-200 rounded-lg w-full sm:w-1/3"
+                ></div>
               ))}
             </div>
           </div>
@@ -135,31 +147,31 @@ const HomePageContent = () => {
       <HomeHeroSection />
       <AboutSection />
       <QuickTutorial />
-      
+
       <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
-      <div className="mb-4">
-        <h1 className="text-center text-3xl font-bold text-[#9e2a2b]">
-          Be Part of the Impact
-        </h1>
-        {user ? (
-          <p className="text-center text-lg mt-2 text-gray-700">
-            Welcome back, {user.logged_in_as}! Explore the latest fundraisers
-          </p>
-        ) : (
-          <p className="text-center text-lg mt-2">
-            Join us today to start making a difference!
-          </p>
-        )}
-      </div>
-      <div id="featured-fundraisers" className="scroll-mt-28">
-        <FeaturedFundraisers fundraiser={fundraiserData} />
-      </div>
-      <div>
-        <FundraiserUpdates />
-      </div>
-      <div>
-        <CompletedFundraisers fundraiser={fundraiserData} />
-      </div>
+        <div className="mb-4">
+          <h1 className="text-center text-3xl font-bold text-[#9e2a2b]">
+            Be Part of the Impact
+          </h1>
+          {user ? (
+            <p className="text-center text-lg mt-2 text-gray-700">
+              Welcome back, {user.logged_in_as}! Explore the latest fundraisers
+            </p>
+          ) : (
+            <p className="text-center text-lg mt-2">
+              Join us today to start making a difference!
+            </p>
+          )}
+        </div>
+        <div id="featured-fundraisers" className="scroll-mt-28">
+          <FeaturedFundraisers fundraiser={fundraiserData} />
+        </div>
+        <div>
+          <FundraiserUpdates />
+        </div>
+        <div>
+          <CompletedFundraisers fundraiser={fundraiserData} />
+        </div>
       </div>
     </>
   );

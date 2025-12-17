@@ -9,7 +9,7 @@ const CompletedFundraisers = ({ fundraiser }: CompletedProp) => {
   console.log("Total fundraisers:", fundraiser.length); // DEBUG
 
   const filteredFundraisers = fundraiser
-    .filter((fundraiser) => fundraiser.completed)
+    .filter((fundraiser) => fundraiser.fundraiser_status === "completed")
     .slice(0, 2);
 
   console.log("Filtered completed:", filteredFundraisers); // DEBUG
