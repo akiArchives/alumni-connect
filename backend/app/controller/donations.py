@@ -5,6 +5,7 @@ from app.models.donation import Donation
 from app.models.fundraiser import Fundraiser
 from app.services.paymaya import PayMayaService
 import traceback
+import uuid
 
 donations_bp = Blueprint('donations', __name__)
 
@@ -101,6 +102,9 @@ def create_donation():
         if not donation:
             return jsonify({'success': False, 'error': 'Failed to create donation record'}), 500
         
+        # Generate PayMaya reference number
+        reference_number = str(uuid.uuid4())
+        
         # Create PayMaya checkout
         frontend_url = current_app.config.get('FRONTEND_URL', 'http://localhost:5000')
         
@@ -112,7 +116,8 @@ def create_donation():
             fundraiser_title=fundraiser.title,
             success_url=f"{frontend_url}/donation/success?donation_id={donation.donation_id}",
             failure_url=f"{frontend_url}/donation/failure?donation_id={donation.donation_id}",
-            cancel_url=f"{frontend_url}/fundraiser/{fundraiser_id}/donate"
+            cancel_url=f"{frontend_url}/fundraiser/{fundraiser_id}/donate",
+            reference_number=reference_number
         )
         
         if not checkout_result.get('success'):
@@ -127,11 +132,12 @@ def create_donation():
         
         checkout_data = checkout_result['data']
         
-        # Update donation with PayMaya checkout ID
+        # Update donation with PayMaya checkout ID and reference number
         donation.update_status(
             status='pending',
             paymaya_checkout_id=checkout_data.get('checkoutId')
         )
+        donation.update_reference_number(reference_number)
         
         # PayMaya returns the checkout URL in the 'redirectUrl' field
         checkout_url = checkout_data.get('redirectUrl')
@@ -141,6 +147,7 @@ def create_donation():
             'donation_id': donation.donation_id,
             'checkout_url': checkout_url,
             'checkout_id': checkout_data.get('checkoutId'),
+            'reference_number': reference_number,
             'message': 'Donation record created, redirecting to payment'
         }), 201
         

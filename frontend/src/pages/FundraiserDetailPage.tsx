@@ -196,8 +196,6 @@ function FundraiserDetailPage() {
     }
   };
 
-
-
   if (fundraiser?.approval_status == "unapproved" && user?.status !== "admin") {
     return <Navigate to={"/home"} replace />;
   }
@@ -459,12 +457,14 @@ function FundraiserDetailPage() {
                 {displayDonations.length > 0 ? (
                   displayDonations.map((donation, index) => {
                     const uniqueKey = `${donation.name}-${donation.amount}-${donation.label}-${index}`;
-                    const displayName = donation.is_anonymous
-                      ? "Anonymous"
-                      : donation.name;
-                    const displayAmount = donation.hide_amount
-                      ? "Amount Hidden"
-                      : `PHP ${donation.amount.toLocaleString()}`;
+                    const displayName =
+                      donation.is_anonymous && !isCreator
+                        ? "Anonymous"
+                        : donation.name;
+                    const displayAmount =
+                      donation.hide_amount && !isCreator
+                        ? "Amount Hidden"
+                        : `PHP ${donation.amount.toLocaleString()}`;
 
                     return (
                       <div key={uniqueKey} className="donation-item">
@@ -718,12 +718,14 @@ function FundraiserDetailPage() {
                 {donations.length > 0 ? (
                   <div className="donations-list flex flex-col gap-4">
                     {donations.map((donation, index) => {
-                      const displayName = donation.is_anonymous
-                        ? "Anonymous"
-                        : donation.name;
-                      const displayAmount = donation.hide_amount
-                        ? "Amount Hidden"
-                        : `PHP ${donation.amount.toLocaleString()}`;
+                      const displayName =
+                        donation.is_anonymous && !isCreator
+                          ? "Anonymous"
+                          : donation.name;
+                      const displayAmount =
+                        donation.hide_amount && !isCreator
+                          ? "Amount Hidden"
+                          : `PHP ${donation.amount.toLocaleString()}`;
                       return (
                         <div key={index} className="donation-item">
                           <svg
