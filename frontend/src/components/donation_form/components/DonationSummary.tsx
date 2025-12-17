@@ -1,23 +1,25 @@
-import avatar from "../../../assets/Avatar.svg";
 import type { DonationFormData } from "../../../types/DonationForm";
 
 interface DonationSummaryProps {
   formData: DonationFormData;
+  fundraiserName: string;
+  organizerName: string;
 }
 
-const DonationSummary = ({ formData }: DonationSummaryProps) => {
+const DonationSummary = ({
+  formData,
+  fundraiserName,
+  organizerName,
+}: DonationSummaryProps) => {
   return (
     <>
       <div className="flex flex-col gap-4">
         <div className="flex flex-row gap-2">
-          <div>
-            <img src={avatar} alt="" />
-          </div>
           <div className="flex-col">
             <div className="font-semibold text-[#800000] text-lg">
-              Name of Fundraiser
+              {fundraiserName}
             </div>
-            <div>Name of Organizer/ Affiliation</div>
+            <div>{organizerName}</div>
           </div>
         </div>
         <div className="flex flex-col gap-2">

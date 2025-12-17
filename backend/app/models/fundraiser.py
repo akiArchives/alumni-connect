@@ -162,12 +162,13 @@ class Fundraiser:
             fundraiser.anonymous_donations_count = stats_result['anonymous_donations_count']
             fundraiser.anonymous_donations_amount = float(stats_result['anonymous_donations_amount'] or 0)
 
-        # Base query for specific donations (not anonymous)
+        # Base query for specific donations (include anonymous for creator to see)
         donation_base_query = """
-            SELECT dr.first_name, dr.last_name, dn.amount AS donated_amount, dn.created_at AS donated_at
+            SELECT dr.first_name, dr.last_name, dn.amount AS donated_amount, dn.created_at AS donated_at, 
+                   dn.is_anonymous, dn.hide_amount
             FROM donations dn
             JOIN donors dr ON dn.donor_id = dr.donor_id
-            WHERE dn.fundraiser_id = %s AND dn.is_anonymous = FALSE AND dn.status = 'completed'
+            WHERE dn.fundraiser_id = %s AND dn.status = 'completed'
         """
 
         # Find top donation
@@ -232,7 +233,14 @@ class Fundraiser:
         first_name = donation_row.get('first_name', '') or ''
         last_name = donation_row.get('last_name', '') or ''
         name = f"{first_name} {last_name}".strip()
-        return {"name": name, "amount": float(donation_row['donated_amount']), "label": label, "donated_at": donation_row['donated_at'].isoformat()}
+        return {
+            "name": name, 
+            "amount": float(donation_row['donated_amount']), 
+            "label": label, 
+            "donated_at": donation_row['donated_at'].isoformat(),
+            "is_anonymous": donation_row.get('is_anonymous', False),
+            "hide_amount": donation_row.get('hide_amount', False)
+        }
     @classmethod
     def find_all(cls, limit: int = 20, offset: int = 0) -> List['Fundraiser']:
         """Get all fundraisers with pagination"""
