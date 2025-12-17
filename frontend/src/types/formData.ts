@@ -11,7 +11,7 @@ export interface FormData {
 
   // Step 2: Fundraiser Details
   fundraiserTitle: string;
-  fundraiserType: 'goal' | 'duration' | '';
+  fundraiserType: 'goal' | 'duration';
   targetAmount: string;
   targetDate: string;
   description: string;

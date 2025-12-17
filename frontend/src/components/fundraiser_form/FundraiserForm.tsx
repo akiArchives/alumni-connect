@@ -88,7 +88,7 @@ const FundraiserForm = () => {
     contactNo: "",
     // Step 2
     fundraiserTitle: "",
-    fundraiserType: "",
+    fundraiserType: "goal",
     targetAmount: "",
     targetDate: "",
     description: "",
