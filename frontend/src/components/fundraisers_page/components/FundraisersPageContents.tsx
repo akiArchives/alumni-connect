@@ -3,8 +3,6 @@ import FundraiserCard from "../fundraiserCard/FundraiserCard";
 import type { Fundraiser } from "../../../types/fundraiser";
 import { getPublicFundraisers } from "../../../services/api";
 import "../FundraisersPage.css";
-import LargeCard from "./LargeCard";
-import ScrollSection from "./ScrollSection";
 import PaginationSection from "./PaginationSection";
 
 const FundraisersPageContents = () => {
@@ -63,19 +61,9 @@ const FundraisersPageContents = () => {
           <div className="h-9 w-64 bg-gray-200 rounded mb-4"></div>
           <div className="h-5 w-full max-w-3xl bg-gray-200 rounded"></div>
         </div>
-        <div className="w-full flex flex-col gap-4">
-          <div className="w-full">
-            <div className="w-full h-[400px] bg-gray-200 rounded-xl"></div>
-          </div>
-          <div className="flex w-full p-2.5 flex-row gap-4 overflow-hidden">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex-1 min-w-[250px] h-[200px] bg-gray-200 rounded-xl"></div>
-            ))}
-          </div>
-        </div>
         <hr className="border-t"></hr>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-[15px] p-4">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
             <div key={i} className="h-[350px] bg-gray-200 rounded-xl flex flex-col p-4 gap-3">
               <div className="w-full h-40 bg-gray-300 rounded-lg"></div>
               <div className="w-3/4 h-6 bg-gray-300 rounded"></div>
@@ -114,31 +102,12 @@ const FundraisersPageContents = () => {
     <div className="flex flex-col mx-auto px-4 gap-y-[31px] py-[41px] md:w-full md:px-[30px]">
       <div className="w-full">
         <h1 className="px-4 text-3xl font-bold text-center mb-4">Alumni Fundraisers</h1>
-        <p className="text-lg text-gray-700 max-w-3xl mx-auto">
+        <p className="text-center text-lg text-gray-700 max-w-3xl mx-auto">
           Help others by donating to their fundraiser, or start one for a cause you care about.
         </p>
       </div>
-      <div className="w-full flex flex-col gap-1rem">
-        {/* Only show featured section if there's at least one fundraiser */}
-        {fundraiserData.length > 0 && (
-          <div className="w-full">
-            <LargeCard>
-              <FundraiserCard fundraiser={fundraiserData[0]} />
-            </LargeCard>
-          </div>
-        )}
-        {/* Only show scroll section if there are more than 1 fundraiser */}
-        {fundraiserData.length > 1 && (
-          <div className="flex w-full p-2.5 flex-row gap-1">
-            {fundraiserData.slice(1, 4).map((fundraiser) => (
-              <ScrollSection key={fundraiser.fundraiser_id}>
-                <FundraiserCard fundraiser={fundraiser} />
-              </ScrollSection>
-            ))}
-          </div>
-        )}
-      </div>
-      <hr className="border-t"></hr>
+
+      <hr className="border-t "></hr>
       <div
         className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-[15px] p-4 min-h-[400px] auto-rows-max transition-opacity duration-300 ${
           isPageTransitioning ? "opacity-0" : "opacity-100"
