@@ -191,6 +191,78 @@
   font-weight: 700;
 }
 
+/* Dropdown menu styles */
+.menu-container {
+  position: relative;
+}
+
+.hamburger-button {
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+.hamburger-icon {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.3s ease;
+}
+
+.hamburger-icon.rotate-open {
+  transform: rotate(90deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  padding: 8px 0;
+  z-index: 1001;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-align: left;
+}
+
+.dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+
+.dropdown-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.dropdown-item-text {
+  color: #333;
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.logout-item:hover {
+  background-color: #fee;
+}
+
+.logout-item .dropdown-item-text {
+  color: #9E2A2B;
+}
+
 @media (max-width: 1024px) {
   .header {
     padding: 10px 30px;
