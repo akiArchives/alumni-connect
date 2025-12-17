@@ -6,7 +6,7 @@ class Donation:
     def __init__(self, donation_id=None, donor_id=None, fundraiser_id=None,
                  amount=None, message=None, is_anonymous=False, hide_amount=False,
                  status='pending', paymaya_transaction_id=None, paymaya_checkout_id=None,
-                 created_at=None, updated_at=None):
+                 paymaya_reference_number=None, created_at=None, updated_at=None):
         self.donation_id = donation_id
         self.donor_id = donor_id
         self.fundraiser_id = fundraiser_id
@@ -17,6 +17,7 @@ class Donation:
         self.status = status
         self.paymaya_transaction_id = paymaya_transaction_id
         self.paymaya_checkout_id = paymaya_checkout_id
+        self.paymaya_reference_number = paymaya_reference_number
         self.created_at = created_at
         self.updated_at = updated_at
     
@@ -146,6 +147,22 @@ class Donation:
         
         return float(data['total']) if data else 0.0
     
+    def update_reference_number(self, reference_number):
+        """Update PayMaya reference number"""
+        conn = get_db()
+        cur = conn.cursor()
+        
+        query = """
+            UPDATE donations 
+            SET paymaya_reference_number = %s, updated_at = CURRENT_TIMESTAMP
+            WHERE donation_id = %s
+        """
+        cur.execute(query, (reference_number, self.donation_id))
+        conn.commit()
+        cur.close()
+        
+        self.paymaya_reference_number = reference_number
+    
     def to_dict(self):
         """Convert donation object to dictionary"""
         return {
@@ -159,6 +176,7 @@ class Donation:
             'status': self.status,
             'paymaya_transaction_id': self.paymaya_transaction_id,
             'paymaya_checkout_id': self.paymaya_checkout_id,
+            'paymaya_reference_number': self.paymaya_reference_number,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }

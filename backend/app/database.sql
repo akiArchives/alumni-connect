@@ -203,6 +203,7 @@ CREATE TABLE IF NOT EXISTS donations (
     ),
     paymaya_transaction_id VARCHAR(255),
     paymaya_checkout_id VARCHAR(255),
+    paymaya_reference_number VARCHAR(36),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
