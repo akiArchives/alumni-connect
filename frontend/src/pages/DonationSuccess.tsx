@@ -6,6 +6,7 @@ const DonationSuccess = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [countdown, setCountdown] = useState(10);
+  const [referenceNumber, setReferenceNumber] = useState<string | null>(null);
   const donationId = searchParams.get("donation_id");
 
   useEffect(() => {
@@ -14,9 +15,13 @@ const DonationSuccess = () => {
       if (!donationId) return;
 
       try {
-        await fetch(`/api/donations/${donationId}/verify`, {
+        const response = await fetch(`/api/donations/${donationId}/verify`, {
           credentials: "include",
         });
+        const data = await response.json();
+        if (data.success && data.donation) {
+          setReferenceNumber(data.donation.paymaya_reference_number);
+        }
       } catch (error) {
         // Silent fail - user already on success page
       }
@@ -62,14 +67,25 @@ const DonationSuccess = () => {
           successfully.
         </p>
 
-        {donationId && (
-          <div className="bg-gray-50 rounded-lg p-4 mb-6">
-            <p className="text-sm text-gray-500 mb-1">Donation ID</p>
-            <p className="font-mono text-sm font-semibold text-gray-800">
-              {donationId}
-            </p>
-          </div>
-        )}
+        <div className="space-y-3 mb-6">
+          {donationId && (
+            <div className="bg-gray-50 rounded-lg p-4">
+              <p className="text-sm text-gray-500 mb-1">Donation ID</p>
+              <p className="font-mono text-sm font-semibold text-gray-800">
+                {donationId}
+              </p>
+            </div>
+          )}
+
+          {referenceNumber && (
+            <div className="bg-gray-50 rounded-lg p-4">
+              <p className="text-sm text-gray-500 mb-1">Reference Number</p>
+              <p className="font-mono text-sm font-semibold text-gray-800">
+                {referenceNumber}
+              </p>
+            </div>
+          )}
+        </div>
 
         <div className="space-y-4">
           <p className="text-sm text-gray-500">
