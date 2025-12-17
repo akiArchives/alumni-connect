@@ -594,13 +594,19 @@ def get_public_fundraisers():
         elif status:
             fundraisers = Fundraiser.find_by_status(status)
         elif approval:
-            fundraisers = Fundraiser.find_by_status('active', approval)
+            # Get both active and completed fundraisers that match approval status
+            active_fundraisers = Fundraiser.find_by_status('active', approval)
+            completed_fundraisers = Fundraiser.find_by_status('completed', approval)
+            fundraisers = active_fundraisers + completed_fundraisers
+            print(f"DEBUG: Found {len(active_fundraisers)} active and {len(completed_fundraisers)} completed fundraisers")
+            for f in completed_fundraisers[:3]:
+                print(f"  Completed: {f.title} - Status: {f.fundraiser_status}")
         else:
             if is_admin:
                 fundraisers = Fundraiser.find_all()
             else:
-                # Non-admins see only approved fundraisers
-                fundraisers = Fundraiser.find_by_status('active', 'approved')
+                # This should rarely be hit now
+                fundraisers = []
 
         return jsonify({
             'fundraisers': [f.to_dict() for f in fundraisers],

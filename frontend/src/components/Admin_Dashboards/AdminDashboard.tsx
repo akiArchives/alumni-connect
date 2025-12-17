@@ -30,7 +30,6 @@ import Verify_alumni_modal from "./verify-alumni.tsx";
 import Approve_fundraiser_modal from "./verify-fundraiser.tsx";
 import { useToast } from "../../utils/toast_context.tsx";
 
-
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -59,7 +58,7 @@ const AdminDashboard: React.FC = () => {
     "asc"
   );
 
-  const { showToast } = useToast()
+  const { showToast } = useToast();
 
   // Reset fundraisers page when filter changes
   const handleFilterChange = (checked: boolean) => {
@@ -81,7 +80,9 @@ const AdminDashboard: React.FC = () => {
   >("asc");
 
   // Tab state for table navigation
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'users' | 'fundraisers' | 'donations'>('dashboard');
+  const [activeTab, setActiveTab] = useState<
+    "dashboard" | "users" | "fundraisers" | "donations"
+  >("dashboard");
 
   useEffect(() => {
     fetchAllData();
@@ -131,7 +132,7 @@ const AdminDashboard: React.FC = () => {
       setStats(statsData);
     } catch (err) {
       console.error("Error verifying user:", err);
-      showToast("danger","Failed to update user verification status");
+      showToast("danger", "Failed to update user verification status");
     }
   };
 
@@ -145,7 +146,7 @@ const AdminDashboard: React.FC = () => {
       setStats(statsData);
     } catch (err) {
       console.error("Error refreshing fundraiser table:", err);
-      showToast("danger","Failed to refresh fundraiser data");
+      showToast("danger", "Failed to refresh fundraiser data");
     }
   };
 
@@ -309,13 +310,15 @@ const AdminDashboard: React.FC = () => {
     Unverified: item.unverified || 0,
   }));
 
-  const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false)
-  const [verifyingUser, setVerifyingUser] = useState<string>('')
-  const [verifiedUser, setVerifiedUser] = useState(false)
+  const [verifyAlumniModalOpen, setVerifyAlumniModalOpen] = useState(false);
+  const [verifyingUser, setVerifyingUser] = useState<string>("");
+  const [verifiedUser, setVerifiedUser] = useState(false);
 
-  const [approveFundraiserModalOpen, setApproveFundraiserModalOpen] = useState(false)
-  const [approvingFundraiser, setApprovingFundraiser] = useState<string>('')
-  const [fundraiserApprovalStatus, setFundraiserApprovalStatus] = useState<string>('')
+  const [approveFundraiserModalOpen, setApproveFundraiserModalOpen] =
+    useState(false);
+  const [approvingFundraiser, setApprovingFundraiser] = useState<string>("");
+  const [fundraiserApprovalStatus, setFundraiserApprovalStatus] =
+    useState<string>("");
 
   if (loading) {
     return (
@@ -346,477 +349,494 @@ const AdminDashboard: React.FC = () => {
       <AdminHeader activeTab={activeTab} onTabChange={setActiveTab} />
 
       <main className="px-4 sm:px-6 md:px-10 py-8 overflow-y-auto">
-
         {/* Dashboard Tab - Stats and Graphs */}
-        {activeTab === 'dashboard' && (
-        <>
-          {/* Statistic Cards */}
-          <div className="max-w-[1511px] mx-auto mb-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {statsCards.map((card, i) => (
-              <div
-                key={i}
-                className="bg-white p-4 rounded-xl shadow border border-gray-200 text-center"
-              >
-                <h2 className="text-gray-600 text-sm mb-2">{card.title}</h2>
-                <p className="text-3xl font-semibold text-gray-800">
-                  {card.value}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Graphs Section */}
-          <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
-            <h2 className="font-semibold text-gray-700 mb-4">GRAPHS</h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Fundraisers</h3>
-                <ResponsiveContainer width="100%" height={250}>
-                  <BarChart data={fundraisersGraphFormatted}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="Completed" fill="#2FAC2F" />
-                    <Bar dataKey="Pending" fill="#FFA500" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">Users</h3>
-                <ResponsiveContainer width="100%" height={250}>
-                  <BarChart data={usersGraphFormatted}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="Verified" fill="#2FAC2F" />
-                    <Bar dataKey="Unverified" fill="#FFA500" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+        {activeTab === "dashboard" && (
+          <>
+            {/* Statistic Cards */}
+            <div className="max-w-[1511px] mx-auto mb-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              {statsCards.map((card, i) => (
+                <div
+                  key={i}
+                  className="bg-white p-4 rounded-xl shadow border border-gray-200 text-center"
+                >
+                  <h2 className="text-gray-600 text-sm mb-2">{card.title}</h2>
+                  <p className="text-3xl font-semibold text-gray-800">
+                    {card.value}
+                  </p>
+                </div>
+              ))}
             </div>
-          </section>
-        </>
+
+            {/* Graphs Section */}
+            <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
+              <h2 className="font-semibold text-gray-700 mb-4">GRAPHS</h2>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">
+                    Fundraisers
+                  </h3>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={fundraisersGraphFormatted}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Bar dataKey="Completed" fill="#2FAC2F" />
+                      <Bar dataKey="Pending" fill="#FFA500" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-2 text-center">
+                    Users
+                  </h3>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={usersGraphFormatted}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Bar dataKey="Verified" fill="#2FAC2F" />
+                      <Bar dataKey="Unverified" fill="#FFA500" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </section>
+          </>
         )}
 
         {/* User Accounts Table */}
-        {activeTab === 'users' && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
-          <h2 className="font-semibold text-gray-700 mb-4">USER ACCOUNTS</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse table-fixed text-center">
-              <thead>
-                <tr className="border-b">
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("users", "first_name")}
-                  >
-                    User Name
-                    <SortIndicator
-                      field="first_name"
-                      activeField={usersSortField}
-                      direction={usersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("users", "verified")}
-                  >
-                    Status
-                    <SortIndicator
-                      field="verified"
-                      activeField={usersSortField}
-                      direction={usersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("users", "id_num")}
-                  >
-                    ID Number
-                    <SortIndicator
-                      field="id_num"
-                      activeField={usersSortField}
-                      direction={usersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("users", "email")}
-                  >
-                    Email
-                    <SortIndicator
-                      field="email"
-                      activeField={usersSortField}
-                      direction={usersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("users", "fundraiser_count")}
-                  >
-                    Fundraisers
-                    <SortIndicator
-                      field="fundraiser_count"
-                      activeField={usersSortField}
-                      direction={usersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("users", "year_grad")}
-                  >
-                    Year Graduated
-                    <SortIndicator
-                      field="year_grad"
-                      activeField={usersSortField}
-                      direction={usersSortDirection}
-                    />
-                  </th>
-                  <th className="py-2">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedUsers.map((u) => (
-                  <tr key={u.userid} className="border-b">
-                    <td className="py-2">
-                      {u.first_name} {u.last_name}
-                    </td>
-                    <td className="py-2">
-                      <span
-                        className={
-                          u.verified ? "text-green-600" : "text-red-600"
-                        }
-                      >
-                        {u.verified ? "Verified" : "Unverified"}
-                      </span>
-                    </td>
-                    <td className="py-2">{u.id_num}</td>
-                    <td className="py-2">{u.email}</td>
-                    <td className="py-2">{u.fundraiser_count}</td>
-                    <td className="py-2">{u.year_grad}</td>
-                    <td className="py-2 text-gray-500">
-                      <div className="flex justify-center gap-2">
-                        <img
-                          src={ex}
-                          alt="Unverify"
-                          className={`w-4 h-4 ${
-                            u.verified
-                              ? "cursor-pointer hover:opacity-70"
-                              : "opacity-30 cursor-not-allowed"
-                          }`}
-                          onClick={() => {
-                            setVerifyingUser(u.userid);
-                            setVerifiedUser(u.verified);
-                            setVerifyAlumniModalOpen(true);
-                          }}
-                        />
-                        <img
-                          src={check}
-                          alt="Verify"
-                          className={`w-4 h-4 ${
-                            !u.verified
-                              ? "cursor-pointer hover:opacity-70"
-                              : "opacity-30 cursor-not-allowed"
-                          }`}
-                          onClick={() => {
-                            setVerifyingUser(u.userid);
-                            setVerifiedUser(u.verified);
-                            setVerifyAlumniModalOpen(true);
-                          }}
-                        />
-                      </div>
-                    </td>
+        {activeTab === "users" && (
+          <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
+            <h2 className="font-semibold text-gray-700 mb-4">USER ACCOUNTS</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse table-fixed text-center">
+                <thead>
+                  <tr className="border-b">
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("users", "first_name")}
+                    >
+                      User Name
+                      <SortIndicator
+                        field="first_name"
+                        activeField={usersSortField}
+                        direction={usersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("users", "verified")}
+                    >
+                      Status
+                      <SortIndicator
+                        field="verified"
+                        activeField={usersSortField}
+                        direction={usersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("users", "id_num")}
+                    >
+                      ID Number
+                      <SortIndicator
+                        field="id_num"
+                        activeField={usersSortField}
+                        direction={usersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("users", "email")}
+                    >
+                      Email
+                      <SortIndicator
+                        field="email"
+                        activeField={usersSortField}
+                        direction={usersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("users", "fundraiser_count")}
+                    >
+                      Fundraisers
+                      <SortIndicator
+                        field="fundraiser_count"
+                        activeField={usersSortField}
+                        direction={usersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("users", "year_grad")}
+                    >
+                      Year Graduated
+                      <SortIndicator
+                        field="year_grad"
+                        activeField={usersSortField}
+                        direction={usersSortDirection}
+                      />
+                    </th>
+                    <th className="py-2">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            currentPage={usersPage}
-            totalPages={usersTotalPages}
-            onPageChange={setUsersPage}
-          />
-          <Verify_alumni_modal isOpen={verifyAlumniModalOpen} 
-                onClose={() => {
-                  setVerifyAlumniModalOpen(false);
-                  RefreshUserTable();
-                }} 
-                userId={verifyingUser}
-                verifiedUser={verifiedUser}
-          />
-        </section>
+                </thead>
+                <tbody>
+                  {paginatedUsers.map((u) => (
+                    <tr key={u.userid} className="border-b">
+                      <td className="py-2">
+                        {u.first_name} {u.last_name}
+                      </td>
+                      <td className="py-2">
+                        <span
+                          className={
+                            u.verified ? "text-green-600" : "text-red-600"
+                          }
+                        >
+                          {u.verified ? "Verified" : "Unverified"}
+                        </span>
+                      </td>
+                      <td className="py-2">{u.id_num}</td>
+                      <td className="py-2">{u.email}</td>
+                      <td className="py-2">{u.fundraiser_count}</td>
+                      <td className="py-2">{u.year_grad}</td>
+                      <td className="py-2 text-gray-500">
+                        <div className="flex justify-center gap-2">
+                          <img
+                            src={ex}
+                            alt="Unverify"
+                            className={`w-4 h-4 ${
+                              u.verified
+                                ? "cursor-pointer hover:opacity-70"
+                                : "opacity-30 cursor-not-allowed"
+                            }`}
+                            onClick={() => {
+                              setVerifyingUser(u.userid);
+                              setVerifiedUser(u.verified);
+                              setVerifyAlumniModalOpen(true);
+                            }}
+                          />
+                          <img
+                            src={check}
+                            alt="Verify"
+                            className={`w-4 h-4 ${
+                              !u.verified
+                                ? "cursor-pointer hover:opacity-70"
+                                : "opacity-30 cursor-not-allowed"
+                            }`}
+                            onClick={() => {
+                              setVerifyingUser(u.userid);
+                              setVerifiedUser(u.verified);
+                              setVerifyAlumniModalOpen(true);
+                            }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              currentPage={usersPage}
+              totalPages={usersTotalPages}
+              onPageChange={setUsersPage}
+            />
+            <Verify_alumni_modal
+              isOpen={verifyAlumniModalOpen}
+              onClose={() => {
+                setVerifyAlumniModalOpen(false);
+                RefreshUserTable();
+              }}
+              userId={verifyingUser}
+              verifiedUser={verifiedUser}
+            />
+          </section>
         )}
 
         {/* Fundraisers Table */}
-        {activeTab === 'fundraisers' && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="font-semibold text-gray-700">FUNDRAISERS</h2>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={showOnlyApproved}
-                  onChange={(e) => handleFilterChange(e.target.checked)}
-                  className="w-4 h-4 cursor-pointer"
-                />
-                Show only approved fundraisers
-              </label>
+        {activeTab === "fundraisers" && (
+          <section className="bg-white rounded-xl shadow border border-gray-200 p-4 mb-8 max-w-[1511px] mx-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="font-semibold text-gray-700">FUNDRAISERS</h2>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <input
+                    type="checkbox"
+                    checked={showOnlyApproved}
+                    onChange={(e) => handleFilterChange(e.target.checked)}
+                    className="w-4 h-4 cursor-pointer"
+                  />
+                  Show only approved fundraisers
+                </label>
+              </div>
             </div>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse table-fixed text-center">
-              <thead>
-                <tr className="border-b">
-                  <th
-                    className="py-2 cursor-p ointer hover:bg-gray-50"
-                    onClick={() => handleSort("fundraisers", "title")}
-                  >
-                    Fundraisers
-                    <SortIndicator
-                      field="title"
-                      activeField={fundraisersSortField}
-                      direction={fundraisersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() =>
-                      handleSort("fundraisers", "fundraiser_status")
-                    }
-                  >
-                    Status
-                    <SortIndicator
-                      field="fundraiser_status"
-                      activeField={fundraisersSortField}
-                      direction={fundraisersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("fundraisers", "organizer_name")}
-                  >
-                    Made by
-                    <SortIndicator
-                      field="organizer_name"
-                      activeField={fundraisersSortField}
-                      direction={fundraisersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("fundraisers", "money_raised")}
-                  >
-                    Raised
-                    <SortIndicator
-                      field="money_raised"
-                      activeField={fundraisersSortField}
-                      direction={fundraisersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("fundraisers", "goal_money")}
-                  >
-                    Goal
-                    <SortIndicator
-                      field="goal_money"
-                      activeField={fundraisersSortField}
-                      direction={fundraisersSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("fundraisers", "goal_date")}
-                  >
-                    End Date
-                    <SortIndicator
-                      field="goal_date"
-                      activeField={fundraisersSortField}
-                      direction={fundraisersSortDirection}
-                    />
-                  </th>
-                  <th className="py-2">Approval</th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedFundraisers.map((f) => (
-                  <tr key={f.fundraiser_id} className="border-b">
-                    <td className="py-2">
-                      <span
-                        onClick={() => navigate(`/fundraiser/${f.fundraiser_id}`)}
-                        className="text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
-                      >
-                        {f.title}
-                      </span>
-                    </td>
-                    <td className="py-2">
-                      <span
-                        className={
-                          f.approval_status === "unapproved"
-                            ? "text-yellow-600"
-                            : f.fundraiser_status === "completed"
-                            ? "text-blue-600"
-                            : "text-green-600"
-                        }
-                      >
-                        {f.approval_status === "unapproved"
-                          ? "Unapproved"
-                          : f.fundraiser_status === "completed"
-                          ? "Completed"
-                          : "Active"}
-                      </span>
-                    </td>
-                    <td className="py-2">{f.organizer_name}</td>
-                    <td className="py-2">
-                      ₱{Number(f.money_raised || 0).toFixed(2)}
-                    </td>
-                    <td className="py-2">
-                      ₱{f.goal_money ? Number(f.goal_money).toFixed(2) : "N/A"}
-                    </td>
-                    <td className="py-2">
-                      {f.goal_date
-                        ? new Date(f.goal_date).toLocaleDateString()
-                        : "N/A"}
-                    </td>
-                    <td className="py-2 text-gray-500">
-                      <div className="flex justify-center gap-2">
-                        <img
-                          src={check}
-                          alt="Approve"
-                          className={`w-4 h-4 ${
-                            f.approval_status === "unapproved"
-                              ? "cursor-pointer hover:opacity-70"
-                              : "opacity-30 cursor-not-allowed"
-                          }`}
-                          onClick={() => {
-                            setApprovingFundraiser(f.fundraiser_id);
-                            setFundraiserApprovalStatus(f.approval_status);
-                            setApproveFundraiserModalOpen(true);
-                          }}
-                        />
-                      </div>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse table-fixed text-center">
+                <thead>
+                  <tr className="border-b">
+                    <th
+                      className="py-2 cursor-p ointer hover:bg-gray-50"
+                      onClick={() => handleSort("fundraisers", "title")}
+                    >
+                      Fundraisers
+                      <SortIndicator
+                        field="title"
+                        activeField={fundraisersSortField}
+                        direction={fundraisersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() =>
+                        handleSort("fundraisers", "fundraiser_status")
+                      }
+                    >
+                      Status
+                      <SortIndicator
+                        field="fundraiser_status"
+                        activeField={fundraisersSortField}
+                        direction={fundraisersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() =>
+                        handleSort("fundraisers", "organizer_name")
+                      }
+                    >
+                      Made by
+                      <SortIndicator
+                        field="organizer_name"
+                        activeField={fundraisersSortField}
+                        direction={fundraisersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("fundraisers", "money_raised")}
+                    >
+                      Raised
+                      <SortIndicator
+                        field="money_raised"
+                        activeField={fundraisersSortField}
+                        direction={fundraisersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("fundraisers", "goal_money")}
+                    >
+                      Goal
+                      <SortIndicator
+                        field="goal_money"
+                        activeField={fundraisersSortField}
+                        direction={fundraisersSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("fundraisers", "goal_date")}
+                    >
+                      End Date
+                      <SortIndicator
+                        field="goal_date"
+                        activeField={fundraisersSortField}
+                        direction={fundraisersSortDirection}
+                      />
+                    </th>
+                    <th className="py-2">Approval</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            currentPage={fundraisersPage}
-            totalPages={fundraisersTotalPages}
-            onPageChange={setFundraisersPage}
-          />
-          <Approve_fundraiser_modal 
-            isOpen={approveFundraiserModalOpen} 
-            onClose={() => {
-              setApproveFundraiserModalOpen(false);
-              RefreshFundraiserTable();
-            }} 
-            fundraiserId={approvingFundraiser}
-            approvalStatus={fundraiserApprovalStatus}
-          />
-        </section>
+                </thead>
+                <tbody>
+                  {paginatedFundraisers.map((f) => (
+                    <tr key={f.fundraiser_id} className="border-b">
+                      <td className="py-2">
+                        <span
+                          onClick={() =>
+                            navigate(`/fundraiser/${f.fundraiser_id}`)
+                          }
+                          className="text-[#8B0000] hover:text-[#600000] cursor-pointer hover:underline transition-colors"
+                        >
+                          {f.title}
+                        </span>
+                      </td>
+                      <td className="py-2">
+                        <span
+                          className={
+                            f.approval_status === "unapproved"
+                              ? "text-yellow-600"
+                              : f.fundraiser_status === "completed"
+                              ? "text-blue-600"
+                              : "text-green-600"
+                          }
+                        >
+                          {f.approval_status === "unapproved"
+                            ? "Unapproved"
+                            : f.fundraiser_status === "completed"
+                            ? "Completed"
+                            : "Active"}
+                        </span>
+                      </td>
+                      <td className="py-2">{f.organizer_name}</td>
+                      <td className="py-2">
+                        ₱{Number(f.money_raised || 0).toFixed(2)}
+                      </td>
+                      <td className="py-2">
+                        ₱
+                        {f.goal_money ? Number(f.goal_money).toFixed(2) : "N/A"}
+                      </td>
+                      <td className="py-2">
+                        {f.goal_date
+                          ? new Date(f.goal_date).toLocaleDateString()
+                          : "N/A"}
+                      </td>
+                      <td className="py-2 text-gray-500">
+                        <div className="flex justify-center gap-2">
+                          <img
+                            src={check}
+                            alt="Approve"
+                            className={`w-4 h-4 ${
+                              f.approval_status === "unapproved"
+                                ? "cursor-pointer hover:opacity-70"
+                                : "opacity-30 cursor-not-allowed"
+                            }`}
+                            onClick={() => {
+                              setApprovingFundraiser(f.fundraiser_id);
+                              setFundraiserApprovalStatus(f.approval_status);
+                              setApproveFundraiserModalOpen(true);
+                            }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              currentPage={fundraisersPage}
+              totalPages={fundraisersTotalPages}
+              onPageChange={setFundraisersPage}
+            />
+            <Approve_fundraiser_modal
+              isOpen={approveFundraiserModalOpen}
+              onClose={() => {
+                setApproveFundraiserModalOpen(false);
+                RefreshFundraiserTable();
+              }}
+              fundraiserId={approvingFundraiser}
+              approvalStatus={fundraiserApprovalStatus}
+            />
+          </section>
         )}
 
         {/* Donation History Table */}
-        {activeTab === 'donations' && (
-        <section className="bg-white rounded-xl shadow border border-gray-200 p-4 max-w-[1511px] mx-auto">
-          <h2 className="font-semibold text-gray-700 mb-4">DONATION HISTORY</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse table-fixed text-center">
-              <thead>
-                <tr className="border-b">
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("donations", "first_name")}
-                  >
-                    Donor Name
-                    <SortIndicator
-                      field="first_name"
-                      activeField={donationsSortField}
-                      direction={donationsSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("donations", "fundraiser_title")}
-                  >
-                    Fundraiser Donated To
-                    <SortIndicator
-                      field="fundraiser_title"
-                      activeField={donationsSortField}
-                      direction={donationsSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("donations", "amount")}
-                  >
-                    Amount Donated
-                    <SortIndicator
-                      field="amount"
-                      activeField={donationsSortField}
-                      direction={donationsSortDirection}
-                    />
-                  </th>
-                  <th
-                    className="py-2 cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleSort("donations", "created_at")}
-                  >
-                    Date
-                    <SortIndicator
-                      field="created_at"
-                      activeField={donationsSortField}
-                      direction={donationsSortDirection}
-                    />
-                  </th>
-                  <th className="py-2">Anonymous</th>
-                  <th className="py-2">Hide Amount</th>
-                  <th className="py-2">Organization</th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedDonations.map((d) => (
-                  <tr key={d.donation_id} className="border-b">
-                    <td className="py-2">
-                      {`${d.first_name} ${d.last_name}`}
-                    </td>
-                    <td className="py-2">{d.fundraiser_title}</td>
-                    <td className="py-2">
-                      {`₱${Number(d.amount || 0).toFixed(2)}`}
-                    </td>
-                    <td className="py-2">
-                      {new Date(d.created_at).toLocaleString("en-US", {
-                        month: "2-digit",
-                        day: "2-digit",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit",
-                      })}
-                    </td>
-                    <td className="py-2">{d.is_anonymous ? "Yes" : "No"}</td>
-                    <td className="py-2">{d.hide_amount ? "Yes" : "No"}</td>
-                    <td className="py-2">{d.organization || "N/A"}</td>
+        {activeTab === "donations" && (
+          <section className="bg-white rounded-xl shadow border border-gray-200 p-4 max-w-[1511px] mx-auto">
+            <h2 className="font-semibold text-gray-700 mb-4">
+              DONATION HISTORY
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse table-fixed text-center">
+                <thead>
+                  <tr className="border-b">
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("donations", "first_name")}
+                    >
+                      Donor Name
+                      <SortIndicator
+                        field="first_name"
+                        activeField={donationsSortField}
+                        direction={donationsSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() =>
+                        handleSort("donations", "fundraiser_title")
+                      }
+                    >
+                      Fundraiser Donated To
+                      <SortIndicator
+                        field="fundraiser_title"
+                        activeField={donationsSortField}
+                        direction={donationsSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("donations", "amount")}
+                    >
+                      Amount Donated
+                      <SortIndicator
+                        field="amount"
+                        activeField={donationsSortField}
+                        direction={donationsSortDirection}
+                      />
+                    </th>
+                    <th
+                      className="py-2 cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleSort("donations", "created_at")}
+                    >
+                      Date
+                      <SortIndicator
+                        field="created_at"
+                        activeField={donationsSortField}
+                        direction={donationsSortDirection}
+                      />
+                    </th>
+                    <th className="py-2">Anonymous</th>
+                    <th className="py-2">Hide Amount</th>
+                    <th className="py-2">Organization</th>
+                    <th className="py-2">Reference Number</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            currentPage={donationsPage}
-            totalPages={donationsTotalPages}
-            onPageChange={setDonationsPage}
-          />
-        </section>
+                </thead>
+                <tbody>
+                  {paginatedDonations.map((d) => (
+                    <tr key={d.donation_id} className="border-b">
+                      <td className="py-2">
+                        {`${d.first_name} ${d.last_name}`}
+                      </td>
+                      <td className="py-2">{d.fundraiser_title}</td>
+                      <td className="py-2">
+                        {`₱${Number(d.amount || 0).toFixed(2)}`}
+                      </td>
+                      <td className="py-2">
+                        {new Date(d.created_at).toLocaleString("en-US", {
+                          month: "2-digit",
+                          day: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })}
+                      </td>
+                      <td className="py-2">{d.is_anonymous ? "Yes" : "No"}</td>
+                      <td className="py-2">{d.hide_amount ? "Yes" : "No"}</td>
+                      <td className="py-2">{d.organization || "N/A"}</td>
+                      <td className="py-2 font-mono text-xs">
+                        {(d as Donation & { paymaya_reference_number?: string })
+                          .paymaya_reference_number || "N/A"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              currentPage={donationsPage}
+              totalPages={donationsTotalPages}
+              onPageChange={setDonationsPage}
+            />
+          </section>
         )}
-
       </main>
     </div>
   );
